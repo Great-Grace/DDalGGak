@@ -33,24 +33,24 @@ deny_pattern() {
   fi
 }
 
-require_pattern 'MenuBarExtra' Sources/KeyCapApp/KeyCapApp.swift
-require_pattern 'menuBarExtraStyle\(\.window\)' Sources/KeyCapApp/KeyCapApp.swift
-if search_pattern 'WindowGroup' Sources/KeyCapApp/KeyCapApp.swift; then
+require_pattern 'MenuBarExtra' Sources/DDalGGakApp/DDalGGakApp.swift
+require_pattern 'menuBarExtraStyle\(\.window\)' Sources/DDalGGakApp/DDalGGakApp.swift
+if search_pattern 'WindowGroup' Sources/DDalGGakApp/DDalGGakApp.swift; then
   fail 'normal launch must stay menu-bar-only'
 fi
 
-require_pattern 'KeyCapPalette\.panel' Sources/KeyCapApp/ContentView.swift
-require_pattern 'Keyboard sounds' Sources/KeyCapApp/ContentView.swift
-require_pattern 'Listen' Sources/KeyCapApp/ContentView.swift
-require_pattern 'pause.fill' Sources/KeyCapApp/ContentView.swift
-require_pattern 'power' Sources/KeyCapApp/ContentView.swift
-require_pattern 'Refresh permission' Sources/KeyCapApp/ContentView.swift
-require_pattern 'statusText' Sources/KeyCapApp/ContentView.swift
-require_pattern 'selectedProfile' Sources/KeyCapApp/ContentView.swift
-require_pattern 'frame\(width: 340\)' Sources/KeyCapApp/ContentView.swift
+require_pattern 'DDalGGakPalette\.panel' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'Keyboard sounds' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'Listen' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'pause.fill' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'power' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'Refresh permission' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'statusText' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'selectedProfile' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'frame\(width: 340\)' Sources/DDalGGakApp/ContentView.swift
 
-deny_pattern 'LinearGradient' Sources/KeyCapApp/ContentView.swift
-deny_pattern '\.shadow\(' Sources/KeyCapApp/ContentView.swift
-deny_pattern 'cornerRadius: 20' Sources/KeyCapApp/ContentView.swift
+deny_pattern 'LinearGradient' Sources/DDalGGakApp/ContentView.swift
+deny_pattern '\.shadow\(' Sources/DDalGGakApp/ContentView.swift
+deny_pattern 'cornerRadius: 20' Sources/DDalGGakApp/ContentView.swift
 
 printf 'verify_ui_simplicity: passed\n'

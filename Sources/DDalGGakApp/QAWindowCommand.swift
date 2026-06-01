@@ -14,7 +14,7 @@ enum QAWindowCommand {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
 
-        let coordinator = KeyCapCoordinator()
+        let coordinator = DDalGGakCoordinator()
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 372, height: 500),
             styleMask: [.titled, .closable, .miniaturizable],
@@ -22,7 +22,7 @@ enum QAWindowCommand {
             defer: false
         )
         window.center()
-        window.title = "KeyCap"
+        window.title = "DDalGGak"
         window.contentView = NSHostingView(
             rootView: ZStack {
                 Color(red: 0.020, green: 0.020, blue: 0.022)

@@ -1,17 +1,17 @@
 # GitHub Release Notes
 
-KeyCap is distributed through GitHub Releases as a pre-distribution macOS artifact.
+DDalGGak is distributed through GitHub Releases as a pre-distribution macOS artifact.
 
 ## What Gets Published
 
-- `KeyCap.zip`: a zipped `KeyCap.app` bundle.
-- `SHA256SUMS`: checksum file for `KeyCap.zip`.
+- `DDalGGak.zip`: a zipped `DDalGGak.app` bundle.
+- `SHA256SUMS`: checksum file for `DDalGGak.zip`.
 
 The GitHub workflow builds the artifact from the tagged source, runs `swift test`, runs `Scripts/security_check.sh`, packages the app, verifies the ad-hoc signature, and creates a draft GitHub Release for tags that match `v*.*.*`.
 
 ## Local-Only Security Boundary
 
-KeyCap is a 100% local keyboard-sound utility:
+DDalGGak is a 100% local keyboard-sound utility:
 
 - It does not use network APIs at runtime.
 - It does not send key events, settings, audio data, or diagnostics to a service.
@@ -20,7 +20,7 @@ KeyCap is a 100% local keyboard-sound utility:
 
 ## macOS Permission Boundary
 
-KeyCap requires macOS keyboard-monitoring permission to hear global key-down events outside its own window. The app copy must keep this framed as local sound playback, not text capture.
+DDalGGak requires macOS keyboard-monitoring permission to hear global key-down events outside its own window. The app copy must keep this framed as local sound playback, not text capture.
 
 Expected user-facing permissions:
 
@@ -48,11 +48,11 @@ Scripts/release_github.sh --version v0.1.0
 ```
 
 3. GitHub Actions will run the same gates and create a draft Release.
-4. Download `KeyCap.zip` and verify:
+4. Download `DDalGGak.zip` and verify:
 
 ```sh
 shasum -a 256 -c SHA256SUMS
-codesign --verify --deep --strict KeyCap.app
+codesign --verify --deep --strict DDalGGak.app
 ```
 
 5. Keep the release as draft unless you intentionally want to publish an ad-hoc local-testing artifact.

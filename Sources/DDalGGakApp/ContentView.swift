@@ -1,14 +1,14 @@
 import AppKit
-import KeyCapCore
+import DDalGGakCore
 import SwiftUI
 
 struct ContentView: View {
-    @ObservedObject var coordinator: KeyCapCoordinator
+    @ObservedObject var coordinator: DDalGGakCoordinator
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
-            Divider().overlay(KeyCapPalette.divider)
+            Divider().overlay(DDalGGakPalette.divider)
             profileList
             controlRow
             permissionStatus
@@ -16,10 +16,10 @@ struct ContentView: View {
         }
         .padding(16)
         .frame(width: 340)
-        .background(KeyCapPalette.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(DDalGGakPalette.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .stroke(KeyCapPalette.stroke, lineWidth: 1)
+                .stroke(DDalGGakPalette.stroke, lineWidth: 1)
         }
         .padding(8)
         .preferredColorScheme(.dark)
@@ -34,13 +34,13 @@ struct ContentView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 1) {
-                Text("KeyCap")
+                Text("DDalGGak")
                     .font(.custom("Avenir Next Condensed", size: 26).weight(.heavy))
-                    .foregroundStyle(KeyCapPalette.primaryText)
+                    .foregroundStyle(DDalGGakPalette.primaryText)
 
                 Text(coordinator.selectedProfile.displayName)
                     .font(.custom("Avenir Next", size: 11).weight(.semibold))
-                    .foregroundStyle(KeyCapPalette.secondaryText)
+                    .foregroundStyle(DDalGGakPalette.secondaryText)
             }
 
             Spacer(minLength: 8)
@@ -57,7 +57,7 @@ struct ContentView: View {
         VStack(alignment: .leading, spacing: 7) {
             Text("Sound")
                 .font(.custom("Avenir Next", size: 10).weight(.heavy))
-                .foregroundStyle(KeyCapPalette.tertiaryText)
+                .foregroundStyle(DDalGGakPalette.tertiaryText)
                 .textCase(.uppercase)
 
             ForEach(SoundProfileCatalog.builtIn) { profile in
@@ -75,7 +75,7 @@ struct ContentView: View {
                 Label("Listen", systemImage: "play.fill")
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(KeyCapPrimaryButtonStyle(accent: selectedAccent))
+            .buttonStyle(DDalGGakPrimaryButtonStyle(accent: selectedAccent))
             .keyboardShortcut(.defaultAction)
             .accessibilityHint("Starts global key monitoring for local keyboard sounds")
 
@@ -86,7 +86,7 @@ struct ContentView: View {
                 Image(systemName: "pause.fill")
                     .frame(width: 36, height: 32)
             }
-            .buttonStyle(KeyCapIconButtonStyle())
+            .buttonStyle(DDalGGakIconButtonStyle())
             .accessibilityLabel("Pause")
 
             Button {
@@ -95,8 +95,8 @@ struct ContentView: View {
                 Image(systemName: "power")
                     .frame(width: 36, height: 32)
             }
-            .buttonStyle(KeyCapIconButtonStyle())
-            .accessibilityLabel("Quit KeyCap")
+            .buttonStyle(DDalGGakIconButtonStyle())
+            .accessibilityLabel("Quit DDalGGak")
         }
     }
 
@@ -104,14 +104,14 @@ struct ContentView: View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: coordinator.needsKeyboardPermission ? "lock.trianglebadge.exclamationmark" : "checkmark.shield.fill")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(coordinator.needsKeyboardPermission ? KeyCapPalette.warning : KeyCapPalette.ok)
+                .foregroundStyle(coordinator.needsKeyboardPermission ? DDalGGakPalette.warning : DDalGGakPalette.ok)
                 .frame(width: 17)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 7) {
                 Text(coordinator.permissionMessage)
                     .font(.custom("Avenir Next", size: 11).weight(.medium))
-                    .foregroundStyle(KeyCapPalette.secondaryText)
+                    .foregroundStyle(DDalGGakPalette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if coordinator.needsKeyboardPermission {
@@ -126,23 +126,23 @@ struct ContentView: View {
             }
         }
         .padding(11)
-        .background(KeyCapPalette.recessed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(DDalGGakPalette.recessed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(KeyCapPalette.hairline, lineWidth: 1)
+                .stroke(DDalGGakPalette.hairline, lineWidth: 1)
         }
     }
 
     private var statusFooter: some View {
         HStack(spacing: 8) {
             Circle()
-                .fill(coordinator.isEnabled ? selectedAccent : KeyCapPalette.disabled)
+                .fill(coordinator.isEnabled ? selectedAccent : DDalGGakPalette.disabled)
                 .frame(width: 7, height: 7)
                 .accessibilityHidden(true)
 
             Text(coordinator.statusText)
                 .font(.custom("Avenir Next", size: 11).weight(.semibold))
-                .foregroundStyle(KeyCapPalette.secondaryText)
+                .foregroundStyle(DDalGGakPalette.secondaryText)
                 .lineLimit(2)
 
             Spacer(minLength: 0)
@@ -172,11 +172,11 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(profile.displayName)
                         .font(.custom("Avenir Next", size: 13).weight(.bold))
-                        .foregroundStyle(KeyCapPalette.primaryText)
+                        .foregroundStyle(DDalGGakPalette.primaryText)
 
                     Text(profile.summary)
                         .font(.custom("Avenir Next", size: 10).weight(.medium))
-                        .foregroundStyle(KeyCapPalette.tertiaryText)
+                        .foregroundStyle(DDalGGakPalette.tertiaryText)
                         .lineLimit(1)
                 }
 
@@ -184,15 +184,15 @@ struct ContentView: View {
 
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(isSelected ? accent : KeyCapPalette.disabled)
+                    .foregroundStyle(isSelected ? accent : DDalGGakPalette.disabled)
                     .accessibilityHidden(true)
             }
             .padding(.horizontal, 9)
             .padding(.vertical, 8)
-            .background(isSelected ? KeyCapPalette.selectedRow : KeyCapPalette.row, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(isSelected ? DDalGGakPalette.selectedRow : DDalGGakPalette.row, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(isSelected ? accent.opacity(0.62) : KeyCapPalette.hairline, lineWidth: 1)
+                    .stroke(isSelected ? accent.opacity(0.62) : DDalGGakPalette.hairline, lineWidth: 1)
             }
         }
         .buttonStyle(.plain)

@@ -1,5 +1,5 @@
 import CoreGraphics
-import KeyCapCore
+import DDalGGakCore
 
 public struct ModifierFlagTransitionTracker {
     private var previousFlags: CGEventFlags

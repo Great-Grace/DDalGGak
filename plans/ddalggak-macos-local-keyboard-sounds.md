@@ -1,4 +1,4 @@
-# KeyCap macOS Local Keyboard Sounds
+# DDalGGak macOS Local Keyboard Sounds
 
 ## TL;DR
 > Summary:      Build a native SwiftPM macOS menu-bar utility that plays selected built-in keyboard switch sounds on privacy-safe global keypress observation, fully locally.
@@ -8,10 +8,10 @@
 
 ## Scope
 ### Must have
-- Preserve and finish the existing partial scaffold: `Package.swift` already exists with macOS 13, `KeyCapCore`, `KeyCapApp`, and `KeyCapCoreTests` (`Package.swift:1`, `Package.swift:7`, `Package.swift:20`).
-- Add a `KeyCapMac` target for macOS-only adapters while keeping `KeyCapCore` free of AppKit, SwiftUI, AVFoundation, CoreGraphics, and Foundation networking APIs.
+- Preserve and finish the existing partial scaffold: `Package.swift` already exists with macOS 13, `DDalGGakCore`, `DDalGGakApp`, and `DDalGGakCoreTests` (`Package.swift:1`, `Package.swift:7`, `Package.swift:20`).
+- Add a `DDalGGakMac` target for macOS-only adapters while keeping `DDalGGakCore` free of AppKit, SwiftUI, AVFoundation, CoreGraphics, and Foundation networking APIs.
 - Keep the final package SwiftPM-first and native macOS: SwiftUI/AppKit UI, CoreGraphics event tap or equivalent global key observation, and AVFoundation audio playback.
-- Provide built-in, local-only sound profiles matching the current tests unless deliberately revised by a TDD task: `Brown Switch`, `Blue Switch`, and `Deep Clack` (`Tests/KeyCapCoreTests/SoundProfileCatalogTests.swift:13`).
+- Provide built-in, local-only sound profiles matching the current tests unless deliberately revised by a TDD task: `Brown Switch`, `Blue Switch`, and `Deep Clack` (`Tests/DDalGGakCoreTests/SoundProfileCatalogTests.swift:13`).
 - Play sounds on physical key-down events and modifier-down transitions; ignore key-up and auto-repeat by default, matching the current ULW edge criterion (`.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/goals.json:25`).
 - Never persist typed characters or event text. Persist only selected profile, enabled state, and non-sensitive aggregate diagnostics.
 - Prewarm audio resources before key events: no file decoding, graph construction, or profile synthesis on the event hot path.
@@ -29,7 +29,7 @@
 - Do not claim notarization, Gatekeeper-friendly public distribution, TestFlight, Mac App Store distribution, or Sparkle-style updates are complete.
 - Do not use UI tests or QA steps that require a human to grant macOS privacy permission. If TCC permission is absent, the required binary result is a correct denied-permission state.
 - Do not enable App Sandbox unless a separate task proves global input observation still works with the chosen entitlement set.
-- Do not replace existing user/worker files casually. Existing tests in `Tests/KeyCapCoreTests/` are prior workspace changes and must be preserved or intentionally updated under TDD.
+- Do not replace existing user/worker files casually. Existing tests in `Tests/DDalGGakCoreTests/` are prior workspace changes and must be preserved or intentionally updated under TDD.
 
 ## Verification strategy
 > Zero human intervention - all verification is agent-executed.
@@ -104,7 +104,7 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
 
 - [ ] 1. Align scaffold, git, package targets, and evidence directories
 
-  What to do: Treat the current workspace as partially scaffolded, not empty. Initialize a git repository if absent. Update `Package.swift` to keep `.macOS(.v13)`, keep `KeyCapCore`, keep executable product `KeyCap`, add a `KeyCapMac` library target, add `KeyCapMacTests`, and add a `KeyCapDiagnostics` executable target for smoke/diagnostics. Create only empty or minimal compile-safe entry files needed for targets, plus `.gitignore`, `Docs/`, `Scripts/`, `Resources/`, `evidence/`, and `.omo/ulw-loop/evidence/`. Do not implement feature behavior beyond compile-safe placeholders.
+  What to do: Treat the current workspace as partially scaffolded, not empty. Initialize a git repository if absent. Update `Package.swift` to keep `.macOS(.v13)`, keep `DDalGGakCore`, keep executable product `DDalGGak`, add a `DDalGGakMac` library target, add `DDalGGakMacTests`, and add a `DDalGGakDiagnostics` executable target for smoke/diagnostics. Create only empty or minimal compile-safe entry files needed for targets, plus `.gitignore`, `Docs/`, `Scripts/`, `Resources/`, `evidence/`, and `.omo/ulw-loop/evidence/`. Do not implement feature behavior beyond compile-safe placeholders.
   Must NOT do: Do not delete existing tests. Do not change deployment target to macOS 14. Do not add external package dependencies.
 
   Parallelization: Can parallel: YES | Wave 1 | Blocks: [6, 7, 8, 9, 10, 11, 12, 13, 14, 16] | Blocked by: []
@@ -112,15 +112,15 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   References (executor has NO interview context - be exhaustive):
   - Pattern:  `Package.swift:1` - current Swift tools version is 6.3.
   - Pattern:  `Package.swift:7` - current deployment target is macOS 13; keep it because `MenuBarExtra` is available on macOS 13 and this avoids an unexplained target bump.
-  - Pattern:  `Package.swift:20` - current targets exist but lack `KeyCapMac`, diagnostics, and mac adapter tests.
+  - Pattern:  `Package.swift:20` - current targets exist but lack `DDalGGakMac`, diagnostics, and mac adapter tests.
   - Pattern:  `.omo/drafts/keycap.md:17` - original research said no source/test conventions, but the live workspace now has partial tests; preserve live files.
-  - Test:     `Tests/KeyCapCoreTests/SoundProfileCatalogTests.swift:4` - existing XCTest style to preserve.
+  - Test:     `Tests/DDalGGakCoreTests/SoundProfileCatalogTests.swift:4` - existing XCTest style to preserve.
   - External: `https://docs.swift.org/package-manager/PackageDescription/PackageDescription.html` - SwiftPM package target/product API.
 
   Acceptance criteria (agent-executable only):
   - [ ] `git rev-parse --is-inside-work-tree` exits 0 after initialization.
-  - [ ] `swift package describe > .omo/ulw-loop/evidence/task-1-scaffold-describe.txt` exits 0 and lists `KeyCapCore`, `KeyCapMac`, `KeyCap`, `KeyCapDiagnostics`, `KeyCapCoreTests`, and `KeyCapMacTests`.
-  - [ ] `bash -lc 'test -d Sources/KeyCapCore && test -d Sources/KeyCapMac && test -d Sources/KeyCapApp && test -d Sources/KeyCapDiagnostics && test -d Tests/KeyCapCoreTests && test -d Tests/KeyCapMacTests && test -d Docs && test -d Scripts && test -d .omo/ulw-loop/evidence'` exits 0.
+  - [ ] `swift package describe > .omo/ulw-loop/evidence/task-1-scaffold-describe.txt` exits 0 and lists `DDalGGakCore`, `DDalGGakMac`, `DDalGGak`, `DDalGGakDiagnostics`, `DDalGGakCoreTests`, and `DDalGGakMacTests`.
+  - [ ] `bash -lc 'test -d Sources/DDalGGakCore && test -d Sources/DDalGGakMac && test -d Sources/DDalGGakApp && test -d Sources/DDalGGakDiagnostics && test -d Tests/DDalGGakCoreTests && test -d Tests/DDalGGakMacTests && test -d Docs && test -d Scripts && test -d .omo/ulw-loop/evidence'` exits 0.
   - [ ] RED/GREEN evidence files exist: `.omo/ulw-loop/evidence/task-1-scaffold-red.txt` and `.omo/ulw-loop/evidence/task-1-scaffold-green.txt`.
 
   QA scenarios (MANDATORY - task incomplete without these):
@@ -129,21 +129,21 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   Scenario: package graph is valid
     Tool:     bash
     Steps:    swift package describe | tee .omo/ulw-loop/evidence/task-1-scaffold.txt
-    Expected: Exit 0 and evidence contains KeyCapMac and KeyCapDiagnostics.
+    Expected: Exit 0 and evidence contains DDalGGakMac and DDalGGakDiagnostics.
     Evidence: evidence/task-1-scaffold.txt
 
   Scenario: no source tree was accidentally removed
     Tool:     bash
-    Steps:    bash -lc 'test -f Tests/KeyCapCoreTests/SoundProfileCatalogTests.swift && test -f Tests/KeyCapCoreTests/SoundProfileRenderingTests.swift && test -f Tests/KeyCapCoreTests/KeyPressRoutingTests.swift'
+    Steps:    bash -lc 'test -f Tests/DDalGGakCoreTests/SoundProfileCatalogTests.swift && test -f Tests/DDalGGakCoreTests/SoundProfileRenderingTests.swift && test -f Tests/DDalGGakCoreTests/KeyPressRoutingTests.swift'
     Expected: Exit 0.
     Evidence: evidence/task-1-scaffold-preserve.txt
   ```
 
-  Commit: YES | Message: `chore(scaffold): align swiftpm package targets` | Files: [`Package.swift`, `.gitignore`, `Sources/KeyCapCore`, `Sources/KeyCapMac`, `Sources/KeyCapApp`, `Sources/KeyCapDiagnostics`, `Tests/KeyCapMacTests`, `Docs`, `Scripts`, `evidence`]
+  Commit: YES | Message: `chore(scaffold): align swiftpm package targets` | Files: [`Package.swift`, `.gitignore`, `Sources/DDalGGakCore`, `Sources/DDalGGakMac`, `Sources/DDalGGakApp`, `Sources/DDalGGakDiagnostics`, `Tests/DDalGGakMacTests`, `Docs`, `Scripts`, `evidence`]
 
 - [ ] 2. Write architecture and privacy contracts
 
-  What to do: Add `Docs/Architecture.md` and `Docs/Privacy.md`. Document the module boundary: `KeyCapCore` owns profiles, settings, key event policy, router, and protocols; `KeyCapMac` owns CoreGraphics, AVFoundation, AppKit/System Settings helpers, and UserDefaults/file adapters; `KeyCapApp` owns SwiftUI/AppKit composition; `KeyCapDiagnostics` owns deterministic smoke mode. Document that `KeyCapCore` must not import AppKit, SwiftUI, AVFoundation, CoreGraphics, Network, or Foundation networking APIs. Document that no typed text, Unicode, or key history is stored.
+  What to do: Add `Docs/Architecture.md` and `Docs/Privacy.md`. Document the module boundary: `DDalGGakCore` owns profiles, settings, key event policy, router, and protocols; `DDalGGakMac` owns CoreGraphics, AVFoundation, AppKit/System Settings helpers, and UserDefaults/file adapters; `DDalGGakApp` owns SwiftUI/AppKit composition; `DDalGGakDiagnostics` owns deterministic smoke mode. Document that `DDalGGakCore` must not import AppKit, SwiftUI, AVFoundation, CoreGraphics, Network, or Foundation networking APIs. Document that no typed text, Unicode, or key history is stored.
   Must NOT do: Do not write feature source code in this task except doc-test helpers if needed. Do not describe Windows as implemented.
 
   Parallelization: Can parallel: YES | Wave 1 | Blocks: [8, 9, 11, 12, 13, 18] | Blocked by: []
@@ -152,13 +152,13 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   - Pattern:  `.omo/drafts/keycap.md:13` - native SwiftPM plus AppKit/SwiftUI/AVFoundation/CoreGraphics is the chosen platform stack.
   - Pattern:  `.omo/drafts/keycap.md:14` - platform-independent core plus macOS adapters is a confirmed technical decision.
   - Pattern:  `.omo/ulw-loop/brief.md:15` - implementation must be transparent, local-only, and avoid storing typed characters.
-  - API/Type: future `Sources/KeyCapCore/Ports.swift` - protocols to document before implementation.
+  - API/Type: future `Sources/DDalGGakCore/Ports.swift` - protocols to document before implementation.
   - External: `https://developer.apple.com/documentation/coregraphics/quartz_event_services` - official event tap family.
   - External: `https://developer.apple.com/documentation/avfaudio/avaudioengine` - official AVAudioEngine API family.
 
   Acceptance criteria (agent-executable only):
   - [ ] `bash -lc 'test -f Docs/Architecture.md && test -f Docs/Privacy.md'` exits 0.
-  - [ ] `rg -n "KeyCapCore|KeyCapMac|KeyCapApp|KeyCapDiagnostics|typed characters|local-only" Docs/Architecture.md Docs/Privacy.md | tee .omo/ulw-loop/evidence/task-2-docs-grep.txt` exits 0.
+  - [ ] `rg -n "DDalGGakCore|DDalGGakMac|DDalGGakApp|DDalGGakDiagnostics|typed characters|local-only" Docs/Architecture.md Docs/Privacy.md | tee .omo/ulw-loop/evidence/task-2-docs-grep.txt` exits 0.
   - [ ] `bash -lc '! rg -n "(URLSession|NWConnection|NSURLConnection|CFNetwork|remote sound|telemetry upload)" Docs/Architecture.md Docs/Privacy.md'` exits 0.
 
   QA scenarios (MANDATORY - task incomplete without these):
@@ -229,7 +229,7 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   - Pattern:  `.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/goals.json:17` - happy-path evidence requires tests, package, smoke mode, latency JSON, app launch, and screenshot.
   - Pattern:  `.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/goals.json:25` - edge/privacy evidence requires corrupted settings, denied permission, ignored key-up/autorepeat, modifier down, and no typed-character payload.
   - Pattern:  `.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/goals.json:33` - regression evidence requires build, package, codesign verify, and distribution docs.
-  - API/Type: future `Sources/KeyCapDiagnostics` - CLI target that implements the documented contract.
+  - API/Type: future `Sources/DDalGGakDiagnostics` - CLI target that implements the documented contract.
 
   Acceptance criteria (agent-executable only):
   - [ ] `bash -lc 'test -x Scripts/qa_smoke.sh && test -x Scripts/qa_privacy_audit.sh && test -x Scripts/qa_gui_launch.sh && test -f Docs/QA.md'` exits 0.
@@ -261,22 +261,22 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   Parallelization: Can parallel: YES | Wave 1 | Blocks: [6, 7] | Blocked by: []
 
   References (executor has NO interview context - be exhaustive):
-  - Test:     `Tests/KeyCapCoreTests/SoundProfileCatalogTests.swift:5` - existing catalog test.
-  - Test:     `Tests/KeyCapCoreTests/SoundProfileRenderingTests.swift:5` - existing waveform rendering test with sample count expectation.
-  - Test:     `Tests/KeyCapCoreTests/KeyPressRoutingTests.swift:5` - existing key press policy test.
+  - Test:     `Tests/DDalGGakCoreTests/SoundProfileCatalogTests.swift:5` - existing catalog test.
+  - Test:     `Tests/DDalGGakCoreTests/SoundProfileRenderingTests.swift:5` - existing waveform rendering test with sample count expectation.
+  - Test:     `Tests/DDalGGakCoreTests/KeyPressRoutingTests.swift:5` - existing key press policy test.
   - Pattern:  `.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/goals.json:25` - edge/privacy criterion requires autorepeat ignored and no typed-character payload.
 
   Acceptance criteria (agent-executable only):
-  - [ ] `swift test --filter KeyCapCoreTests > .omo/ulw-loop/evidence/task-5-tests-red.txt` fails before production implementation with missing core types or intentionally failing assertions.
-  - [ ] `rg -n "Brown Switch|Blue Switch|Deep Clack|autorepeat|keyUp|modifier|typed" Tests/KeyCapCoreTests | tee .omo/ulw-loop/evidence/task-5-test-names.txt` exits 0.
-  - [ ] No test asserts on captured character strings: `bash -lc '! rg -n "character|String\\(|typedText|unicode" Tests/KeyCapCoreTests || rg -n "no typed|typed-character" Tests/KeyCapCoreTests'` exits 0.
+  - [ ] `swift test --filter DDalGGakCoreTests > .omo/ulw-loop/evidence/task-5-tests-red.txt` fails before production implementation with missing core types or intentionally failing assertions.
+  - [ ] `rg -n "Brown Switch|Blue Switch|Deep Clack|autorepeat|keyUp|modifier|typed" Tests/DDalGGakCoreTests | tee .omo/ulw-loop/evidence/task-5-test-names.txt` exits 0.
+  - [ ] No test asserts on captured character strings: `bash -lc '! rg -n "character|String\\(|typedText|unicode" Tests/DDalGGakCoreTests || rg -n "no typed|typed-character" Tests/DDalGGakCoreTests'` exits 0.
 
   QA scenarios (MANDATORY - task incomplete without these):
   ```
   Scenario: RED tests prove missing behavior before source
     Tool:     bash
-    Steps:    swift test --filter KeyCapCoreTests > .omo/ulw-loop/evidence/task-5-red.txt 2>&1
-    Expected: Exit non-zero and evidence includes missing KeyCapCore symbols or failing final-scope assertions.
+    Steps:    swift test --filter DDalGGakCoreTests > .omo/ulw-loop/evidence/task-5-red.txt 2>&1
+    Expected: Exit non-zero and evidence includes missing DDalGGakCore symbols or failing final-scope assertions.
     Evidence: evidence/task-5-red.txt
 
   Scenario: final naming is consistent across tests and docs
@@ -286,45 +286,45 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
     Evidence: evidence/task-5-naming.txt
   ```
 
-  Commit: YES | Message: `test(core): lock profile and key policy expectations` | Files: [`Tests/KeyCapCoreTests`, `Docs/Architecture.md`, `Docs/QA.md`]
+  Commit: YES | Message: `test(core): lock profile and key policy expectations` | Files: [`Tests/DDalGGakCoreTests`, `Docs/Architecture.md`, `Docs/QA.md`]
 
 - [ ] 6. Implement core domain models, settings, and ports
 
-  What to do: In `KeyCapCore`, implement value types and protocols only: `SoundProfile`, `SoundProfileCatalog`, `RenderedWaveform`, `KeyPressEvent`, `KeyPressPhase`, `KeyPressTriggerPolicy`, `KeySoundPlaying`, `KeyEventObserving`, `SettingsStore`, `KeyCapSettings`, and `Clock` or timing abstractions needed for diagnostics. Implement settings defaults and corrupted-settings fallback through a testable store abstraction. Keep all platform APIs out of `KeyCapCore`.
-  Must NOT do: Do not import AppKit, SwiftUI, AVFoundation, CoreGraphics, Network, or Foundation networking APIs in `Sources/KeyCapCore`.
+  What to do: In `DDalGGakCore`, implement value types and protocols only: `SoundProfile`, `SoundProfileCatalog`, `RenderedWaveform`, `KeyPressEvent`, `KeyPressPhase`, `KeyPressTriggerPolicy`, `KeySoundPlaying`, `KeyEventObserving`, `SettingsStore`, `DDalGGakSettings`, and `Clock` or timing abstractions needed for diagnostics. Implement settings defaults and corrupted-settings fallback through a testable store abstraction. Keep all platform APIs out of `DDalGGakCore`.
+  Must NOT do: Do not import AppKit, SwiftUI, AVFoundation, CoreGraphics, Network, or Foundation networking APIs in `Sources/DDalGGakCore`.
 
   Parallelization: Can parallel: YES | Wave 2 | Blocks: [7, 8, 9, 10, 13, 14] | Blocked by: [1, 5]
 
   References (executor has NO interview context - be exhaustive):
   - Pattern:  `Docs/Architecture.md` - task 2 module boundary contract.
-  - Test:     `Tests/KeyCapCoreTests/SoundProfileCatalogTests.swift:7` - expected `SoundProfileCatalog.builtIn` usage.
-  - Test:     `Tests/KeyCapCoreTests/SoundProfileRenderingTests.swift:10` - expected `renderWaveform(sampleRate:)` usage.
-  - Test:     `Tests/KeyCapCoreTests/KeyPressRoutingTests.swift:7` - expected `KeyPressEvent(timestamp:phase:)` usage.
-  - API/Type: future `Sources/KeyCapCore/SoundProfile.swift` - profile identity and rendering parameters.
-  - API/Type: future `Sources/KeyCapCore/Settings.swift` - persisted settings contract.
+  - Test:     `Tests/DDalGGakCoreTests/SoundProfileCatalogTests.swift:7` - expected `SoundProfileCatalog.builtIn` usage.
+  - Test:     `Tests/DDalGGakCoreTests/SoundProfileRenderingTests.swift:10` - expected `renderWaveform(sampleRate:)` usage.
+  - Test:     `Tests/DDalGGakCoreTests/KeyPressRoutingTests.swift:7` - expected `KeyPressEvent(timestamp:phase:)` usage.
+  - API/Type: future `Sources/DDalGGakCore/SoundProfile.swift` - profile identity and rendering parameters.
+  - API/Type: future `Sources/DDalGGakCore/Settings.swift` - persisted settings contract.
 
   Acceptance criteria (agent-executable only):
-  - [ ] `swift test --filter KeyCapCoreTests | tee .omo/ulw-loop/evidence/task-6-core-green.txt` exits 0.
-  - [ ] `bash -lc '! rg -n "import (AppKit|SwiftUI|AVFoundation|CoreGraphics|Network)" Sources/KeyCapCore'` exits 0.
-  - [ ] `bash -lc '! rg -n "(URLSession|NSURLConnection|NWConnection|CFNetwork)" Sources/KeyCapCore Tests/KeyCapCoreTests'` exits 0.
+  - [ ] `swift test --filter DDalGGakCoreTests | tee .omo/ulw-loop/evidence/task-6-core-green.txt` exits 0.
+  - [ ] `bash -lc '! rg -n "import (AppKit|SwiftUI|AVFoundation|CoreGraphics|Network)" Sources/DDalGGakCore'` exits 0.
+  - [ ] `bash -lc '! rg -n "(URLSession|NSURLConnection|NWConnection|CFNetwork)" Sources/DDalGGakCore Tests/DDalGGakCoreTests'` exits 0.
   - [ ] RED/GREEN evidence files exist: `.omo/ulw-loop/evidence/task-6-core-red.txt` and `.omo/ulw-loop/evidence/task-6-core-green.txt`.
 
   QA scenarios (MANDATORY - task incomplete without these):
   ```
   Scenario: core tests pass with platform-free imports
     Tool:     bash
-    Steps:    swift test --filter KeyCapCoreTests | tee .omo/ulw-loop/evidence/task-6-core-tests.txt
+    Steps:    swift test --filter DDalGGakCoreTests | tee .omo/ulw-loop/evidence/task-6-core-tests.txt
     Expected: Exit 0.
     Evidence: evidence/task-6-core-tests.txt
 
   Scenario: accidental platform/network import is absent
     Tool:     bash
-    Steps:    bash -lc '! rg -n "import (AppKit|SwiftUI|AVFoundation|CoreGraphics|Network)|URLSession|NWConnection|CFNetwork" Sources/KeyCapCore'
+    Steps:    bash -lc '! rg -n "import (AppKit|SwiftUI|AVFoundation|CoreGraphics|Network)|URLSession|NWConnection|CFNetwork" Sources/DDalGGakCore'
     Expected: Exit 0.
     Evidence: evidence/task-6-core-import-audit.txt
   ```
 
-  Commit: YES | Message: `feat(core): add profile settings and port contracts` | Files: [`Sources/KeyCapCore`, `Tests/KeyCapCoreTests`]
+  Commit: YES | Message: `feat(core): add profile settings and port contracts` | Files: [`Sources/DDalGGakCore`, `Tests/DDalGGakCoreTests`]
 
 - [ ] 7. Implement built-in local sound profile rendering
 
@@ -334,9 +334,9 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   Parallelization: Can parallel: YES | Wave 2 | Blocks: [11] | Blocked by: [1, 5, 6]
 
   References (executor has NO interview context - be exhaustive):
-  - Test:     `Tests/KeyCapCoreTests/SoundProfileCatalogTests.swift:13` - required built-in names.
-  - Test:     `Tests/KeyCapCoreTests/SoundProfileRenderingTests.swift:13` - current waveform sample-rate assertion.
-  - Test:     `Tests/KeyCapCoreTests/SoundProfileRenderingTests.swift:14` - current sample-count assertion.
+  - Test:     `Tests/DDalGGakCoreTests/SoundProfileCatalogTests.swift:13` - required built-in names.
+  - Test:     `Tests/DDalGGakCoreTests/SoundProfileRenderingTests.swift:13` - current waveform sample-rate assertion.
+  - Test:     `Tests/DDalGGakCoreTests/SoundProfileRenderingTests.swift:14` - current sample-count assertion.
   - Pattern:  `.omo/drafts/keycap.md:5` - 100% local operation.
   - Pattern:  `.omo/drafts/keycap.md:6` - keypress-to-sound latency must feel simultaneous.
 
@@ -360,24 +360,24 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
     Evidence: evidence/task-7-local-assets.txt
   ```
 
-  Commit: YES | Message: `feat(core): render built in switch profiles locally` | Files: [`Sources/KeyCapCore`, `Tests/KeyCapCoreTests`]
+  Commit: YES | Message: `feat(core): render built in switch profiles locally` | Files: [`Sources/DDalGGakCore`, `Tests/DDalGGakCoreTests`]
 
 - [ ] 8. Implement privacy-safe key event policy and routing
 
-  What to do: Implement key event policy and router in `KeyCapCore`. Represent events by timestamp, phase, key code category if needed, modifier identity if needed, and repeat flag; never text. The router accepts an event, checks enabled/settings/profile, applies policy, and calls `KeySoundPlaying.play(profileID:at:)` or equivalent. Include aggregate timing hooks for diagnostics without event text. Tests must cover normal key-down, modifier-down, key-up ignored, auto-repeat ignored, disabled state, unknown profile fallback, and no typed-character API.
+  What to do: Implement key event policy and router in `DDalGGakCore`. Represent events by timestamp, phase, key code category if needed, modifier identity if needed, and repeat flag; never text. The router accepts an event, checks enabled/settings/profile, applies policy, and calls `KeySoundPlaying.play(profileID:at:)` or equivalent. Include aggregate timing hooks for diagnostics without event text. Tests must cover normal key-down, modifier-down, key-up ignored, auto-repeat ignored, disabled state, unknown profile fallback, and no typed-character API.
   Must NOT do: Do not expose APIs that accept typed strings. Do not do audio or CoreGraphics work in core.
 
   Parallelization: Can parallel: YES | Wave 2 | Blocks: [10, 11, 12, 14] | Blocked by: [1, 2, 6]
 
   References (executor has NO interview context - be exhaustive):
-  - Test:     `Tests/KeyCapCoreTests/KeyPressRoutingTests.swift:5` - existing routing test pattern.
+  - Test:     `Tests/DDalGGakCoreTests/KeyPressRoutingTests.swift:5` - existing routing test pattern.
   - Pattern:  `.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/goals.json:25` - edge/privacy behavior to satisfy.
-  - API/Type: future `Sources/KeyCapCore/KeyPressEvent.swift` - privacy-safe event shape.
-  - API/Type: future `Sources/KeyCapCore/KeyPressRouter.swift` - event-to-sound orchestration.
+  - API/Type: future `Sources/DDalGGakCore/KeyPressEvent.swift` - privacy-safe event shape.
+  - API/Type: future `Sources/DDalGGakCore/KeyPressRouter.swift` - event-to-sound orchestration.
 
   Acceptance criteria (agent-executable only):
   - [ ] `swift test --filter KeyPress | tee .omo/ulw-loop/evidence/task-8-key-router-green.txt` exits 0.
-  - [ ] `bash -lc '! rg -n "(typedText|characters|unicodeScalars|NSEvent\\.characters|String\\(describing:.*key)" Sources/KeyCapCore Tests/KeyCapCoreTests'` exits 0.
+  - [ ] `bash -lc '! rg -n "(typedText|characters|unicodeScalars|NSEvent\\.characters|String\\(describing:.*key)" Sources/DDalGGakCore Tests/DDalGGakCoreTests'` exits 0.
   - [ ] Tests prove `keyUp` and `autoRepeat` do not call the fake sound player.
 
   QA scenarios (MANDATORY - task incomplete without these):
@@ -390,16 +390,16 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
 
   Scenario: rejected/privacy-sensitive events do not leak text
     Tool:     bash
-    Steps:    bash -lc 'swift test --filter KeyPressRoutingTests > .omo/ulw-loop/evidence/task-8-rejected.txt && ! rg -n "typedText|characters|unicode|hello|password" Sources/KeyCapCore Tests/KeyCapCoreTests'
+    Steps:    bash -lc 'swift test --filter KeyPressRoutingTests > .omo/ulw-loop/evidence/task-8-rejected.txt && ! rg -n "typedText|characters|unicode|hello|password" Sources/DDalGGakCore Tests/DDalGGakCoreTests'
     Expected: Exit 0.
     Evidence: evidence/task-8-rejected.txt
   ```
 
-  Commit: YES | Message: `feat(core): route privacy safe key events` | Files: [`Sources/KeyCapCore`, `Tests/KeyCapCoreTests`]
+  Commit: YES | Message: `feat(core): route privacy safe key events` | Files: [`Sources/DDalGGakCore`, `Tests/DDalGGakCoreTests`]
 
 - [ ] 9. Implement settings persistence and permission model contracts
 
-  What to do: Implement core settings serialization contracts and macOS adapter-facing permission state types. Settings include selected profile ID, enabled flag, optional repeat policy flag if tests require it, and diagnostics opt-in for local logs only. Add a macOS `UserDefaults` or JSON file adapter in `KeyCapMac` with atomic/corruption-safe fallback. Add permission state types for `.unknown`, `.granted`, `.denied`, `.needsRestart`, and `.notDetermined` if supported by implementation. Tests must not trigger real TCC prompts.
+  What to do: Implement core settings serialization contracts and macOS adapter-facing permission state types. Settings include selected profile ID, enabled flag, optional repeat policy flag if tests require it, and diagnostics opt-in for local logs only. Add a macOS `UserDefaults` or JSON file adapter in `DDalGGakMac` with atomic/corruption-safe fallback. Add permission state types for `.unknown`, `.granted`, `.denied`, `.needsRestart`, and `.notDetermined` if supported by implementation. Tests must not trigger real TCC prompts.
   Must NOT do: Do not store individual key events, key codes history, or typed strings. Do not call TCC prompt APIs in unit tests.
 
   Parallelization: Can parallel: YES | Wave 2 | Blocks: [12, 13, 14] | Blocked by: [1, 2, 6]
@@ -407,8 +407,8 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   References (executor has NO interview context - be exhaustive):
   - Pattern:  `.omo/ulw-loop/brief.md:15` - permission UX must be transparent and avoid typed characters.
   - Pattern:  `.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/goals.json:25` - denied permission and corrupted settings fallback are required.
-  - API/Type: future `Sources/KeyCapCore/Settings.swift` - settings model.
-  - API/Type: future `Sources/KeyCapMac/MacSettingsStore.swift` - macOS persistence adapter.
+  - API/Type: future `Sources/DDalGGakCore/Settings.swift` - settings model.
+  - API/Type: future `Sources/DDalGGakMac/MacSettingsStore.swift` - macOS persistence adapter.
   - External: `https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions` - Accessibility trust API if used.
   - External: `https://support.apple.com/guide/security/controlling-app-access-to-files-secc01781f46/web` - Apple user data/access control security guidance; if URL redirects, cite the current Apple Support page used.
 
@@ -433,11 +433,11 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
     Evidence: evidence/task-9-permission-denied.txt
   ```
 
-  Commit: YES | Message: `feat(settings): persist local preferences safely` | Files: [`Sources/KeyCapCore`, `Sources/KeyCapMac`, `Tests/KeyCapCoreTests`, `Tests/KeyCapMacTests`]
+  Commit: YES | Message: `feat(settings): persist local preferences safely` | Files: [`Sources/DDalGGakCore`, `Sources/DDalGGakMac`, `Tests/DDalGGakCoreTests`, `Tests/DDalGGakMacTests`]
 
 - [ ] 10. Implement diagnostics executable and smoke scripts
 
-  What to do: Implement `KeyCapDiagnostics` and the scripts from Task 4. Diagnostics must support deterministic simulation: select profile, simulate N key events through the same core router, use a fake or real audio backend selectable by flag, write latency JSON, write event-count JSON with no typed text, and exit with binary status. `Scripts/qa_smoke.sh` must call diagnostics and validate JSON. `Scripts/qa_privacy_audit.sh` must run source scans for network and typed-text persistence.
+  What to do: Implement `DDalGGakDiagnostics` and the scripts from Task 4. Diagnostics must support deterministic simulation: select profile, simulate N key events through the same core router, use a fake or real audio backend selectable by flag, write latency JSON, write event-count JSON with no typed text, and exit with binary status. `Scripts/qa_smoke.sh` must call diagnostics and validate JSON. `Scripts/qa_privacy_audit.sh` must run source scans for network and typed-text persistence.
   Must NOT do: Do not require GUI, Input Monitoring permission, or real audio hardware for default smoke mode.
 
   Parallelization: Can parallel: YES | Wave 2 | Blocks: [15, 17] | Blocked by: [1, 4, 6, 8]
@@ -445,11 +445,11 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   References (executor has NO interview context - be exhaustive):
   - Pattern:  `Docs/QA.md` - task 4 command contract.
   - Pattern:  `.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/goals.json:17` - happy-path latency JSON and selected profile evidence.
-  - API/Type: future `Sources/KeyCapDiagnostics/main.swift` - diagnostics executable entry.
-  - API/Type: future `Sources/KeyCapCore/KeyPressRouter.swift` - same router used by app and diagnostics.
+  - API/Type: future `Sources/DDalGGakDiagnostics/main.swift` - diagnostics executable entry.
+  - API/Type: future `Sources/DDalGGakCore/KeyPressRouter.swift` - same router used by app and diagnostics.
 
   Acceptance criteria (agent-executable only):
-  - [ ] `swift run KeyCapDiagnostics --profile blue --simulate-key-count 12 --latency-log .omo/ulw-loop/evidence/task-10-latency.json --event-log .omo/ulw-loop/evidence/task-10-events.json | tee .omo/ulw-loop/evidence/task-10-diagnostics.txt` exits 0.
+  - [ ] `swift run DDalGGakDiagnostics --profile blue --simulate-key-count 12 --latency-log .omo/ulw-loop/evidence/task-10-latency.json --event-log .omo/ulw-loop/evidence/task-10-events.json | tee .omo/ulw-loop/evidence/task-10-diagnostics.txt` exits 0.
   - [ ] `Scripts/qa_smoke.sh --profile blue --simulate-key-count 12 --latency-log .omo/ulw-loop/evidence/task-10-script-latency.json | tee .omo/ulw-loop/evidence/task-10-smoke.txt` exits 0.
   - [ ] `rg -n '"selectedProfile"|"simulatedKeyCount"|"p95ScheduleMs"' .omo/ulw-loop/evidence/task-10-latency.json .omo/ulw-loop/evidence/task-10-events.json` exits 0.
 
@@ -463,40 +463,40 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
 
   Scenario: invalid profile fails gracefully
     Tool:     bash
-    Steps:    bash -lc 'if swift run KeyCapDiagnostics --profile invalid --simulate-key-count 1 --latency-log .omo/ulw-loop/evidence/task-10-invalid.json > .omo/ulw-loop/evidence/task-10-invalid.txt 2>&1; then exit 1; else rg -n "Unknown profile" .omo/ulw-loop/evidence/task-10-invalid.txt; fi'
+    Steps:    bash -lc 'if swift run DDalGGakDiagnostics --profile invalid --simulate-key-count 1 --latency-log .omo/ulw-loop/evidence/task-10-invalid.json > .omo/ulw-loop/evidence/task-10-invalid.txt 2>&1; then exit 1; else rg -n "Unknown profile" .omo/ulw-loop/evidence/task-10-invalid.txt; fi'
     Expected: Exit 0 and evidence contains Unknown profile.
     Evidence: evidence/task-10-invalid.txt
   ```
 
-  Commit: YES | Message: `test(diagnostics): add deterministic keycap smoke mode` | Files: [`Sources/KeyCapDiagnostics`, `Scripts/qa_smoke.sh`, `Scripts/qa_privacy_audit.sh`, `Docs/QA.md`]
+  Commit: YES | Message: `test(diagnostics): add deterministic keycap smoke mode` | Files: [`Sources/DDalGGakDiagnostics`, `Scripts/qa_smoke.sh`, `Scripts/qa_privacy_audit.sh`, `Docs/QA.md`]
 
 - [ ] 11. Implement AVFoundation low-latency audio adapter
 
-  What to do: In `KeyCapMac`, implement `AVFoundationSoundPlayer` behind a core protocol. Pre-render or convert each built-in waveform into `AVAudioPCMBuffer` at startup, create and attach a small pool of `AVAudioPlayerNode`s for overlapping keypresses, connect nodes to a single `AVAudioEngine`, call `prepare()` and `start()` before monitoring begins, and make the hot path only select a buffer/player and schedule playback. Surface audio failure states to app status. Tests use fake engine/player drivers; do not require speakers for unit tests.
+  What to do: In `DDalGGakMac`, implement `AVFoundationSoundPlayer` behind a core protocol. Pre-render or convert each built-in waveform into `AVAudioPCMBuffer` at startup, create and attach a small pool of `AVAudioPlayerNode`s for overlapping keypresses, connect nodes to a single `AVAudioEngine`, call `prepare()` and `start()` before monitoring begins, and make the hot path only select a buffer/player and schedule playback. Surface audio failure states to app status. Tests use fake engine/player drivers; do not require speakers for unit tests.
   Must NOT do: Do not decode files, allocate large buffers, start the engine, or build the graph inside the key event callback. Do not make real audio output required for `swift test`.
 
   Parallelization: Can parallel: YES | Wave 3 | Blocks: [14] | Blocked by: [1, 2, 7, 8]
 
   References (executor has NO interview context - be exhaustive):
   - Pattern:  `.omo/drafts/keycap.md:6` - latency must feel simultaneous.
-  - API/Type: future `Sources/KeyCapCore/KeySoundPlaying.swift` - core audio port.
-  - API/Type: future `Sources/KeyCapMac/AVFoundationSoundPlayer.swift` - macOS audio adapter.
-  - Test:     future `Tests/KeyCapMacTests/AVFoundationSoundPlayerTests.swift` - fake driver tests.
+  - API/Type: future `Sources/DDalGGakCore/KeySoundPlaying.swift` - core audio port.
+  - API/Type: future `Sources/DDalGGakMac/AVFoundationSoundPlayer.swift` - macOS audio adapter.
+  - Test:     future `Tests/DDalGGakMacTests/AVFoundationSoundPlayerTests.swift` - fake driver tests.
   - External: `https://developer.apple.com/documentation/avfaudio/avaudioengine` - real-time audio graph.
   - External: `https://developer.apple.com/documentation/avfaudio/avaudioengine/prepare()` - preallocate resources before responsive output.
   - External: `https://developer.apple.com/documentation/avfaudio/avaudioplayernode` - player node API.
   - External: `https://developer.apple.com/documentation/avfaudio/avaudioplayernode/schedulebuffer(_:at:options:completionhandler:)` - buffer scheduling.
 
   Acceptance criteria (agent-executable only):
-  - [ ] `swift test --filter KeyCapMacTests | tee .omo/ulw-loop/evidence/task-11-audio-green.txt` exits 0.
+  - [ ] `swift test --filter DDalGGakMacTests | tee .omo/ulw-loop/evidence/task-11-audio-green.txt` exits 0.
   - [ ] Tests prove `prepare/start/preload` happens before the first fake key event and no fake engine construction occurs during `play`.
-  - [ ] `swift run KeyCapDiagnostics --profile blue --simulate-key-count 50 --audio-backend fake --latency-log .omo/ulw-loop/evidence/task-11-latency.json | tee .omo/ulw-loop/evidence/task-11-diagnostics.txt` exits 0 and reports `p95ScheduleMs <= 20`.
+  - [ ] `swift run DDalGGakDiagnostics --profile blue --simulate-key-count 50 --audio-backend fake --latency-log .omo/ulw-loop/evidence/task-11-latency.json | tee .omo/ulw-loop/evidence/task-11-diagnostics.txt` exits 0 and reports `p95ScheduleMs <= 20`.
 
   QA scenarios (MANDATORY - task incomplete without these):
   ```
   Scenario: prewarmed fake audio schedules within latency budget
     Tool:     bash
-    Steps:    swift run KeyCapDiagnostics --profile blue --simulate-key-count 50 --audio-backend fake --latency-log .omo/ulw-loop/evidence/task-11-audio-latency.json | tee .omo/ulw-loop/evidence/task-11-audio-smoke.txt
+    Steps:    swift run DDalGGakDiagnostics --profile blue --simulate-key-count 50 --audio-backend fake --latency-log .omo/ulw-loop/evidence/task-11-audio-latency.json | tee .omo/ulw-loop/evidence/task-11-audio-smoke.txt
     Expected: Exit 0 and JSON reports p95ScheduleMs <= 20.
     Evidence: evidence/task-11-audio-smoke.txt
 
@@ -507,28 +507,28 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
     Evidence: evidence/task-11-audio-failure.txt
   ```
 
-  Commit: YES | Message: `feat(mac): prewarm avfoundation key sound player` | Files: [`Sources/KeyCapMac`, `Tests/KeyCapMacTests`, `Sources/KeyCapDiagnostics`]
+  Commit: YES | Message: `feat(mac): prewarm avfoundation key sound player` | Files: [`Sources/DDalGGakMac`, `Tests/DDalGGakMacTests`, `Sources/DDalGGakDiagnostics`]
 
 - [ ] 12. Implement CoreGraphics input adapter and permission provider
 
-  What to do: In `KeyCapMac`, implement a listen-only global key observer using CoreGraphics event tap at session scope where possible, filtering key-down and flags-changed transitions into core `KeyPressEvent`s. Include adapter lifecycle: start, stop, tap disabled callback, secure-input/permission failure status if detectable, and restart attempt. Implement permission provider using SDK-available CoreGraphics listen-event APIs and/or Accessibility trust APIs. The app must never read `NSEvent.characters` or text from CG events.
+  What to do: In `DDalGGakMac`, implement a listen-only global key observer using CoreGraphics event tap at session scope where possible, filtering key-down and flags-changed transitions into core `KeyPressEvent`s. Include adapter lifecycle: start, stop, tap disabled callback, secure-input/permission failure status if detectable, and restart attempt. Implement permission provider using SDK-available CoreGraphics listen-event APIs and/or Accessibility trust APIs. The app must never read `NSEvent.characters` or text from CG events.
   Must NOT do: Do not mutate or suppress user input. Do not request root. Do not store raw CGEvent references beyond callback scope.
 
   Parallelization: Can parallel: YES | Wave 3 | Blocks: [14] | Blocked by: [1, 2, 8, 9]
 
   References (executor has NO interview context - be exhaustive):
   - Pattern:  `.omo/ulw-loop/brief.md:15` - global monitoring needs user-granted privacy path and must avoid typed characters.
-  - API/Type: future `Sources/KeyCapMac/CGEventTapKeyObserver.swift` - macOS input adapter.
-  - API/Type: future `Sources/KeyCapMac/MacInputPermissionProvider.swift` - permission state adapter.
+  - API/Type: future `Sources/DDalGGakMac/CGEventTapKeyObserver.swift` - macOS input adapter.
+  - API/Type: future `Sources/DDalGGakMac/MacInputPermissionProvider.swift` - permission state adapter.
   - External: `https://developer.apple.com/documentation/coregraphics/quartz_event_services` - event tap overview.
   - External: `https://developer.apple.com/documentation/coregraphics/cgevent/tapcreate(tap:place:options:eventsofinterest:callback:userinfo:)` - event tap creation.
   - External: `https://developer.apple.com/documentation/appkit/nsevent/addglobalmonitorforevents(matching:handler:)` - fallback/global monitor reference and accessibility caveat.
   - External: `https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions` - accessibility trust prompt/check.
 
   Acceptance criteria (agent-executable only):
-  - [ ] `swift test --filter KeyCapMacTests | tee .omo/ulw-loop/evidence/task-12-input-green.txt` exits 0.
+  - [ ] `swift test --filter DDalGGakMacTests | tee .omo/ulw-loop/evidence/task-12-input-green.txt` exits 0.
   - [ ] Tests use fake event tap driver to prove keyDown becomes a core event, keyUp is ignored, auto-repeat is ignored, and disabled tap emits an inactive status.
-  - [ ] `bash -lc '! rg -n "(characters|unicodeScalars|keyboardInputSource|CGEventKeyboardGetUnicodeString)" Sources/KeyCapMac Sources/KeyCapCore Tests'` exits 0 unless the only match is a test asserting absence.
+  - [ ] `bash -lc '! rg -n "(characters|unicodeScalars|keyboardInputSource|CGEventKeyboardGetUnicodeString)" Sources/DDalGGakMac Sources/DDalGGakCore Tests'` exits 0 unless the only match is a test asserting absence.
 
   QA scenarios (MANDATORY - task incomplete without these):
   ```
@@ -540,12 +540,12 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
 
   Scenario: permission denied path is deterministic
     Tool:     bash
-    Steps:    swift run KeyCapDiagnostics --deny-permission-mode --simulate-key-count 1 --event-log .omo/ulw-loop/evidence/task-12-denied.json | tee .omo/ulw-loop/evidence/task-12-denied.txt
+    Steps:    swift run DDalGGakDiagnostics --deny-permission-mode --simulate-key-count 1 --event-log .omo/ulw-loop/evidence/task-12-denied.json | tee .omo/ulw-loop/evidence/task-12-denied.txt
     Expected: Exit 0 and JSON/status reports permissionDenied without attempting real TCC automation.
     Evidence: evidence/task-12-denied.txt
   ```
 
-  Commit: YES | Message: `feat(mac): observe global key events safely` | Files: [`Sources/KeyCapMac`, `Tests/KeyCapMacTests`, `Sources/KeyCapDiagnostics`]
+  Commit: YES | Message: `feat(mac): observe global key events safely` | Files: [`Sources/DDalGGakMac`, `Tests/DDalGGakMacTests`, `Sources/DDalGGakDiagnostics`]
 
 - [ ] 13. Implement SwiftUI/AppKit menu-bar UI and view models
 
@@ -557,8 +557,8 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   References (executor has NO interview context - be exhaustive):
   - Pattern:  `.omo/drafts/keycap.md:23` - default product shape is native macOS menu/window utility.
   - Pattern:  `.omo/drafts/keycap.md:26` - profile selection UI, permission UX, tests, packaging, and docs are in scope.
-  - API/Type: future `Sources/KeyCapApp/KeyCapApp.swift` - app entry.
-  - API/Type: future `Sources/KeyCapApp/AppViewModel.swift` - testable UI state.
+  - API/Type: future `Sources/DDalGGakApp/DDalGGakApp.swift` - app entry.
+  - API/Type: future `Sources/DDalGGakApp/AppViewModel.swift` - testable UI state.
   - External: `https://developer.apple.com/documentation/swiftui/menubarextra` - SwiftUI menu-bar surface on macOS 13+.
   - External: `https://developer.apple.com/documentation/appkit/nsstatusitem` - AppKit status item if SwiftUI-only approach is insufficient.
 
@@ -582,25 +582,25 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
     Evidence: evidence/task-13-build.txt
   ```
 
-  Commit: YES | Message: `feat(app): add menu bar settings interface` | Files: [`Sources/KeyCapApp`, `Tests/KeyCapCoreTests`, `Tests/KeyCapMacTests`]
+  Commit: YES | Message: `feat(app): add menu bar settings interface` | Files: [`Sources/DDalGGakApp`, `Tests/DDalGGakCoreTests`, `Tests/DDalGGakMacTests`]
 
 - [ ] 14. Wire app lifecycle, adapters, and status reporting
 
-  What to do: Compose `KeyCapApp`, `KeyCapCore`, and `KeyCapMac`. On launch, load settings, build the audio player, prewarm audio, evaluate permission state, and start the input observer only when enabled and permission is granted. Route input events through the core router. Surface states: ready, permission required, input monitor inactive, audio unavailable, diagnostics/smoke active. Ensure shutdown stops event taps and audio engine. Add dependency injection so diagnostics and tests can use fakes.
+  What to do: Compose `DDalGGakApp`, `DDalGGakCore`, and `DDalGGakMac`. On launch, load settings, build the audio player, prewarm audio, evaluate permission state, and start the input observer only when enabled and permission is granted. Route input events through the core router. Surface states: ready, permission required, input monitor inactive, audio unavailable, diagnostics/smoke active. Ensure shutdown stops event taps and audio engine. Add dependency injection so diagnostics and tests can use fakes.
   Must NOT do: Do not start global monitoring before permission status is known. Do not hide failures in logs only.
 
   Parallelization: Can parallel: NO | Wave 3 | Blocks: [15, 16, 17] | Blocked by: [1, 6, 8, 9, 11, 12, 13]
 
   References (executor has NO interview context - be exhaustive):
   - Pattern:  `.omo/ulw-loop/019e7eda-8587-7f41-bb7e-2de2f084a00e/brief.md:1` - one app must combine profile selection, global key observation, local sound, permission UX, and final review.
-  - API/Type: future `Sources/KeyCapApp/AppComposition.swift` - dependency graph.
-  - API/Type: future `Sources/KeyCapMac/AVFoundationSoundPlayer.swift` - audio adapter.
-  - API/Type: future `Sources/KeyCapMac/CGEventTapKeyObserver.swift` - input adapter.
-  - Test:     future `Tests/KeyCapMacTests/AppLifecycleTests.swift` - fake adapter lifecycle tests.
+  - API/Type: future `Sources/DDalGGakApp/AppComposition.swift` - dependency graph.
+  - API/Type: future `Sources/DDalGGakMac/AVFoundationSoundPlayer.swift` - audio adapter.
+  - API/Type: future `Sources/DDalGGakMac/CGEventTapKeyObserver.swift` - input adapter.
+  - Test:     future `Tests/DDalGGakMacTests/AppLifecycleTests.swift` - fake adapter lifecycle tests.
 
   Acceptance criteria (agent-executable only):
   - [ ] `swift test --filter AppLifecycle | tee .omo/ulw-loop/evidence/task-14-lifecycle-green.txt` exits 0.
-  - [ ] `swift run KeyCapDiagnostics --profile blue --simulate-key-count 12 --latency-log .omo/ulw-loop/evidence/task-14-latency.json | tee .omo/ulw-loop/evidence/task-14-smoke.txt` exits 0.
+  - [ ] `swift run DDalGGakDiagnostics --profile blue --simulate-key-count 12 --latency-log .omo/ulw-loop/evidence/task-14-latency.json | tee .omo/ulw-loop/evidence/task-14-smoke.txt` exits 0.
   - [ ] Diagnostics JSON reports selected profile `blue`, simulated count `12`, and `p95ScheduleMs <= 20`.
 
   QA scenarios (MANDATORY - task incomplete without these):
@@ -613,12 +613,12 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
 
   Scenario: denied permission does not start input observer
     Tool:     bash
-    Steps:    swift run KeyCapDiagnostics --deny-permission-mode --simulate-key-count 12 --event-log .omo/ulw-loop/evidence/task-14-denied.json | tee .omo/ulw-loop/evidence/task-14-denied.txt
+    Steps:    swift run DDalGGakDiagnostics --deny-permission-mode --simulate-key-count 12 --event-log .omo/ulw-loop/evidence/task-14-denied.json | tee .omo/ulw-loop/evidence/task-14-denied.txt
     Expected: Exit 0 and evidence reports permissionDenied plus observerStarted=false.
     Evidence: evidence/task-14-denied.txt
   ```
 
-  Commit: YES | Message: `feat(app): compose key monitoring and sound playback` | Files: [`Sources/KeyCapApp`, `Sources/KeyCapMac`, `Sources/KeyCapDiagnostics`, `Tests/KeyCapMacTests`]
+  Commit: YES | Message: `feat(app): compose key monitoring and sound playback` | Files: [`Sources/DDalGGakApp`, `Sources/DDalGGakMac`, `Sources/DDalGGakDiagnostics`, `Tests/DDalGGakMacTests`]
 
 - [ ] 15. Add performance, privacy, and local-only instrumentation
 
@@ -631,19 +631,19 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   - Pattern:  `.omo/drafts/keycap.md:5` - local-only operation.
   - Pattern:  `.omo/drafts/keycap.md:6` - perceived-simultaneous latency.
   - Pattern:  `.omo/ulw-loop/brief.md:15` - avoid storing typed characters.
-  - API/Type: future `Sources/KeyCapCore/Diagnostics.swift` - aggregate diagnostics model.
+  - API/Type: future `Sources/DDalGGakCore/Diagnostics.swift` - aggregate diagnostics model.
   - API/Type: `Scripts/qa_privacy_audit.sh` - audit script started in Task 4 and implemented in Task 10.
 
   Acceptance criteria (agent-executable only):
   - [ ] `Scripts/qa_privacy_audit.sh | tee .omo/ulw-loop/evidence/task-15-privacy-audit.txt` exits 0.
-  - [ ] `swift run KeyCapDiagnostics --profile blue --simulate-key-count 100 --latency-log .omo/ulw-loop/evidence/task-15-latency.json | tee .omo/ulw-loop/evidence/task-15-latency.txt` exits 0 and reports `p95ScheduleMs <= 20`.
+  - [ ] `swift run DDalGGakDiagnostics --profile blue --simulate-key-count 100 --latency-log .omo/ulw-loop/evidence/task-15-latency.json | tee .omo/ulw-loop/evidence/task-15-latency.txt` exits 0 and reports `p95ScheduleMs <= 20`.
   - [ ] `bash -lc '! rg -n "(URLSession|NSURLConnection|NWConnection|Network\\.|CFNetwork)" Package.swift Sources Tests'` exits 0.
 
   QA scenarios (MANDATORY - task incomplete without these):
   ```
   Scenario: latency budget holds in deterministic smoke
     Tool:     bash
-    Steps:    swift run KeyCapDiagnostics --profile blue --simulate-key-count 100 --latency-log .omo/ulw-loop/evidence/task-15-latency.json | tee .omo/ulw-loop/evidence/task-15-latency.txt
+    Steps:    swift run DDalGGakDiagnostics --profile blue --simulate-key-count 100 --latency-log .omo/ulw-loop/evidence/task-15-latency.json | tee .omo/ulw-loop/evidence/task-15-latency.txt
     Expected: Exit 0 and JSON reports p95ScheduleMs <= 20.
     Evidence: evidence/task-15-latency.txt
 
@@ -654,11 +654,11 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
     Evidence: evidence/task-15-privacy.txt
   ```
 
-  Commit: YES | Message: `test(privacy): audit local only diagnostics` | Files: [`Sources/KeyCapCore`, `Sources/KeyCapDiagnostics`, `Scripts/qa_privacy_audit.sh`, `Tests`]
+  Commit: YES | Message: `test(privacy): audit local only diagnostics` | Files: [`Sources/DDalGGakCore`, `Sources/DDalGGakDiagnostics`, `Scripts/qa_privacy_audit.sh`, `Tests`]
 
 - [ ] 16. Implement local app packaging and pre-distribution artifact
 
-  What to do: Implement `Scripts/package_app.sh`. It must run release build, create `dist/KeyCap.app/Contents/MacOS/KeyCap`, create `Info.plist`, copy any resources needed by the executable, set `CFBundleIdentifier` such as `app.keycap.local`, set display name/version, ad-hoc sign with `codesign --force --deep --sign -` when no identity is provided, verify the signature, and create `dist/KeyCap.zip`. It must not require paid Developer ID identities. Document optional paid identity variables but keep them inactive by default.
+  What to do: Implement `Scripts/package_app.sh`. It must run release build, create `dist/DDalGGak.app/Contents/MacOS/DDalGGak`, create `Info.plist`, copy any resources needed by the executable, set `CFBundleIdentifier` such as `app.keycap.local`, set display name/version, ad-hoc sign with `codesign --force --deep --sign -` when no identity is provided, verify the signature, and create `dist/DDalGGak.zip`. It must not require paid Developer ID identities. Document optional paid identity variables but keep them inactive by default.
   Must NOT do: Do not call `notarytool`, `stapler`, App Store Connect, or Developer ID signing unless an explicit future release task with paid credentials is created.
 
   Parallelization: Can parallel: NO | Wave 4 | Blocks: [17, 18] | Blocked by: [3, 14, 15]
@@ -673,16 +673,16 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
 
   Acceptance criteria (agent-executable only):
   - [ ] `bash Scripts/package_app.sh | tee .omo/ulw-loop/evidence/task-16-package.txt` exits 0.
-  - [ ] `bash -lc 'test -d dist/KeyCap.app && test -x dist/KeyCap.app/Contents/MacOS/KeyCap && test -f dist/KeyCap.app/Contents/Info.plist && test -f dist/KeyCap.zip'` exits 0.
-  - [ ] `plutil -lint dist/KeyCap.app/Contents/Info.plist | tee .omo/ulw-loop/evidence/task-16-plutil.txt` exits 0.
-  - [ ] `codesign --verify --deep --strict dist/KeyCap.app | tee .omo/ulw-loop/evidence/task-16-codesign.txt` exits 0.
+  - [ ] `bash -lc 'test -d dist/DDalGGak.app && test -x dist/DDalGGak.app/Contents/MacOS/DDalGGak && test -f dist/DDalGGak.app/Contents/Info.plist && test -f dist/DDalGGak.zip'` exits 0.
+  - [ ] `plutil -lint dist/DDalGGak.app/Contents/Info.plist | tee .omo/ulw-loop/evidence/task-16-plutil.txt` exits 0.
+  - [ ] `codesign --verify --deep --strict dist/DDalGGak.app | tee .omo/ulw-loop/evidence/task-16-codesign.txt` exits 0.
 
   QA scenarios (MANDATORY - task incomplete without these):
   ```
   Scenario: local app bundle packages without paid identity
     Tool:     bash
     Steps:    bash Scripts/package_app.sh | tee .omo/ulw-loop/evidence/task-16-package.txt
-    Expected: Exit 0 and dist/KeyCap.app plus dist/KeyCap.zip exist.
+    Expected: Exit 0 and dist/DDalGGak.app plus dist/DDalGGak.zip exist.
     Evidence: evidence/task-16-package.txt
 
   Scenario: notarization is not attempted in this milestone
@@ -712,20 +712,20 @@ Critical path: Task 1 -> Task 6 -> Task 8 -> Task 11 -> Task 14 -> Task 16 -> Ta
   - [ ] `swift test | tee .omo/ulw-loop/evidence/task-17-swift-test.txt` exits 0.
   - [ ] `bash Scripts/package_app.sh | tee .omo/ulw-loop/evidence/task-17-package.txt` exits 0.
   - [ ] `Scripts/qa_smoke.sh --profile blue --simulate-key-count 12 --latency-log .omo/ulw-loop/evidence/c001-latency.json | tee .omo/ulw-loop/evidence/c001-happy.txt` exits 0.
-  - [ ] `Scripts/qa_gui_launch.sh --app dist/KeyCap.app --screenshot .omo/ulw-loop/evidence/c001-app-screenshot.png --process-log .omo/ulw-loop/evidence/task-17-process.txt | tee .omo/ulw-loop/evidence/task-17-gui.txt` exits 0.
+  - [ ] `Scripts/qa_gui_launch.sh --app dist/DDalGGak.app --screenshot .omo/ulw-loop/evidence/c001-app-screenshot.png --process-log .omo/ulw-loop/evidence/task-17-process.txt | tee .omo/ulw-loop/evidence/task-17-gui.txt` exits 0.
   - [ ] `bash -lc 'test -s .omo/ulw-loop/evidence/c001-app-screenshot.png && test -s .omo/ulw-loop/evidence/c001-latency.json'` exits 0.
 
   QA scenarios (MANDATORY - task incomplete without these):
   ```
   Scenario: packaged app launches and screenshot is captured
     Tool:     computer-use
-    Steps:    Open dist/KeyCap.app; wait for KeyCap menu/status UI; capture screenshot to .omo/ulw-loop/evidence/c001-app-screenshot.png; quit KeyCap.
-    Expected: App process launches, visible UI shows KeyCap status/profile controls or permission-required state, screenshot file exists, process is cleaned up.
+    Steps:    Open dist/DDalGGak.app; wait for DDalGGak menu/status UI; capture screenshot to .omo/ulw-loop/evidence/c001-app-screenshot.png; quit DDalGGak.
+    Expected: App process launches, visible UI shows DDalGGak status/profile controls or permission-required state, screenshot file exists, process is cleaned up.
     Evidence: evidence/task-17-gui.png
 
   Scenario: no-permission environment fails gracefully
     Tool:     bash
-    Steps:    swift run KeyCapDiagnostics --deny-permission-mode --simulate-key-count 12 --event-log .omo/ulw-loop/evidence/c002-denied.json | tee .omo/ulw-loop/evidence/c002-edge-privacy.txt
+    Steps:    swift run DDalGGakDiagnostics --deny-permission-mode --simulate-key-count 12 --event-log .omo/ulw-loop/evidence/c002-denied.json | tee .omo/ulw-loop/evidence/c002-edge-privacy.txt
     Expected: Exit 0; evidence reports permissionDenied, observerStarted=false, no typed-character fields, and no crash.
     Evidence: evidence/task-17-denied.txt
   ```

@@ -1,5 +1,5 @@
 import XCTest
-@testable import KeyCapCore
+@testable import DDalGGakCore
 
 final class KeySoundEngineTests: XCTestCase {
     func testGivenAcceptedKeyEventWhenHandlingThenSchedulesSelectedProfile() {
@@ -42,7 +42,7 @@ private final class RecordingKeySoundPlayer: KeySoundPlaying {
     }
 }
 
-private struct ManualClock: KeyCapClock {
+private struct ManualClock: DDalGGakClock {
     let now: TimeInterval
 
     func currentTime() -> TimeInterval {

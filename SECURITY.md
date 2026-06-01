@@ -2,7 +2,7 @@
 
 ## Scope
 
-KeyCap is a 100% local macOS utility. Security review should focus on preserving that local boundary, minimizing macOS permissions, and keeping GitHub release automation narrow.
+DDalGGak is a 100% local macOS utility. Security review should focus on preserving that local boundary, minimizing macOS permissions, and keeping GitHub release automation narrow.
 
 ## Local-Only Guarantees
 
@@ -14,7 +14,7 @@ KeyCap is a 100% local macOS utility. Security review should focus on preserving
 
 ## Required Local Permissions
 
-KeyCap may request only the permissions needed to observe global key-down events and play local sounds:
+DDalGGak may request only the permissions needed to observe global key-down events and play local sounds:
 
 - Accessibility
 - Input Monitoring

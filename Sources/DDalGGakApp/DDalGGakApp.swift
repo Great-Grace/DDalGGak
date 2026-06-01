@@ -1,9 +1,9 @@
-import KeyCapCore
+import DDalGGakCore
 import SwiftUI
 
 @main
-struct KeyCapApp: App {
-    @StateObject private var coordinator = KeyCapCoordinator()
+struct DDalGGakApp: App {
+    @StateObject private var coordinator = DDalGGakCoordinator()
 
     init() {
         if let exitCode = SmokeCommand.runIfRequested() {
@@ -18,7 +18,7 @@ struct KeyCapApp: App {
         MenuBarExtra {
             ContentView(coordinator: coordinator)
         } label: {
-            Label("KeyCap", systemImage: coordinator.isEnabled ? "keyboard.fill" : "keyboard")
+            Label("DDalGGak", systemImage: coordinator.isEnabled ? "keyboard.fill" : "keyboard")
         }
         .menuBarExtraStyle(.window)
     }

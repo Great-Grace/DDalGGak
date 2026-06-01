@@ -1,4 +1,4 @@
-name: KeyCap CI and GitHub Release
+name: DDalGGak CI and GitHub Release
 
 on:
   pull_request:
@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: keycap-${{ github.ref }}
+  group: ddalggak-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -37,10 +37,10 @@ jobs:
         run: Scripts/package_app.sh
 
       - name: Verify ad-hoc signature
-        run: codesign --verify --deep --strict dist/KeyCap.app
+        run: codesign --verify --deep --strict dist/DDalGGak.app
 
       - name: Run packaged smoke test
-        run: dist/KeyCap.app/Contents/MacOS/KeyCap --smoke --profile blue --simulate-key-count 100 --latency-log dist/smoke-latency.json --startup-log dist/smoke-startup.json
+        run: dist/DDalGGak.app/Contents/MacOS/DDalGGak --smoke --profile blue --simulate-key-count 100 --latency-log dist/smoke-latency.json --startup-log dist/smoke-startup.json
 
   release:
     name: Publish GitHub Release
@@ -62,8 +62,8 @@ jobs:
           VERSION="${GITHUB_REF_NAME#v}"
           BUILD_NUMBER="${GITHUB_RUN_NUMBER}"
           {
-            echo "KEYCAP_VERSION=$VERSION"
-            echo "KEYCAP_BUILD_NUMBER=$BUILD_NUMBER"
+            echo "DDALGGAK_VERSION=$VERSION"
+            echo "DDALGGAK_BUILD_NUMBER=$BUILD_NUMBER"
           } >> "$GITHUB_ENV"
 
       - name: Verify before release
@@ -75,18 +75,18 @@ jobs:
         run: Scripts/package_app.sh
 
       - name: Verify ad-hoc signature
-        run: codesign --verify --deep --strict dist/KeyCap.app
+        run: codesign --verify --deep --strict dist/DDalGGak.app
 
       - name: Run packaged smoke test
-        run: dist/KeyCap.app/Contents/MacOS/KeyCap --smoke --profile blue --simulate-key-count 100 --latency-log dist/smoke-latency.json --startup-log dist/smoke-startup.json
+        run: dist/DDalGGak.app/Contents/MacOS/DDalGGak --smoke --profile blue --simulate-key-count 100 --latency-log dist/smoke-latency.json --startup-log dist/smoke-startup.json
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/KeyCap.zip \
+            dist/DDalGGak.zip \
             dist/SHA256SUMS \
             --draft \
-            --title "KeyCap $GITHUB_REF_NAME" \
+            --title "DDalGGak $GITHUB_REF_NAME" \
             --notes-file Docs/GitHubRelease.md

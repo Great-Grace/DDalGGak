@@ -4,11 +4,11 @@ public protocol KeySoundPlaying: AnyObject {
     func play(profile: SoundProfile)
 }
 
-public protocol KeyCapClock: Sendable {
+public protocol DDalGGakClock: Sendable {
     func currentTime() -> TimeInterval
 }
 
-public struct SystemKeyCapClock: KeyCapClock {
+public struct SystemDDalGGakClock: DDalGGakClock {
     public init() {}
 
     public func currentTime() -> TimeInterval {
@@ -24,12 +24,12 @@ public struct KeySoundScheduleResult: Sendable, Equatable, Codable {
 public final class KeySoundEngine {
     private let player: KeySoundPlaying
     private let policy: KeyPressTriggerPolicy
-    private let clock: KeyCapClock
+    private let clock: DDalGGakClock
 
     public init(
         player: KeySoundPlaying,
         policy: KeyPressTriggerPolicy = KeyPressTriggerPolicy(),
-        clock: KeyCapClock = SystemKeyCapClock()
+        clock: DDalGGakClock = SystemDDalGGakClock()
     ) {
         self.player = player
         self.policy = policy

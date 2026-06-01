@@ -1,6 +1,6 @@
 import CoreGraphics
 import Foundation
-import KeyCapCore
+import DDalGGakCore
 
 public final class GlobalKeyboardMonitor {
     public typealias Handler = @Sendable (KeyPressEvent) -> Void

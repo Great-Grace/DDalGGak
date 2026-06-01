@@ -1,15 +1,15 @@
 import XCTest
-@testable import KeyCapApp
-import KeyCapCore
+@testable import DDalGGakApp
+import DDalGGakCore
 
 @MainActor
-final class KeyCapCoordinatorSettingsTests: XCTestCase {
+final class DDalGGakCoordinatorSettingsTests: XCTestCase {
     func testGivenPersistedSettingsWhenCoordinatorInitializesThenRestoresThemWithoutStartingMonitor() throws {
         // Given
-        let store = RecordingSettingsStore(settings: KeyCapSettings(selectedProfileID: "brown", isEnabled: false))
+        let store = RecordingSettingsStore(settings: DDalGGakSettings(selectedProfileID: "brown", isEnabled: false))
 
         // When
-        let coordinator = KeyCapCoordinator(settingsStore: store, makeAudioEngine: { nil })
+        let coordinator = DDalGGakCoordinator(settingsStore: store, makeAudioEngine: { nil })
 
         // Then
         XCTAssertEqual(coordinator.selectedProfileID, "brown")
@@ -20,17 +20,17 @@ final class KeyCapCoordinatorSettingsTests: XCTestCase {
     func testGivenProfileAndEnabledChangesWhenCoordinatorSavesThenReloadedCoordinatorRestoresThem() throws {
         // Given
         let store = RecordingSettingsStore(settings: .defaultValue)
-        let coordinator = KeyCapCoordinator(settingsStore: store, makeAudioEngine: { nil })
+        let coordinator = DDalGGakCoordinator(settingsStore: store, makeAudioEngine: { nil })
 
         // When
         coordinator.selectedProfileID = "thock"
         coordinator.isEnabled = false
-        let reloaded = KeyCapCoordinator(settingsStore: store, makeAudioEngine: { nil })
+        let reloaded = DDalGGakCoordinator(settingsStore: store, makeAudioEngine: { nil })
 
         // Then
         XCTAssertEqual(reloaded.selectedProfileID, "thock")
         XCTAssertFalse(reloaded.isEnabled)
-        XCTAssertEqual(store.savedSettings.last, KeyCapSettings(selectedProfileID: "thock", isEnabled: false))
+        XCTAssertEqual(store.savedSettings.last, DDalGGakSettings(selectedProfileID: "thock", isEnabled: false))
     }
 
     func testGivenCorruptSettingsWhenCoordinatorLoadsThenUsesDefaultSettings() throws {
@@ -38,7 +38,7 @@ final class KeyCapCoordinatorSettingsTests: XCTestCase {
         let store = RecordingSettingsStore(loadError: CocoaError(.fileReadCorruptFile))
 
         // When
-        let coordinator = KeyCapCoordinator(settingsStore: store, makeAudioEngine: { nil })
+        let coordinator = DDalGGakCoordinator(settingsStore: store, makeAudioEngine: { nil })
 
         // Then
         XCTAssertEqual(coordinator.selectedProfileID, "blue")
@@ -48,10 +48,10 @@ final class KeyCapCoordinatorSettingsTests: XCTestCase {
 
     func testGivenUnknownProfileInSettingsWhenCoordinatorLoadsThenUsesDefaultProfile() throws {
         // Given
-        let store = RecordingSettingsStore(settings: KeyCapSettings(selectedProfileID: "unknown", isEnabled: false))
+        let store = RecordingSettingsStore(settings: DDalGGakSettings(selectedProfileID: "unknown", isEnabled: false))
 
         // When
-        let coordinator = KeyCapCoordinator(settingsStore: store, makeAudioEngine: { nil })
+        let coordinator = DDalGGakCoordinator(settingsStore: store, makeAudioEngine: { nil })
 
         // Then
         XCTAssertEqual(coordinator.selectedProfileID, "blue")
@@ -61,23 +61,23 @@ final class KeyCapCoordinatorSettingsTests: XCTestCase {
 }
 
 private final class RecordingSettingsStore: SettingsStoring, @unchecked Sendable {
-    private var settings: KeyCapSettings
+    private var settings: DDalGGakSettings
     private let loadError: Error?
-    private(set) var savedSettings: [KeyCapSettings] = []
+    private(set) var savedSettings: [DDalGGakSettings] = []
 
-    init(settings: KeyCapSettings = .defaultValue, loadError: Error? = nil) {
+    init(settings: DDalGGakSettings = .defaultValue, loadError: Error? = nil) {
         self.settings = settings
         self.loadError = loadError
     }
 
-    func load() throws -> KeyCapSettings {
+    func load() throws -> DDalGGakSettings {
         if let loadError {
             throw loadError
         }
         return settings
     }
 
-    func save(_ settings: KeyCapSettings) throws {
+    func save(_ settings: DDalGGakSettings) throws {
         self.settings = settings
         savedSettings.append(settings)
     }

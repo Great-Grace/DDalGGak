@@ -36,7 +36,7 @@ public struct KeyboardMonitoringPermissionGuidance: Sendable, Equatable {
         case .trusted:
             return "Keyboard monitoring is enabled for local key sounds."
         case .unknown, .denied:
-            return "Allow KeyCap in macOS Privacy settings for Accessibility and Input Monitoring to play local keyboard sounds. KeyCap does not store typed characters."
+            return "Allow DDalGGak in macOS Privacy settings for Accessibility and Input Monitoring to play local keyboard sounds. DDalGGak does not store typed characters."
         }
     }
 }

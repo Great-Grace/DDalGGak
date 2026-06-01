@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum KeyCapPalette {
+enum DDalGGakPalette {
     static let panel = Color(red: 0.020, green: 0.020, blue: 0.022)
     static let recessed = Color.white.opacity(0.055)
     static let row = Color.white.opacity(0.030)
@@ -16,7 +16,7 @@ enum KeyCapPalette {
     static let ok = Color(red: 0.50, green: 0.92, blue: 0.62)
 }
 
-struct KeyCapPrimaryButtonStyle: ButtonStyle {
+struct DDalGGakPrimaryButtonStyle: ButtonStyle {
     let accent: Color
 
     func makeBody(configuration: Configuration) -> some View {
@@ -31,15 +31,15 @@ struct KeyCapPrimaryButtonStyle: ButtonStyle {
     }
 }
 
-struct KeyCapIconButtonStyle: ButtonStyle {
+struct DDalGGakIconButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 12, weight: .bold))
             .foregroundStyle(Color.white.opacity(configuration.isPressed ? 0.58 : 0.78))
-            .background(KeyCapPalette.recessed.opacity(configuration.isPressed ? 1.3 : 1.0), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .background(DDalGGakPalette.recessed.opacity(configuration.isPressed ? 1.3 : 1.0), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(KeyCapPalette.hairline, lineWidth: 1)
+                    .stroke(DDalGGakPalette.hairline, lineWidth: 1)
             }
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .animation(.snappy(duration: 0.14), value: configuration.isPressed)

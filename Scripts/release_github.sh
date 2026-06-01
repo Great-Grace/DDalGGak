@@ -63,8 +63,8 @@ require_clean_git_for_release() {
 
 run_local_gates() {
   local plain_version="${VERSION#v}"
-  export KEYCAP_VERSION="$plain_version"
-  export KEYCAP_BUILD_NUMBER="${KEYCAP_BUILD_NUMBER:-1}"
+  export DDALGGAK_VERSION="$plain_version"
+  export DDALGGAK_BUILD_NUMBER="${DDALGGAK_BUILD_NUMBER:-1}"
 
   printf '== swift test ==\n'
   swift test
@@ -76,10 +76,10 @@ run_local_gates() {
   Scripts/package_app.sh
 
   printf '\n== codesign verify ==\n'
-  codesign --verify --deep --strict dist/KeyCap.app
+  codesign --verify --deep --strict dist/DDalGGak.app
 
   printf '\n== packaged smoke ==\n'
-  dist/KeyCap.app/Contents/MacOS/KeyCap \
+  dist/DDalGGak.app/Contents/MacOS/DDalGGak \
     --smoke \
     --profile blue \
     --simulate-key-count 100 \

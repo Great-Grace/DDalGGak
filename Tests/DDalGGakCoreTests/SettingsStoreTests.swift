@@ -1,5 +1,5 @@
 import XCTest
-@testable import KeyCapCore
+@testable import DDalGGakCore
 
 final class SettingsStoreTests: XCTestCase {
     func testGivenMissingSettingsWhenLoadingThenReturnsDefaultBlueProfile() throws {
@@ -31,7 +31,7 @@ final class SettingsStoreTests: XCTestCase {
     func testGivenSettingsWhenSavingAndLoadingThenRoundTripsSelection() throws {
         // Given
         let store = JSONSettingsStore(fileURL: temporaryFileURL())
-        let expected = KeyCapSettings(selectedProfileID: "brown", isEnabled: false)
+        let expected = DDalGGakSettings(selectedProfileID: "brown", isEnabled: false)
 
         // When
         try store.save(expected)

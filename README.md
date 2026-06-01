@@ -1,6 +1,6 @@
-# KeyCap
+# DDalGGak
 
-KeyCap is a local macOS utility that plays a selected mechanical keyboard sound profile when global key-down events occur.
+DDalGGak is a local macOS utility that plays a selected mechanical keyboard sound profile when global key-down events occur.
 
 ## Local Development
 
@@ -13,13 +13,13 @@ Scripts/release_github.sh --version v0.1.0 --dry-run
 
 Packaged local artifacts are written to `dist/`:
 
-- `dist/KeyCap.app`
-- `dist/KeyCap.zip`
+- `dist/DDalGGak.app`
+- `dist/DDalGGak.zip`
 - `dist/SHA256SUMS`
 
 ## Privacy Model
 
-KeyCap is designed as a 100% local app:
+DDalGGak is designed as a 100% local app:
 
 - No runtime network dependency.
 - No typed-character storage.
@@ -33,7 +33,7 @@ See [Docs/Privacy.md](Docs/Privacy.md) and [SECURITY.md](SECURITY.md).
 The repository includes `.github/workflows/release.yml`.
 
 - Pull requests and pushes to `main` run tests, security checks, packaging, signature verification, and packaged smoke tests.
-- Tags matching `v*.*.*` create a draft GitHub Release with `KeyCap.zip` and `SHA256SUMS`.
+- Tags matching `v*.*.*` create a draft GitHub Release with `DDalGGak.zip` and `SHA256SUMS`.
 - GitHub artifacts are ad-hoc signed local-testing builds, not notarized production releases.
 
 Terminal release dry-run:

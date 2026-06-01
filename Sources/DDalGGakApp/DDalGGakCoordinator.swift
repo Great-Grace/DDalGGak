@@ -1,9 +1,9 @@
-import KeyCapCore
-import KeyCapMac
+import DDalGGakCore
+import DDalGGakMac
 import SwiftUI
 
 @MainActor
-final class KeyCapCoordinator: ObservableObject {
+final class DDalGGakCoordinator: ObservableObject {
     @Published var selectedProfileID: String {
         didSet {
             normalizeSelectedProfileIfNeeded()
@@ -44,7 +44,7 @@ final class KeyCapCoordinator: ObservableObject {
     }
 
     init(
-        settingsStore: SettingsStoring = JSONSettingsStore(fileURL: KeyCapCoordinator.defaultSettingsURL()),
+        settingsStore: SettingsStoring = JSONSettingsStore(fileURL: DDalGGakCoordinator.defaultSettingsURL()),
         makeAudioEngine: (() -> KeySoundEngine?)? = nil
     ) {
         self.settingsStore = settingsStore
@@ -115,7 +115,7 @@ final class KeyCapCoordinator: ObservableObject {
             return
         }
         do {
-            try settingsStore.save(KeyCapSettings(selectedProfileID: selectedProfileID, isEnabled: isEnabled))
+            try settingsStore.save(DDalGGakSettings(selectedProfileID: selectedProfileID, isEnabled: isEnabled))
         } catch {
             statusText = "Unable to save settings: \(error.localizedDescription)"
         }
@@ -125,7 +125,7 @@ final class KeyCapCoordinator: ObservableObject {
         let baseURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
         return baseURL
-            .appendingPathComponent("KeyCap", isDirectory: true)
+            .appendingPathComponent("DDalGGak", isDirectory: true)
             .appendingPathComponent("settings.json")
     }
 

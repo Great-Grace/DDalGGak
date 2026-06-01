@@ -1,5 +1,5 @@
 import Foundation
-import KeyCapCore
+import DDalGGakCore
 
 enum SmokeCommand {
     static func runIfRequested(arguments: [String] = CommandLine.arguments) -> Int? {
@@ -68,7 +68,7 @@ enum SmokeCommand {
             }
         }
 
-        print("KeyCap smoke selectedProfile=\(summary.selectedProfile) sampleCount=\(summary.sampleCount) p95ScheduleMs=\(summary.p95ScheduleMs)")
+        print("DDalGGak smoke selectedProfile=\(summary.selectedProfile) sampleCount=\(summary.sampleCount) p95ScheduleMs=\(summary.p95ScheduleMs)")
         return summary.p95ScheduleMs <= 20 ? 0 : 4
     }
 
@@ -99,7 +99,7 @@ private final class SmokePlayer: KeySoundPlaying {
     func play(profile: SoundProfile) {}
 }
 
-private struct FixedClock: KeyCapClock {
+private struct FixedClock: DDalGGakClock {
     let now: TimeInterval
 
     func currentTime() -> TimeInterval {

@@ -1,5 +1,5 @@
 import XCTest
-@testable import KeyCapCore
+@testable import DDalGGakCore
 
 final class KeyPressRoutingTests: XCTestCase {
     func testGivenPressedEventWhenCheckingShouldPlayThenReturnsTrue() {

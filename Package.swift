@@ -3,31 +3,31 @@
 import PackageDescription
 
 let package = Package(
-    name: "KeyCap",
+    name: "DDalGGak",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .library(
-            name: "KeyCapCore",
-            targets: ["KeyCapCore"]
+            name: "DDalGGakCore",
+            targets: ["DDalGGakCore"]
         ),
         .library(
-            name: "KeyCapMac",
-            targets: ["KeyCapMac"]
+            name: "DDalGGakMac",
+            targets: ["DDalGGakMac"]
         ),
         .executable(
-            name: "KeyCap",
-            targets: ["KeyCapApp"]
+            name: "DDalGGak",
+            targets: ["DDalGGakApp"]
         )
     ],
     targets: [
         .target(
-            name: "KeyCapCore"
+            name: "DDalGGakCore"
         ),
         .target(
-            name: "KeyCapMac",
-            dependencies: ["KeyCapCore"],
+            name: "DDalGGakMac",
+            dependencies: ["DDalGGakCore"],
             linkerSettings: [
                 .linkedFramework("ApplicationServices"),
                 .linkedFramework("AVFoundation"),
@@ -35,23 +35,23 @@ let package = Package(
             ]
         ),
         .executableTarget(
-            name: "KeyCapApp",
+            name: "DDalGGakApp",
             dependencies: [
-                "KeyCapCore",
-                "KeyCapMac"
+                "DDalGGakCore",
+                "DDalGGakMac"
             ]
         ),
         .testTarget(
-            name: "KeyCapCoreTests",
-            dependencies: ["KeyCapCore"]
+            name: "DDalGGakCoreTests",
+            dependencies: ["DDalGGakCore"]
         ),
         .testTarget(
-            name: "KeyCapMacTests",
-            dependencies: ["KeyCapMac"]
+            name: "DDalGGakMacTests",
+            dependencies: ["DDalGGakMac"]
         ),
         .testTarget(
-            name: "KeyCapAppTests",
-            dependencies: ["KeyCapApp"]
+            name: "DDalGGakAppTests",
+            dependencies: ["DDalGGakApp"]
         )
     ]
 )

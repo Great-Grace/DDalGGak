@@ -1,7 +1,7 @@
 import CoreGraphics
 import XCTest
-import KeyCapCore
-@testable import KeyCapMac
+import DDalGGakCore
+@testable import DDalGGakMac
 
 final class KeyboardMonitoringPermissionTests: XCTestCase {
     func testGivenUnknownPermissionWhenCheckingApprovalRequirementThenReturnsTrue() {
