@@ -44,12 +44,13 @@ final class DDalGGakCoordinator: ObservableObject {
     }
 
     init(
-        settingsStore: SettingsStoring = DDalGGakCoordinator.defaultSettingsStore(),
+        settingsStore: SettingsStoring? = nil,
         makeAudioEngine: (() -> KeySoundEngine?)? = nil
     ) {
-        self.settingsStore = settingsStore
+        let resolvedSettingsStore = settingsStore ?? Self.defaultSettingsStore()
+        self.settingsStore = resolvedSettingsStore
 
-        let settings = (try? settingsStore.load()) ?? .defaultValue
+        let settings = (try? resolvedSettingsStore.load()) ?? .defaultValue
         selectedProfileID = SoundProfileCatalog.resolve(id: settings.selectedProfileID).id
         isEnabled = settings.isEnabled
 
