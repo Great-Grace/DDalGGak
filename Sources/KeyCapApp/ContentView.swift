@@ -1,0 +1,217 @@
+import AppKit
+import KeyCapCore
+import SwiftUI
+
+struct ContentView: View {
+    @ObservedObject var coordinator: KeyCapCoordinator
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            header
+            Divider().overlay(KeyCapPalette.divider)
+            profileList
+            controlRow
+            permissionStatus
+            statusFooter
+        }
+        .padding(16)
+        .frame(width: 340)
+        .background(KeyCapPalette.panel, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .stroke(KeyCapPalette.stroke, lineWidth: 1)
+        }
+        .padding(8)
+        .preferredColorScheme(.dark)
+    }
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: 11) {
+            Image(systemName: "keyboard.fill")
+                .font(.system(size: 18, weight: .semibold))
+                .foregroundStyle(selectedAccent)
+                .frame(width: 24, height: 24)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text("KeyCap")
+                    .font(.custom("Avenir Next Condensed", size: 26).weight(.heavy))
+                    .foregroundStyle(KeyCapPalette.primaryText)
+
+                Text(coordinator.selectedProfile.displayName)
+                    .font(.custom("Avenir Next", size: 11).weight(.semibold))
+                    .foregroundStyle(KeyCapPalette.secondaryText)
+            }
+
+            Spacer(minLength: 8)
+
+            Toggle("Keyboard sounds", isOn: $coordinator.isEnabled)
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .tint(selectedAccent)
+                .accessibilityLabel("Keyboard sounds")
+        }
+    }
+
+    private var profileList: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("Sound")
+                .font(.custom("Avenir Next", size: 10).weight(.heavy))
+                .foregroundStyle(KeyCapPalette.tertiaryText)
+                .textCase(.uppercase)
+
+            ForEach(SoundProfileCatalog.builtIn) { profile in
+                profileButton(for: profile)
+            }
+        }
+    }
+
+    private var controlRow: some View {
+        HStack(spacing: 8) {
+            Button {
+                coordinator.isEnabled = true
+                coordinator.startMonitoring()
+            } label: {
+                Label("Listen", systemImage: "play.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(KeyCapPrimaryButtonStyle(accent: selectedAccent))
+            .keyboardShortcut(.defaultAction)
+            .accessibilityHint("Starts global key monitoring for local keyboard sounds")
+
+            Button {
+                coordinator.stopMonitoring()
+                coordinator.isEnabled = false
+            } label: {
+                Image(systemName: "pause.fill")
+                    .frame(width: 36, height: 32)
+            }
+            .buttonStyle(KeyCapIconButtonStyle())
+            .accessibilityLabel("Pause")
+
+            Button {
+                NSApplication.shared.terminate(nil)
+            } label: {
+                Image(systemName: "power")
+                    .frame(width: 36, height: 32)
+            }
+            .buttonStyle(KeyCapIconButtonStyle())
+            .accessibilityLabel("Quit KeyCap")
+        }
+    }
+
+    private var permissionStatus: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: coordinator.needsKeyboardPermission ? "lock.trianglebadge.exclamationmark" : "checkmark.shield.fill")
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(coordinator.needsKeyboardPermission ? KeyCapPalette.warning : KeyCapPalette.ok)
+                .frame(width: 17)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 7) {
+                Text(coordinator.permissionMessage)
+                    .font(.custom("Avenir Next", size: 11).weight(.medium))
+                    .foregroundStyle(KeyCapPalette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                if coordinator.needsKeyboardPermission {
+                    Button("Refresh permission") {
+                        coordinator.refreshPermission(promptIfNeeded: true)
+                    }
+                    .buttonStyle(.plain)
+                    .font(.custom("Avenir Next", size: 11).weight(.heavy))
+                    .foregroundStyle(selectedAccent)
+                    .accessibilityHint("Checks Accessibility and Input Monitoring permissions again")
+                }
+            }
+        }
+        .padding(11)
+        .background(KeyCapPalette.recessed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .stroke(KeyCapPalette.hairline, lineWidth: 1)
+        }
+    }
+
+    private var statusFooter: some View {
+        HStack(spacing: 8) {
+            Circle()
+                .fill(coordinator.isEnabled ? selectedAccent : KeyCapPalette.disabled)
+                .frame(width: 7, height: 7)
+                .accessibilityHidden(true)
+
+            Text(coordinator.statusText)
+                .font(.custom("Avenir Next", size: 11).weight(.semibold))
+                .foregroundStyle(KeyCapPalette.secondaryText)
+                .lineLimit(2)
+
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Status")
+        .accessibilityValue(coordinator.statusText)
+    }
+
+    private var selectedAccent: Color {
+        accentColor(for: coordinator.selectedProfileID)
+    }
+
+    private func profileButton(for profile: SoundProfile) -> some View {
+        let isSelected = profile.id == coordinator.selectedProfileID
+        let accent = accentColor(for: profile.id)
+
+        return Button {
+            coordinator.selectedProfileID = profile.id
+        } label: {
+            HStack(spacing: 10) {
+                RoundedRectangle(cornerRadius: 2, style: .continuous)
+                    .fill(accent)
+                    .frame(width: 7, height: 28)
+                    .accessibilityHidden(true)
+
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(profile.displayName)
+                        .font(.custom("Avenir Next", size: 13).weight(.bold))
+                        .foregroundStyle(KeyCapPalette.primaryText)
+
+                    Text(profile.summary)
+                        .font(.custom("Avenir Next", size: 10).weight(.medium))
+                        .foregroundStyle(KeyCapPalette.tertiaryText)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 8)
+
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(isSelected ? accent : KeyCapPalette.disabled)
+                    .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 9)
+            .padding(.vertical, 8)
+            .background(isSelected ? KeyCapPalette.selectedRow : KeyCapPalette.row, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .stroke(isSelected ? accent.opacity(0.62) : KeyCapPalette.hairline, lineWidth: 1)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Select \(profile.displayName)")
+        .accessibilityValue(isSelected ? "Selected" : "Not selected")
+    }
+
+    private func accentColor(for profileID: String) -> Color {
+        switch profileID {
+        case "blue":
+            Color(red: 0.30, green: 0.68, blue: 1.0)
+        case "brown":
+            Color(red: 0.84, green: 0.54, blue: 0.30)
+        case "red":
+            Color(red: 1.0, green: 0.33, blue: 0.37)
+        case "thock":
+            Color(red: 0.56, green: 0.92, blue: 0.66)
+        default:
+            Color(red: 0.84, green: 0.88, blue: 0.92)
+        }
+    }
+}

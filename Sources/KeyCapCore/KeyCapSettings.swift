@@ -1,0 +1,46 @@
+import Foundation
+
+public struct KeyCapSettings: Codable, Sendable, Equatable {
+    public let selectedProfileID: String
+    public let isEnabled: Bool
+
+    public static let defaultValue = KeyCapSettings(selectedProfileID: "blue", isEnabled: true)
+
+    public init(selectedProfileID: String, isEnabled: Bool) {
+        self.selectedProfileID = selectedProfileID
+        self.isEnabled = isEnabled
+    }
+}
+
+public protocol SettingsStoring: Sendable {
+    func load() throws -> KeyCapSettings
+    func save(_ settings: KeyCapSettings) throws
+}
+
+public struct JSONSettingsStore: SettingsStoring {
+    private let fileURL: URL
+
+    public init(fileURL: URL) {
+        self.fileURL = fileURL
+    }
+
+    public func load() throws -> KeyCapSettings {
+        guard FileManager.default.fileExists(atPath: fileURL.path) else {
+            return .defaultValue
+        }
+
+        do {
+            let data = try Data(contentsOf: fileURL)
+            return try JSONDecoder().decode(KeyCapSettings.self, from: data)
+        } catch {
+            return .defaultValue
+        }
+    }
+
+    public func save(_ settings: KeyCapSettings) throws {
+        let directory = fileURL.deletingLastPathComponent()
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        let data = try JSONEncoder().encode(settings)
+        try data.write(to: fileURL, options: .atomic)
+    }
+}

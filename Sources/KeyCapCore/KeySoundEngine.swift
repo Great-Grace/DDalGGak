@@ -1,0 +1,52 @@
+import Foundation
+
+public protocol KeySoundPlaying: AnyObject {
+    func play(profile: SoundProfile)
+}
+
+public protocol KeyCapClock: Sendable {
+    func currentTime() -> TimeInterval
+}
+
+public struct SystemKeyCapClock: KeyCapClock {
+    public init() {}
+
+    public func currentTime() -> TimeInterval {
+        ProcessInfo.processInfo.systemUptime
+    }
+}
+
+public struct KeySoundScheduleResult: Sendable, Equatable, Codable {
+    public let selectedProfileID: String
+    public let scheduleLatencyMilliseconds: Double
+}
+
+public final class KeySoundEngine {
+    private let player: KeySoundPlaying
+    private let policy: KeyPressTriggerPolicy
+    private let clock: KeyCapClock
+
+    public init(
+        player: KeySoundPlaying,
+        policy: KeyPressTriggerPolicy = KeyPressTriggerPolicy(),
+        clock: KeyCapClock = SystemKeyCapClock()
+    ) {
+        self.player = player
+        self.policy = policy
+        self.clock = clock
+    }
+
+    public func handle(event: KeyPressEvent, selectedProfileID: String) -> KeySoundScheduleResult? {
+        guard policy.shouldPlay(for: event) else {
+            return nil
+        }
+
+        let profile = SoundProfileCatalog.resolve(id: selectedProfileID)
+        player.play(profile: profile)
+        let latency = max(0, (clock.currentTime() - event.timestamp) * 1_000)
+        return KeySoundScheduleResult(
+            selectedProfileID: profile.id,
+            scheduleLatencyMilliseconds: latency
+        )
+    }
+}

@@ -1,0 +1,12 @@
+.build/
+.swiftpm/
+.swift-home/
+.omo/
+dist/
+DerivedData/
+.DS_Store
+*.xcuserstate
+*.xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/

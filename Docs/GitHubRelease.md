@@ -1,0 +1,58 @@
+# GitHub Release Notes
+
+KeyCap is distributed through GitHub Releases as a pre-distribution macOS artifact.
+
+## What Gets Published
+
+- `KeyCap.zip`: a zipped `KeyCap.app` bundle.
+- `SHA256SUMS`: checksum file for `KeyCap.zip`.
+
+The GitHub workflow builds the artifact from the tagged source, runs `swift test`, runs `Scripts/security_check.sh`, packages the app, verifies the ad-hoc signature, and creates a draft GitHub Release for tags that match `v*.*.*`.
+
+## Local-Only Security Boundary
+
+KeyCap is a 100% local keyboard-sound utility:
+
+- It does not use network APIs at runtime.
+- It does not send key events, settings, audio data, or diagnostics to a service.
+- It does not store typed characters.
+- It treats key events as transient local triggers for audio playback.
+
+## macOS Permission Boundary
+
+KeyCap requires macOS keyboard-monitoring permission to hear global key-down events outside its own window. The app copy must keep this framed as local sound playback, not text capture.
+
+Expected user-facing permissions:
+
+- Accessibility
+- Input Monitoring
+
+## Signing Boundary
+
+The GitHub artifact is ad-hoc signed for local testing and checksum verification. It is not notarized and is not a Gatekeeper-friendly public release.
+
+A public production download should wait until the project has paid Apple Developer Program access for Developer ID signing and notarization.
+
+## Release Procedure
+
+1. Make sure the terminal dry-run passes:
+
+```sh
+Scripts/release_github.sh --version v0.1.0 --dry-run
+```
+
+2. Create and push a semver tag through the release helper:
+
+```sh
+Scripts/release_github.sh --version v0.1.0
+```
+
+3. GitHub Actions will run the same gates and create a draft Release.
+4. Download `KeyCap.zip` and verify:
+
+```sh
+shasum -a 256 -c SHA256SUMS
+codesign --verify --deep --strict KeyCap.app
+```
+
+5. Keep the release as draft unless you intentionally want to publish an ad-hoc local-testing artifact.

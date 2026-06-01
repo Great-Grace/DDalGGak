@@ -1,0 +1,142 @@
+import KeyCapCore
+import KeyCapMac
+import SwiftUI
+
+@MainActor
+final class KeyCapCoordinator: ObservableObject {
+    @Published var selectedProfileID: String {
+        didSet {
+            normalizeSelectedProfileIfNeeded()
+            persistSettings()
+        }
+    }
+    @Published var keyboardPermission: KeyboardMonitoringPermission = .unknown
+    @Published var isEnabled: Bool {
+        didSet {
+            persistSettings()
+        }
+    }
+    @Published var statusText: String = "Ready"
+    @Published var lastScheduleLatencyMilliseconds: Double?
+
+    private let permissionPolicy = KeyboardMonitoringPermissionPolicy()
+    private let permissionClient = AccessibilityPermissionClient()
+    private let settingsStore: SettingsStoring
+    private var isRestoringSettings = false
+    private var player: AVAudioEngineKeySoundPlayer?
+    private var engine: KeySoundEngine?
+    private var monitor: GlobalKeyboardMonitor?
+
+    var selectedProfile: SoundProfile {
+        SoundProfileCatalog.builtIn.first { $0.id == selectedProfileID } ?? SoundProfileCatalog.builtIn[0]
+    }
+
+    var needsKeyboardPermission: Bool {
+        permissionPolicy.requiresUserApproval(for: keyboardPermission)
+    }
+
+    var permissionMessage: String {
+        KeyboardMonitoringPermissionGuidance(permission: keyboardPermission).message
+    }
+
+    var isMonitoring: Bool {
+        monitor != nil
+    }
+
+    init(
+        settingsStore: SettingsStoring = JSONSettingsStore(fileURL: KeyCapCoordinator.defaultSettingsURL()),
+        makeAudioEngine: (() -> KeySoundEngine?)? = nil
+    ) {
+        self.settingsStore = settingsStore
+
+        let settings = (try? settingsStore.load()) ?? .defaultValue
+        selectedProfileID = SoundProfileCatalog.resolve(id: settings.selectedProfileID).id
+        isEnabled = settings.isEnabled
+
+        if let makeAudioEngine {
+            engine = makeAudioEngine()
+        } else {
+            do {
+                let player = try AVAudioEngineKeySoundPlayer()
+                self.player = player
+                engine = KeySoundEngine(player: player)
+                statusText = "Audio engine warm"
+            } catch {
+                statusText = "Audio unavailable: \(error.localizedDescription)"
+            }
+        }
+    }
+
+    func refreshPermission(promptIfNeeded: Bool) {
+        keyboardPermission = permissionClient.currentPermission(promptIfNeeded: promptIfNeeded)
+    }
+
+    func startMonitoring() {
+        refreshPermission(promptIfNeeded: true)
+        guard !needsKeyboardPermission else {
+            statusText = "Enable Accessibility and Input Monitoring permissions to hear global key sounds"
+            return
+        }
+        guard monitor == nil else {
+            statusText = "Listening for keypresses"
+            return
+        }
+
+        let monitor = GlobalKeyboardMonitor { [weak self] event in
+            Task { @MainActor in
+                self?.handle(event: event)
+            }
+        }
+        do {
+            try monitor.start()
+            self.monitor = monitor
+            statusText = "Listening for keypresses"
+        } catch {
+            statusText = "Keyboard monitor unavailable: \(error.localizedDescription)"
+        }
+    }
+
+    func stopMonitoring() {
+        monitor?.stop()
+        monitor = nil
+        statusText = "Paused"
+    }
+
+    private func normalizeSelectedProfileIfNeeded() {
+        let resolvedID = SoundProfileCatalog.resolve(id: selectedProfileID).id
+        guard resolvedID != selectedProfileID else {
+            return
+        }
+        selectedProfileID = resolvedID
+    }
+
+    private func persistSettings() {
+        guard !isRestoringSettings else {
+            return
+        }
+        do {
+            try settingsStore.save(KeyCapSettings(selectedProfileID: selectedProfileID, isEnabled: isEnabled))
+        } catch {
+            statusText = "Unable to save settings: \(error.localizedDescription)"
+        }
+    }
+
+    private static func defaultSettingsURL() -> URL {
+        let baseURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
+        return baseURL
+            .appendingPathComponent("KeyCap", isDirectory: true)
+            .appendingPathComponent("settings.json")
+    }
+
+    private func handle(event: KeyPressEvent) {
+        guard isEnabled, let engine else {
+            return
+        }
+        guard let result = engine.handle(event: event, selectedProfileID: selectedProfileID) else {
+            return
+        }
+        lastScheduleLatencyMilliseconds = result.scheduleLatencyMilliseconds
+        statusText = "Played \(result.selectedProfileID) in \(String(format: "%.1f", result.scheduleLatencyMilliseconds)) ms"
+    }
+}
