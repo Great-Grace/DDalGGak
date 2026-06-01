@@ -3,7 +3,7 @@ import Foundation
 import DDalGGakCore
 
 public final class GlobalKeyboardMonitor {
-    public typealias Handler = @Sendable (KeyPressEvent) -> Void
+    public typealias Handler = (KeyPressEvent) -> Void
 
     private let handler: Handler
     private var eventTap: CFMachPort?
