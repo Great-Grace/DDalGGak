@@ -58,7 +58,19 @@ cp -R dist/DDalGGak.app /Applications/
 open /Applications/DDalGGak.app
 ```
 
+The app footer also has an `Update` button. It opens the private GitHub Releases page in your default browser; it does not download or install anything inside the app.
+
 Older local settings from the previous app name are migrated into DDalGGak automatically the first time the new app loads settings.
+
+## Real Samples
+
+The packaged app already includes short CC0 real-keyboard samples for all four profiles. To override them with your own higher-quality pack, place files named `blue.wav`, `brown.wav`, `red.wav`, or `thock.wav` in:
+
+```text
+~/Library/Application Support/DDalGGak/Samples/
+```
+
+Restart DDalGGak after replacing sample files.
 
 ## Uninstalling
 

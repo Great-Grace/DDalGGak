@@ -45,6 +45,9 @@ require_pattern 'Listen' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'pause.fill' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'power' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'Refresh permission' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'Update' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'Buy me coffee' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'DDalGGakLinks\.releases' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'statusText' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'selectedProfile' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'frame\(width: 340\)' Sources/DDalGGakApp/ContentView.swift

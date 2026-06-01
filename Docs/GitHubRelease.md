@@ -11,6 +11,8 @@ The GitHub workflow builds the artifact from the tagged source, runs `swift test
 
 For installing directly from source, see [Install.md](Install.md).
 
+The app's `Update` button points users back to the GitHub Releases page. It is intentionally a browser link, not an in-app updater, so the app remains local-only and avoids runtime download logic.
+
 ## Local-Only Security Boundary
 
 DDalGGak is a 100% local keyboard-sound utility:

@@ -8,6 +8,7 @@ CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 EXECUTABLE="$MACOS_DIR/DDalGGak"
+RESOURCE_BUNDLE_NAME="DDalGGak_DDalGGakMac.bundle"
 ZIP_PATH="$DIST_DIR/DDalGGak.zip"
 CHECKSUM_PATH="$DIST_DIR/SHA256SUMS"
 DDALGGAK_VERSION="${DDALGGAK_VERSION:-0.1.0}"
@@ -35,7 +36,9 @@ rm -rf "$APP_DIR" "$ZIP_PATH" "$CHECKSUM_PATH"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 swift build -c release --product DDalGGak
-cp ".build/release/DDalGGak" "$EXECUTABLE"
+BUILD_PRODUCTS_DIR="$(swift build -c release --show-bin-path)"
+cp "$BUILD_PRODUCTS_DIR/DDalGGak" "$EXECUTABLE"
+cp -R "$BUILD_PRODUCTS_DIR/$RESOURCE_BUNDLE_NAME" "$RESOURCES_DIR/BuiltInSamples"
 cp "$ROOT_DIR/Assets/DDalGGakIcon.icns" "$RESOURCES_DIR/DDalGGakIcon.icns"
 
 cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'

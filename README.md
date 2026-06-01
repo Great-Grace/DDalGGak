@@ -8,10 +8,12 @@ The current build is meant for private/local use from GitHub source. It does not
 
 - Runs as a menu bar utility on macOS.
 - Plays local keyboard sound profiles: Blue Click, Brown Tactile, Red Linear, and Deep Thock.
-- Uses real local sample files when present, with generated tones only as fallback.
+- Ships with short CC0 real-keyboard samples for every built-in profile.
+- Uses your own local sample files first when present, with generated tones only as the last fallback.
 - Warms the audio engine before listening so key-down to sound scheduling stays low-latency.
 - Stores only local preferences such as selected profile and enabled state.
 - Migrates older local settings from the previous app name to `DDalGGak` automatically.
+- Adds footer buttons for GitHub release updates and Buy me coffee support.
 
 ## Install From This Private Repo
 
@@ -63,6 +65,12 @@ The package script writes:
 - `dist/DDalGGak.zip`
 - `dist/SHA256SUMS`
 
+Regenerate bundled CC0 keyboard samples only when intentionally refreshing the built-in sounds:
+
+```sh
+swift Scripts/generate_builtin_samples.swift
+```
+
 ## GitHub Release Flow
 
 The repository includes `.github/workflows/release.yml`.
@@ -93,6 +101,10 @@ DDalGGak is designed as a local-only app:
 - No keypress history logs.
 - No repository secrets required by local packaging.
 
+The in-app `Update` and `Buy me coffee` buttons only open external pages in the user's default browser. DDalGGak does not run an updater, downloader, telemetry client, or background network service inside the app.
+
+Set the final donation URL in `Sources/DDalGGakApp/DDalGGakLinks.swift` before publishing outside private testing.
+
 See [Docs/Privacy.md](Docs/Privacy.md), [Docs/Install.md](Docs/Install.md), [Docs/GitHubRelease.md](Docs/GitHubRelease.md), and [SECURITY.md](SECURITY.md).
 
 ## Real Keyboard Samples
@@ -103,7 +115,7 @@ Drop real samples into:
 ~/Library/Application Support/DDalGGak/Samples/
 ```
 
-Use `blue.wav`, `brown.wav`, `red.wav`, or `thock.wav` to override each built-in profile. See [Docs/Sounds.md](Docs/Sounds.md) for supported formats and safe sample sources.
+Use `blue.wav`, `brown.wav`, `red.wav`, or `thock.wav` to override each built-in profile. If no override exists, DDalGGak uses its bundled CC0 real-keyboard samples. See [Docs/Sounds.md](Docs/Sounds.md) for supported formats, bundled sample sources, and safe replacement sources.
 
 ## Apple Developer Account Boundary
 

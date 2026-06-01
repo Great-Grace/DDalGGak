@@ -1,6 +1,27 @@
 # Real Keyboard Sound Samples
 
-DDalGGak can use local sample files instead of the generated fallback tones.
+DDalGGak ships with short CC0 real-keyboard samples and can also use local sample files instead of the bundled defaults.
+
+## Built-In Samples
+
+Bundled samples are generated from BigSoundBank recordings by Joseph SARDIN. The source pages state CC0/public-domain-equivalent terms.
+
+| Profile | Source |
+| --- | --- |
+| Blue Click | Quick Keyboard, sound 1734 |
+| Brown Tactile | Computer Keyboard, sound 0229 |
+| Red Linear | Quick iMac Keyboard, sound 1731 |
+| Deep Thock | Slow Keyboard, sound 1733 |
+
+The audit trail lives in `Sources/DDalGGakMac/Resources/BuiltInSamples/LICENSE.md`.
+
+To regenerate the built-in sample clips:
+
+```sh
+swift Scripts/generate_builtin_samples.swift
+```
+
+This script downloads source recordings at build time only. The shipped app does not fetch samples at runtime.
 
 ## Local Sample Folder
 
@@ -29,7 +50,7 @@ Supported formats:
 - `mp3`
 - `m4a`
 
-DDalGGak loads these files at startup, converts them to the app's playback format, and pre-warms them in memory. If a sample is missing or unreadable, DDalGGak falls back to the built-in generated tone for that profile.
+DDalGGak loads these files at startup, converts them to the app's playback format, and pre-warms them in memory. If a local sample is missing or unreadable, DDalGGak falls back to the bundled CC0 sample. If the bundled sample is missing too, it uses the generated tone for that profile.
 
 ## Recommended Sources
 

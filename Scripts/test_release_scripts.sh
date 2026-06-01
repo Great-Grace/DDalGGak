@@ -78,6 +78,10 @@ make_stubs() {
 set -euo pipefail
 printf 'swift %s\n' "$*" >>"$STUB_LOG"
 if [[ "${1:-}" == "build" ]]; then
+  if [[ "$*" == *"--show-bin-path"* ]]; then
+    printf '.build/release\n'
+    exit 0
+  fi
   mkdir -p .build/release
   cat >.build/release/DDalGGak.c <<'C'
 int main(void) {
@@ -86,6 +90,8 @@ int main(void) {
 C
   cc .build/release/DDalGGak.c -o .build/release/DDalGGak
   chmod +x .build/release/DDalGGak
+  mkdir -p .build/release/DDalGGak_DDalGGakMac.bundle
+  printf 'sample' >.build/release/DDalGGak_DDalGGakMac.bundle/blue.wav
 fi
 STUB
 
@@ -178,9 +184,11 @@ test_release_dry_run_runs_gates_without_clean_worktree_requirement() {
   assert_contains 'would run git tag v1.2.3' "$output_file"
   assert_contains 'swift test' "$log_file"
   assert_contains 'swift build -c release --product DDalGGak' "$log_file"
+  assert_contains 'swift build -c release --show-bin-path' "$log_file"
   assert_contains 'codesign --verify --deep --strict dist/DDalGGak.app' "$log_file"
   assert_contains 'shasum -a 256 -c SHA256SUMS' "$log_file"
   assert_not_contains 'git status --porcelain' "$log_file"
+  [[ -f "$fixture/dist/DDalGGak.app/Contents/Resources/BuiltInSamples/blue.wav" ]] || fail 'sample resource bundle was not packaged'
 }
 
 main() {

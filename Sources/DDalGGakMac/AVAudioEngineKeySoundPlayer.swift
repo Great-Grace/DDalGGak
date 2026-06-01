@@ -72,6 +72,10 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
            let sampleBuffer = try? makeBuffer(fileURL: sampleURL, format: format) {
             return sampleBuffer
         }
+        if let sampleURL = SampleSoundLibrary.bundledSampleURL(for: profile.id),
+           let sampleBuffer = try? makeBuffer(fileURL: sampleURL, format: format) {
+            return sampleBuffer
+        }
 
         return makeBuffer(
             waveform: profile.renderWaveform(sampleRate: Int(format.sampleRate)),

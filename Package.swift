@@ -28,6 +28,9 @@ let package = Package(
         .target(
             name: "DDalGGakMac",
             dependencies: ["DDalGGakCore"],
+            resources: [
+                .process("Resources")
+            ],
             linkerSettings: [
                 .linkedFramework("ApplicationServices"),
                 .linkedFramework("AVFoundation"),

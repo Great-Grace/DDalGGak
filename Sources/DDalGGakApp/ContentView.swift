@@ -13,6 +13,7 @@ struct ContentView: View {
             controlRow
             permissionStatus
             statusFooter
+            linkFooter
         }
         .padding(16)
         .frame(width: 340)
@@ -150,6 +151,28 @@ struct ContentView: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status")
         .accessibilityValue(coordinator.statusText)
+    }
+
+    private var linkFooter: some View {
+        HStack(spacing: 8) {
+            Button {
+                NSWorkspace.shared.open(DDalGGakLinks.releases)
+            } label: {
+                Label("Update", systemImage: "arrow.down.circle.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(DDalGGakSecondaryButtonStyle())
+            .accessibilityHint("Opens the DDalGGak GitHub Releases page")
+
+            Button {
+                NSWorkspace.shared.open(DDalGGakLinks.donation)
+            } label: {
+                Label("Buy me coffee", systemImage: "heart.fill")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(DDalGGakSecondaryButtonStyle())
+            .accessibilityHint("Opens the DDalGGak support page")
+        }
     }
 
     private var selectedAccent: Color {

@@ -28,6 +28,13 @@ final class SampleSoundLibraryTests: XCTestCase {
         XCTAssertNil(actual)
     }
 
+    func testBundledSamplesExistForBuiltInProfiles() throws {
+        XCTAssertNotNil(SampleSoundLibrary.bundledSampleURL(for: "blue"))
+        XCTAssertNotNil(SampleSoundLibrary.bundledSampleURL(for: "brown"))
+        XCTAssertNotNil(SampleSoundLibrary.bundledSampleURL(for: "red"))
+        XCTAssertNotNil(SampleSoundLibrary.bundledSampleURL(for: "thock"))
+    }
+
     private func temporaryDirectoryURL() -> URL {
         FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

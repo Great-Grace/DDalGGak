@@ -45,3 +45,20 @@ struct DDalGGakIconButtonStyle: ButtonStyle {
             .animation(.snappy(duration: 0.14), value: configuration.isPressed)
     }
 }
+
+struct DDalGGakSecondaryButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.custom("Avenir Next", size: 11).weight(.bold))
+            .foregroundStyle(Color.white.opacity(configuration.isPressed ? 0.58 : 0.76))
+            .padding(.horizontal, 10)
+            .frame(height: 30)
+            .background(DDalGGakPalette.row.opacity(configuration.isPressed ? 1.8 : 1.0), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .overlay {
+                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                    .stroke(DDalGGakPalette.hairline, lineWidth: 1)
+            }
+            .scaleEffect(configuration.isPressed ? 0.985 : 1.0)
+            .animation(.snappy(duration: 0.14), value: configuration.isPressed)
+    }
+}
