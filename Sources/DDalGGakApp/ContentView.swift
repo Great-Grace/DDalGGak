@@ -156,13 +156,14 @@ struct ContentView: View {
     private var linkFooter: some View {
         HStack(spacing: 8) {
             Button {
-                NSWorkspace.shared.open(DDalGGakLinks.releases)
+                coordinator.updateToLatestRelease()
             } label: {
-                Label("Update", systemImage: "arrow.down.circle.fill")
+                Label(coordinator.isUpdating ? "Updating" : "Update", systemImage: "arrow.down.circle.fill")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(DDalGGakSecondaryButtonStyle())
-            .accessibilityHint("Opens the DDalGGak GitHub Releases page")
+            .disabled(coordinator.isUpdating)
+            .accessibilityHint("Downloads the latest DDalGGak GitHub Release and relaunches the app")
 
             Button {
                 NSWorkspace.shared.open(DDalGGakLinks.donation)

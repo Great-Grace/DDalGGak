@@ -4,7 +4,7 @@ DDalGGak plays local sounds in response to key-down events. It must stay local-o
 
 ## 100% Local-Only Guarantee
 
-DDalGGak must not send keyboard activity, settings, profile choices, diagnostics, audio data, or any typed-character information to a network service. The app should have no runtime network dependency for normal operation.
+DDalGGak must not send keyboard activity, settings, profile choices, diagnostics, audio data, or any typed-character information to a network service. The app has no network dependency for keyboard monitoring or sound playback.
 
 Allowed local storage:
 
@@ -21,6 +21,15 @@ Not allowed:
 - Per-key event logs.
 - Screenshots, active-window titles, or document contents.
 - Remote analytics, telemetry, crash uploads, or profile sync.
+
+## User-Initiated Update Check
+
+The `Update` button is allowed to contact GitHub Releases only after the user clicks it. That path may download:
+
+- `DDalGGak.zip`
+- `SHA256SUMS`
+
+The updater must verify the downloaded zip against `SHA256SUMS` before installing it. It must not embed GitHub tokens, send keyboard/input data, upload diagnostics, run in the background, or check for updates automatically.
 
 ## No Typed-Character Storage
 

@@ -76,7 +76,12 @@ deny_pattern() {
 }
 
 check_runtime_network_surface() {
-  deny_pattern 'URLSession|Network\.|NWConnection|NWTCP|NWUDP|CFSocket|CFStream|GCDAsyncSocket|Darwin\.(socket|connect|bind|listen)\(|Glibc\.(socket|connect|bind|listen)\(' Sources Package.swift
+  deny_pattern 'URLSession|Network\.|NWConnection|NWTCP|NWUDP|CFSocket|CFStream|GCDAsyncSocket|Darwin\.(socket|connect|bind|listen)\(|Glibc\.(socket|connect|bind|listen)\(' Sources/DDalGGakCore Sources/DDalGGakMac Package.swift
+  deny_pattern 'Network\.|NWConnection|NWTCP|NWUDP|CFSocket|CFStream|GCDAsyncSocket|Darwin\.(socket|connect|bind|listen)\(|Glibc\.(socket|connect|bind|listen)\(' Sources/DDalGGakApp
+  require_pattern 'URLSession\.shared\.download' Sources/DDalGGakApp/ReleaseUpdater.swift
+  require_pattern 'SHA256\.hash' Sources/DDalGGakApp/ReleaseUpdater.swift
+  require_pattern 'latest/download' Sources/DDalGGakApp/DDalGGakLinks.swift
+  deny_pattern 'GH_TOKEN|GITHUB_TOKEN|github_pat_|ghp_|sk-[A-Za-z0-9]' Sources/DDalGGakApp/ReleaseUpdater.swift Sources/DDalGGakApp/DDalGGakLinks.swift
 }
 
 check_privacy_surface() {
@@ -85,6 +90,7 @@ check_privacy_surface() {
   require_pattern 'does not store typed characters' Scripts/package_app.sh
   require_pattern 'does not store typed characters' Docs/Privacy.md
   require_pattern '100% Local-Only Guarantee' Docs/Privacy.md
+  require_pattern 'User-Initiated Update Check' Docs/Privacy.md
 }
 
 check_release_artifacts() {
@@ -134,6 +140,7 @@ check_distribution_docs() {
   require_pattern 'SHA256SUMS' Docs/GitHubRelease.md
   require_pattern 'Security Policy' SECURITY.md
   require_pattern '100% local' SECURITY.md
+  require_pattern 'user-initiated updater' SECURITY.md
 }
 
 check_runtime_network_surface

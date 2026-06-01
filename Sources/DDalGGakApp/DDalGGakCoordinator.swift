@@ -16,12 +16,14 @@ final class DDalGGakCoordinator: ObservableObject {
             persistSettings()
         }
     }
+    @Published var isUpdating: Bool = false
     @Published var statusText: String = "Ready"
     @Published var lastScheduleLatencyMilliseconds: Double?
 
     private let permissionPolicy = KeyboardMonitoringPermissionPolicy()
     private let permissionClient = AccessibilityPermissionClient()
     private let settingsStore: SettingsStoring
+    private let releaseUpdater: ReleaseUpdater
     private var isRestoringSettings = false
     private var player: AVAudioEngineKeySoundPlayer?
     private var engine: KeySoundEngine?
@@ -45,10 +47,12 @@ final class DDalGGakCoordinator: ObservableObject {
 
     init(
         settingsStore: SettingsStoring? = nil,
-        makeAudioEngine: (() -> KeySoundEngine?)? = nil
+        makeAudioEngine: (() -> KeySoundEngine?)? = nil,
+        releaseUpdater: ReleaseUpdater = ReleaseUpdater()
     ) {
         let resolvedSettingsStore = settingsStore ?? Self.defaultSettingsStore()
         self.settingsStore = resolvedSettingsStore
+        self.releaseUpdater = releaseUpdater
 
         let settings = (try? resolvedSettingsStore.load()) ?? .defaultValue
         selectedProfileID = SoundProfileCatalog.resolve(id: settings.selectedProfileID).id
@@ -101,6 +105,25 @@ final class DDalGGakCoordinator: ObservableObject {
         monitor?.stop()
         monitor = nil
         statusText = "Paused"
+    }
+
+    func updateToLatestRelease() {
+        guard !isUpdating else {
+            return
+        }
+        isUpdating = true
+        statusText = "Downloading update"
+
+        Task { @MainActor in
+            do {
+                try await releaseUpdater.downloadInstallAndRelaunch()
+                statusText = "Relaunching update"
+                NSApplication.shared.terminate(nil)
+            } catch {
+                isUpdating = false
+                statusText = "Update failed: \(error.localizedDescription)"
+            }
+        }
     }
 
     private func normalizeSelectedProfileIfNeeded() {

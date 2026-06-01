@@ -13,7 +13,7 @@ The current build is meant for private/local use from GitHub source. It does not
 - Warms the audio engine before listening so key-down to sound scheduling stays low-latency.
 - Stores only local preferences such as selected profile and enabled state.
 - Migrates older local settings from the previous app name to `DDalGGak` automatically.
-- Adds footer buttons for GitHub release updates and Buy me coffee support.
+- Adds footer buttons for one-click GitHub release updates and Buy me coffee support.
 
 ## Install From This Private Repo
 
@@ -95,15 +95,17 @@ Scripts/release_github.sh --version v0.1.0
 
 DDalGGak is designed as a local-only app:
 
-- No runtime network dependency.
-- No remote analytics, telemetry, crash upload, sync, or updater.
+- No network dependency for keyboard monitoring or sound playback.
+- No remote analytics, telemetry, crash upload, sync, or background updater.
 - No typed-character storage.
 - No keypress history logs.
 - No repository secrets required by local packaging.
 
-The in-app `Update` and `Buy me coffee` buttons only open external pages in the user's default browser. DDalGGak does not run an updater, downloader, telemetry client, or background network service inside the app.
+The in-app `Update` button is a user-initiated updater. It downloads only `DDalGGak.zip` and `SHA256SUMS` from GitHub Releases, verifies the SHA256 checksum, replaces the current app, and relaunches. It does not use embedded GitHub tokens and it does not send keyboard data, settings, diagnostics, or analytics. If the repository or release asset is private, the direct updater cannot authenticate by design.
 
-Set the final donation URL in `Sources/DDalGGakApp/DDalGGakLinks.swift` before publishing outside private testing.
+The `Buy me coffee` button opens the support page in the user's default browser.
+
+Create or verify the `buymeacoffee.com/ddalggak` page before publishing outside private testing. If that slug is unavailable, update `Sources/DDalGGakApp/DDalGGakLinks.swift`.
 
 See [Docs/Privacy.md](Docs/Privacy.md), [Docs/Install.md](Docs/Install.md), [Docs/GitHubRelease.md](Docs/GitHubRelease.md), and [SECURITY.md](SECURITY.md).
 

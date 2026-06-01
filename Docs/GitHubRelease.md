@@ -11,7 +11,9 @@ The GitHub workflow builds the artifact from the tagged source, runs `swift test
 
 For installing directly from source, see [Install.md](Install.md).
 
-The app's `Update` button points users back to the GitHub Releases page. It is intentionally a browser link, not an in-app updater, so the app remains local-only and avoids runtime download logic.
+The app's `Update` button downloads the latest `DDalGGak.zip` and `SHA256SUMS` from GitHub Releases, verifies the zip checksum, replaces the current app, and relaunches.
+
+The updater does not embed GitHub credentials. For a private repository, direct download works only if the release assets are accessible to the running app without a token; otherwise use the source install/update commands from [Install.md](Install.md).
 
 ## Local-Only Security Boundary
 

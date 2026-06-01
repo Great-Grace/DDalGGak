@@ -58,7 +58,9 @@ cp -R dist/DDalGGak.app /Applications/
 open /Applications/DDalGGak.app
 ```
 
-The app footer also has an `Update` button. It opens the private GitHub Releases page in your default browser; it does not download or install anything inside the app.
+The app footer also has an `Update` button. It downloads the latest `DDalGGak.zip` and `SHA256SUMS` from GitHub Releases, verifies the checksum, replaces the current `DDalGGak.app`, and relaunches.
+
+The direct updater works only when the latest release assets are accessible without embedding a GitHub token. For a private repository, keep using the terminal update flow unless you intentionally make release assets reachable.
 
 Older local settings from the previous app name are migrated into DDalGGak automatically the first time the new app loads settings.
 
