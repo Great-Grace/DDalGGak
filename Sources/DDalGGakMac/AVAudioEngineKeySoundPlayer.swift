@@ -10,6 +10,7 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
 
     public init(
         profiles: [SoundProfile] = SoundProfileCatalog.builtIn,
+        sampleLibrary: SampleSoundLibrary = SampleSoundLibrary(directoryURL: SampleSoundLibrary.defaultDirectoryURL()),
         sampleRate: Double = 44_100,
         polyphony: Int = 12
     ) throws {
@@ -21,10 +22,7 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
 
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
         for profile in profiles {
-            buffersByProfileID[profile.id] = Self.makeBuffer(
-                waveform: profile.renderWaveform(sampleRate: Int(sampleRate)),
-                format: format
-            )
+            buffersByProfileID[profile.id] = Self.makeBuffer(for: profile, sampleLibrary: sampleLibrary, format: format)
         }
 
         for _ in 0..<max(1, polyphony) {
@@ -63,5 +61,58 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
             channel[index] = sample
         }
         return buffer
+    }
+
+    private static func makeBuffer(
+        for profile: SoundProfile,
+        sampleLibrary: SampleSoundLibrary,
+        format: AVAudioFormat
+    ) -> AVAudioPCMBuffer {
+        if let sampleURL = sampleLibrary.sampleURL(for: profile.id),
+           let sampleBuffer = try? makeBuffer(fileURL: sampleURL, format: format) {
+            return sampleBuffer
+        }
+
+        return makeBuffer(
+            waveform: profile.renderWaveform(sampleRate: Int(format.sampleRate)),
+            format: format
+        )
+    }
+
+    private static func makeBuffer(fileURL: URL, format: AVAudioFormat) throws -> AVAudioPCMBuffer {
+        let file = try AVAudioFile(forReading: fileURL)
+        let sourceFrameCount = AVAudioFrameCount(file.length)
+        let sourceBuffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: sourceFrameCount)!
+        try file.read(into: sourceBuffer)
+
+        guard file.processingFormat != format else {
+            return sourceBuffer
+        }
+
+        let sampleRateRatio = format.sampleRate / file.processingFormat.sampleRate
+        let targetFrameCapacity = AVAudioFrameCount(Double(sourceBuffer.frameLength) * sampleRateRatio) + 1_024
+        let targetBuffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: targetFrameCapacity)!
+        let converter = AVAudioConverter(from: file.processingFormat, to: format)!
+        var didProvideSource = false
+        var conversionError: NSError?
+
+        let status = converter.convert(to: targetBuffer, error: &conversionError) { _, outputStatus in
+            if didProvideSource {
+                outputStatus.pointee = .noDataNow
+                return nil
+            }
+
+            didProvideSource = true
+            outputStatus.pointee = .haveData
+            return sourceBuffer
+        }
+
+        if let conversionError {
+            throw conversionError
+        }
+        guard status != .error, targetBuffer.frameLength > 0 else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        return targetBuffer
     }
 }

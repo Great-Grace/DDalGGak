@@ -8,6 +8,7 @@ The current build is meant for private/local use from GitHub source. It does not
 
 - Runs as a menu bar utility on macOS.
 - Plays local keyboard sound profiles: Blue Click, Brown Tactile, Red Linear, and Deep Thock.
+- Uses real local sample files when present, with generated tones only as fallback.
 - Warms the audio engine before listening so key-down to sound scheduling stays low-latency.
 - Stores only local preferences such as selected profile and enabled state.
 - Migrates older local settings from the previous app name to `DDalGGak` automatically.
@@ -93,6 +94,16 @@ DDalGGak is designed as a local-only app:
 - No repository secrets required by local packaging.
 
 See [Docs/Privacy.md](Docs/Privacy.md), [Docs/Install.md](Docs/Install.md), [Docs/GitHubRelease.md](Docs/GitHubRelease.md), and [SECURITY.md](SECURITY.md).
+
+## Real Keyboard Samples
+
+Drop real samples into:
+
+```text
+~/Library/Application Support/DDalGGak/Samples/
+```
+
+Use `blue.wav`, `brown.wav`, `red.wav`, or `thock.wav` to override each built-in profile. See [Docs/Sounds.md](Docs/Sounds.md) for supported formats and safe sample sources.
 
 ## Apple Developer Account Boundary
 
