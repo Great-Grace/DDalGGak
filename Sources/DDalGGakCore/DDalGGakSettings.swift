@@ -44,3 +44,32 @@ public struct JSONSettingsStore: SettingsStoring {
         try data.write(to: fileURL, options: .atomic)
     }
 }
+
+public struct MigratingJSONSettingsStore: SettingsStoring {
+    private let primaryStore: JSONSettingsStore
+    private let legacyStore: JSONSettingsStore
+    private let primaryURL: URL
+    private let legacyURL: URL
+
+    public init(primaryURL: URL, legacyURL: URL) {
+        self.primaryURL = primaryURL
+        self.legacyURL = legacyURL
+        primaryStore = JSONSettingsStore(fileURL: primaryURL)
+        legacyStore = JSONSettingsStore(fileURL: legacyURL)
+    }
+
+    public func load() throws -> DDalGGakSettings {
+        guard !FileManager.default.fileExists(atPath: primaryURL.path),
+              FileManager.default.fileExists(atPath: legacyURL.path) else {
+            return try primaryStore.load()
+        }
+
+        let migratedSettings = try legacyStore.load()
+        try primaryStore.save(migratedSettings)
+        return migratedSettings
+    }
+
+    public func save(_ settings: DDalGGakSettings) throws {
+        try primaryStore.save(settings)
+    }
+}

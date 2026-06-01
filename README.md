@@ -1,51 +1,101 @@
 # DDalGGak
 
-DDalGGak is a local macOS utility that plays a selected mechanical keyboard sound profile when global key-down events occur.
+DDalGGak is a 100% local macOS menu bar app that plays a selected mechanical keyboard sound whenever a global key-down event occurs.
 
-## Local Development
+The current build is meant for private/local use from GitHub source. It does not need a paid Apple Developer account for local installation, but it is not notarized and should not be treated as a public production download yet.
+
+## What It Does
+
+- Runs as a menu bar utility on macOS.
+- Plays local keyboard sound profiles: Blue Click, Brown Tactile, Red Linear, and Deep Thock.
+- Warms the audio engine before listening so key-down to sound scheduling stays low-latency.
+- Stores only local preferences such as selected profile and enabled state.
+- Migrates older local settings from the previous app name to `DDalGGak` automatically.
+
+## Install From This Private Repo
+
+Requirements:
+
+- macOS 14 or newer
+- Xcode or Xcode Command Line Tools
+- Access to this private GitHub repository
+
+```sh
+git clone https://github.com/Great-Grace/DDalGGak.git
+cd DDalGGak
+swift test
+Scripts/package_app.sh
+cp -R dist/DDalGGak.app /Applications/
+open /Applications/DDalGGak.app
+```
+
+## macOS Permissions
+
+DDalGGak needs these permissions to hear global key-down events outside its own menu bar panel:
+
+- Accessibility
+- Input Monitoring
+
+After first launch, open macOS `System Settings -> Privacy & Security`, enable DDalGGak in both sections, then quit and reopen the app if macOS asks for it.
+
+DDalGGak does not store typed characters, keypress history, clipboard content, screenshots, window titles, or analytics.
+
+## Build And Verify
 
 ```sh
 swift test
 Scripts/security_check.sh
+Scripts/test_release_scripts.sh
 Scripts/package_app.sh
-Scripts/release_github.sh --version v0.1.0 --dry-run
+codesign --verify --deep --strict dist/DDalGGak.app
+dist/DDalGGak.app/Contents/MacOS/DDalGGak \
+  --smoke \
+  --profile blue \
+  --simulate-key-count 100 \
+  --latency-log dist/smoke-latency.json \
+  --startup-log dist/smoke-startup.json
 ```
 
-Packaged local artifacts are written to `dist/`:
+The package script writes:
 
 - `dist/DDalGGak.app`
 - `dist/DDalGGak.zip`
 - `dist/SHA256SUMS`
 
-## Privacy Model
-
-DDalGGak is designed as a 100% local app:
-
-- No runtime network dependency.
-- No typed-character storage.
-- No keypress history logs.
-- No remote analytics, telemetry, or crash upload.
-
-See [Docs/Privacy.md](Docs/Privacy.md) and [SECURITY.md](SECURITY.md).
-
 ## GitHub Release Flow
 
 The repository includes `.github/workflows/release.yml`.
 
-- Pull requests and pushes to `main` run tests, security checks, packaging, signature verification, and packaged smoke tests.
+- Pull requests and pushes to `main` run tests, security checks, packaging, signature verification, and a packaged smoke test.
 - Tags matching `v*.*.*` create a draft GitHub Release with `DDalGGak.zip` and `SHA256SUMS`.
 - GitHub artifacts are ad-hoc signed local-testing builds, not notarized production releases.
 
-Terminal release dry-run:
+Local release dry-run:
 
 ```sh
 Scripts/release_github.sh --version v0.1.0 --dry-run
 ```
 
-Actual tag-driven release:
+Actual tag-driven draft release:
 
 ```sh
 Scripts/release_github.sh --version v0.1.0
 ```
 
-See [Docs/GitHubRelease.md](Docs/GitHubRelease.md) for release procedure and [Docs/Distribution.md](Docs/Distribution.md) for the Apple Developer ID boundary.
+## Security Boundary
+
+DDalGGak is designed as a local-only app:
+
+- No runtime network dependency.
+- No remote analytics, telemetry, crash upload, sync, or updater.
+- No typed-character storage.
+- No keypress history logs.
+- No repository secrets required by local packaging.
+
+See [Docs/Privacy.md](Docs/Privacy.md), [Docs/Install.md](Docs/Install.md), [Docs/GitHubRelease.md](Docs/GitHubRelease.md), and [SECURITY.md](SECURITY.md).
+
+## Apple Developer Account Boundary
+
+Local builds and private GitHub source installation work without a paid Apple Developer account.
+
+A public macOS download should wait for Developer ID signing and notarization through the paid Apple Developer Program. Until then, GitHub release artifacts are private/pre-distribution testing assets.

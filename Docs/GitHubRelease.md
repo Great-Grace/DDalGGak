@@ -1,13 +1,15 @@
 # GitHub Release Notes
 
-DDalGGak is distributed through GitHub Releases as a pre-distribution macOS artifact.
+DDalGGak can be distributed through GitHub Releases as a private pre-distribution macOS artifact.
 
 ## What Gets Published
 
 - `DDalGGak.zip`: a zipped `DDalGGak.app` bundle.
 - `SHA256SUMS`: checksum file for `DDalGGak.zip`.
 
-The GitHub workflow builds the artifact from the tagged source, runs `swift test`, runs `Scripts/security_check.sh`, packages the app, verifies the ad-hoc signature, and creates a draft GitHub Release for tags that match `v*.*.*`.
+The GitHub workflow builds the artifact from the tagged source, runs `swift test`, runs `Scripts/security_check.sh`, runs `Scripts/test_release_scripts.sh`, packages the app, verifies the ad-hoc signature, and creates a draft GitHub Release for tags that match `v*.*.*`.
+
+For installing directly from source, see [Install.md](Install.md).
 
 ## Local-Only Security Boundary
 
@@ -56,3 +58,13 @@ codesign --verify --deep --strict DDalGGak.app
 ```
 
 5. Keep the release as draft unless you intentionally want to publish an ad-hoc local-testing artifact.
+
+## Local Version Overrides
+
+The package script accepts local metadata overrides:
+
+```sh
+DDALGGAK_VERSION=0.1.1 DDALGGAK_BUILD_NUMBER=2 Scripts/package_app.sh
+```
+
+Leave `BUNDLE_IDENTIFIER` at the default `dev.local.ddalggak` for private builds unless you intentionally want macOS to treat the app as a different identity.

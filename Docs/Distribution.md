@@ -25,9 +25,23 @@ For DDalGGak, the free-account boundary is:
 - Allowed: local development builds, SwiftPM tests, local app-bundle packaging, and personal testing.
 - Not enough: Developer ID certificates, notarized public downloads, App Store Connect distribution, or broad external release.
 
+## Private Source Installation
+
+For personal or private testing, install from source and build on the target Mac:
+
+```sh
+swift test
+Scripts/security_check.sh
+Scripts/package_app.sh
+cp -R dist/DDalGGak.app /Applications/
+open /Applications/DDalGGak.app
+```
+
+See [Install.md](Install.md) for the full permission and update flow.
+
 ## Pre-Distribution Package Path
 
-Until paid Developer ID signing is available, DDalGGak should ship only as a pre-distribution artifact:
+Until paid Developer ID signing is available, DDalGGak should ship only as a private pre-distribution artifact:
 
 1. Build the app bundle locally from the SwiftPM/Xcode project.
 2. Use Xcode's "Copy App" style export for an unsigned macOS app when a local unsigned build is needed.
@@ -57,4 +71,3 @@ Before a public DDalGGak release, require:
 - Hardened Runtime where required by the notarization workflow.
 - Notarization submission and successful ticket stapling for the release artifact.
 - A privacy note that matches `Docs/Privacy.md`.
-

@@ -12,6 +12,8 @@ Allowed local storage:
 - Non-sensitive app preferences.
 - Local app version or migration metadata.
 
+Current local preferences live at `~/Library/Application Support/DDalGGak/settings.json`. If a previous private build used the old app name, DDalGGak migrates that local settings file once and continues writing to the new DDalGGak path.
+
 Not allowed:
 
 - Typed characters.

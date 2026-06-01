@@ -41,6 +41,37 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(actual, expected)
     }
 
+    func testGivenLegacySettingsWhenNewSettingsAreMissingThenMigratesLegacySelection() throws {
+        // Given
+        let newURL = temporaryFileURL()
+        let legacyURL = temporaryFileURL()
+        let legacySettings = DDalGGakSettings(selectedProfileID: "thock", isEnabled: false)
+        try JSONSettingsStore(fileURL: legacyURL).save(legacySettings)
+        let store = MigratingJSONSettingsStore(primaryURL: newURL, legacyURL: legacyURL)
+
+        // When
+        let actual = try store.load()
+
+        // Then
+        XCTAssertEqual(actual, legacySettings)
+        XCTAssertEqual(try JSONSettingsStore(fileURL: newURL).load(), legacySettings)
+    }
+
+    func testGivenMigratingStoreWhenSavingThenWritesPrimarySettingsOnly() throws {
+        // Given
+        let newURL = temporaryFileURL()
+        let legacyURL = temporaryFileURL()
+        let store = MigratingJSONSettingsStore(primaryURL: newURL, legacyURL: legacyURL)
+        let expected = DDalGGakSettings(selectedProfileID: "red", isEnabled: true)
+
+        // When
+        try store.save(expected)
+
+        // Then
+        XCTAssertEqual(try JSONSettingsStore(fileURL: newURL).load(), expected)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: legacyURL.path))
+    }
+
     private func temporaryFileURL() -> URL {
         FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString)

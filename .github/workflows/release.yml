@@ -33,6 +33,9 @@ jobs:
       - name: Run security checks
         run: Scripts/security_check.sh
 
+      - name: Test release scripts
+        run: Scripts/test_release_scripts.sh
+
       - name: Package local app artifact
         run: Scripts/package_app.sh
 
@@ -70,6 +73,7 @@ jobs:
         run: |
           swift test
           Scripts/security_check.sh
+          Scripts/test_release_scripts.sh
 
       - name: Package release artifact
         run: Scripts/package_app.sh

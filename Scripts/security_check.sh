@@ -65,7 +65,7 @@ deny_pattern() {
   local pattern="$1"
   shift
   local findings_file
-  findings_file="$(mktemp "${TMPDIR:-/tmp}/keycap-security-deny.XXXXXX")"
+  findings_file="$(mktemp "${TMPDIR:-/tmp}/ddalggak-security-deny.XXXXXX")"
   trap 'rm -f "$findings_file"' RETURN
   if search_pattern "$pattern" "$@" >"$findings_file"; then
     cat "$findings_file" >&2
@@ -89,6 +89,7 @@ check_privacy_surface() {
 
 check_release_artifacts() {
   require_file Scripts/release_github.sh
+  require_file Scripts/test_release_scripts.sh
   require_pattern 'codesign --force --deep --sign -' Scripts/package_app.sh
   require_pattern 'shasum -a 256 DDalGGak.zip > SHA256SUMS' Scripts/package_app.sh
   require_pattern 'simulate-key-count 100' Scripts/release_github.sh
@@ -103,6 +104,7 @@ check_github_workflow_surface() {
   require_pattern 'contents: write' .github/workflows/release.yml
   require_pattern 'persist-credentials: false' .github/workflows/release.yml
   require_pattern 'Scripts/security_check.sh' .github/workflows/release.yml
+  require_pattern 'Scripts/test_release_scripts.sh' .github/workflows/release.yml
   require_pattern 'gh release create' .github/workflows/release.yml
   require_pattern 'simulate-key-count 100' .github/workflows/release.yml
   require_ordered_patterns .github/workflows/release.yml \

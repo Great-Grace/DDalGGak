@@ -44,7 +44,7 @@ final class DDalGGakCoordinator: ObservableObject {
     }
 
     init(
-        settingsStore: SettingsStoring = JSONSettingsStore(fileURL: DDalGGakCoordinator.defaultSettingsURL()),
+        settingsStore: SettingsStoring = DDalGGakCoordinator.defaultSettingsStore(),
         makeAudioEngine: (() -> KeySoundEngine?)? = nil
     ) {
         self.settingsStore = settingsStore
@@ -121,11 +121,18 @@ final class DDalGGakCoordinator: ObservableObject {
         }
     }
 
-    private static func defaultSettingsURL() -> URL {
+    private static func defaultSettingsStore() -> SettingsStoring {
+        MigratingJSONSettingsStore(
+            primaryURL: defaultSettingsURL(applicationName: "DDalGGak"),
+            legacyURL: defaultSettingsURL(applicationName: "KeyCap")
+        )
+    }
+
+    private static func defaultSettingsURL(applicationName: String) -> URL {
         let baseURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
             ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
         return baseURL
-            .appendingPathComponent("DDalGGak", isDirectory: true)
+            .appendingPathComponent(applicationName, isDirectory: true)
             .appendingPathComponent("settings.json")
     }
 

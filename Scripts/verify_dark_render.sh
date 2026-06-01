@@ -12,7 +12,7 @@ PNG_PATH="$1"
   exit 1
 }
 
-SWIFT_FILE="$(mktemp "${TMPDIR:-/tmp}/keycap-dark-render.XXXXXX.swift")"
+SWIFT_FILE="$(mktemp "${TMPDIR:-/tmp}/ddalggak-dark-render.XXXXXX.swift")"
 trap 'rm -f "$SWIFT_FILE"' EXIT
 
 cat > "$SWIFT_FILE" <<'SWIFT'
