@@ -1,10 +1,10 @@
 # Real Keyboard Sound Samples
 
-DDalGGak ships with short CC0 real-keyboard samples and can also use local sample files instead of the bundled defaults.
+DDalGGak ships with short CC0 real-keyboard multi-samples and can also use local sample files instead of the bundled defaults.
 
 ## Built-In Samples
 
-Bundled samples are generated from BigSoundBank recordings by Joseph SARDIN. The source pages state CC0/public-domain-equivalent terms.
+Bundled samples are generated from BigSoundBank recordings by Joseph SARDIN. The source pages state CC0/public-domain-equivalent terms. Each profile includes several short keystroke excerpts so rapid typing does not repeat the exact same waveform every time.
 
 | Profile | Source |
 | --- | --- |
@@ -31,11 +31,13 @@ Create this folder:
 mkdir -p "$HOME/Library/Application Support/DDalGGak/Samples"
 ```
 
-Add one sample per built-in profile:
+Add one or more samples per built-in profile:
 
 ```text
 ~/Library/Application Support/DDalGGak/Samples/
   blue.wav
+  blue-01.wav
+  blue-02.wav
   brown.wav
   red.wav
   thock.wav

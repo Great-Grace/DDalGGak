@@ -35,8 +35,9 @@ validate_release_metadata
 rm -rf "$APP_DIR" "$ZIP_PATH" "$CHECKSUM_PATH"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
-swift build -c release --product DDalGGak
 BUILD_PRODUCTS_DIR="$(swift build -c release --show-bin-path)"
+rm -rf "$BUILD_PRODUCTS_DIR/$RESOURCE_BUNDLE_NAME"
+swift build -c release --product DDalGGak
 cp "$BUILD_PRODUCTS_DIR/DDalGGak" "$EXECUTABLE"
 cp -R "$BUILD_PRODUCTS_DIR/$RESOURCE_BUNDLE_NAME" "$RESOURCES_DIR/BuiltInSamples"
 cp "$ROOT_DIR/Assets/DDalGGakIcon.icns" "$RESOURCES_DIR/DDalGGakIcon.icns"

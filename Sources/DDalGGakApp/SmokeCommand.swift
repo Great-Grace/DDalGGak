@@ -20,7 +20,7 @@ enum SmokeCommand {
 
         let startupStart = DispatchTime.now()
         let player = SmokePlayer()
-        let clock = FixedClock(now: 100.010)
+        let clock = SystemDDalGGakClock()
         let engine = KeySoundEngine(player: player, clock: clock)
         let warmEnd = DispatchTime.now()
 
@@ -28,7 +28,7 @@ enum SmokeCommand {
         measurements.reserveCapacity(keyCount)
         var selectedProfile = SoundProfileCatalog.resolve(id: profileID).id
         for _ in 0..<keyCount {
-            let event = KeyPressEvent(timestamp: 100.0, keyCode: keyCode, phase: .pressed, isAutoRepeat: false)
+            let event = KeyPressEvent(timestamp: clock.currentTime(), keyCode: keyCode, phase: .pressed, isAutoRepeat: false)
             guard let result = engine.handle(event: event, selectedProfileID: profileID) else {
                 return 2
             }
@@ -97,12 +97,4 @@ private struct SmokeStartupSummary: Codable {
 
 private final class SmokePlayer: KeySoundPlaying {
     func play(profile: SoundProfile) {}
-}
-
-private struct FixedClock: DDalGGakClock {
-    let now: TimeInterval
-
-    func currentTime() -> TimeInterval {
-        now
-    }
 }

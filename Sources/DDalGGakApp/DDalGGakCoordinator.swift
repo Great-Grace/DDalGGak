@@ -28,6 +28,8 @@ final class DDalGGakCoordinator: ObservableObject {
     private var player: AVAudioEngineKeySoundPlayer?
     private var engine: KeySoundEngine?
     private var monitor: GlobalKeyboardMonitor?
+    private var lastFeedbackUpdateTime: TimeInterval = 0
+    private let feedbackUpdateInterval: TimeInterval = 0.12
 
     var selectedProfile: SoundProfile {
         SoundProfileCatalog.builtIn.first { $0.id == selectedProfileID } ?? SoundProfileCatalog.builtIn[0]
@@ -90,8 +92,14 @@ final class DDalGGakCoordinator: ObservableObject {
         }
 
         let monitor = GlobalKeyboardMonitor { [weak self] event in
-            Task { @MainActor in
-                self?.handle(event: event)
+            if Thread.isMainThread {
+                MainActor.assumeIsolated {
+                    self?.handle(event: event)
+                }
+            } else {
+                Task { @MainActor in
+                    self?.handle(event: event)
+                }
             }
         }
         do {
@@ -172,6 +180,11 @@ final class DDalGGakCoordinator: ObservableObject {
         guard let result = engine.handle(event: event, selectedProfileID: selectedProfileID) else {
             return
         }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastFeedbackUpdateTime >= feedbackUpdateInterval else {
+            return
+        }
+        lastFeedbackUpdateTime = now
         lastScheduleLatencyMilliseconds = result.scheduleLatencyMilliseconds
         statusText = "Played \(result.selectedProfileID) in \(String(format: "%.1f", result.scheduleLatencyMilliseconds)) ms"
     }

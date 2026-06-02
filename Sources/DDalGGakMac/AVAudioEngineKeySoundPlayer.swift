@@ -4,7 +4,7 @@ import DDalGGakCore
 public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
     private let engine: AVAudioEngine
     private let mixer: AVAudioMixerNode
-    private var buffersByProfileID: [String: AVAudioPCMBuffer]
+    private var sampleSetsByProfileID: [String: ProfileSampleSet]
     private var nextNodeIndex: Int
     private var playerNodes: [AVAudioPlayerNode]
 
@@ -12,17 +12,19 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
         profiles: [SoundProfile] = SoundProfileCatalog.builtIn,
         sampleLibrary: SampleSoundLibrary = SampleSoundLibrary(directoryURL: SampleSoundLibrary.defaultDirectoryURL()),
         sampleRate: Double = 44_100,
-        polyphony: Int = 12
+        polyphony: Int = 32
     ) throws {
         self.engine = AVAudioEngine()
         self.mixer = engine.mainMixerNode
-        self.buffersByProfileID = [:]
+        self.sampleSetsByProfileID = [:]
         self.nextNodeIndex = 0
         self.playerNodes = []
 
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
         for profile in profiles {
-            buffersByProfileID[profile.id] = Self.makeBuffer(for: profile, sampleLibrary: sampleLibrary, format: format)
+            sampleSetsByProfileID[profile.id] = ProfileSampleSet(
+                buffers: Self.makeBuffers(for: profile, sampleLibrary: sampleLibrary, format: format)
+            )
         }
 
         for _ in 0..<max(1, polyphony) {
@@ -40,16 +42,19 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
     }
 
     public func play(profile: SoundProfile) {
-        guard let buffer = buffersByProfileID[profile.id], !playerNodes.isEmpty else {
+        guard var sampleSet = sampleSetsByProfileID[profile.id],
+              let buffer = sampleSet.nextBuffer(),
+              !playerNodes.isEmpty else {
             return
         }
+        sampleSetsByProfileID[profile.id] = sampleSet
 
         let node = playerNodes[nextNodeIndex]
         nextNodeIndex = (nextNodeIndex + 1) % playerNodes.count
         if !node.isPlaying {
             node.play()
         }
-        node.scheduleBuffer(buffer, at: nil, options: .interruptsAtLoop)
+        node.scheduleBuffer(buffer, at: nil, options: .interrupts)
     }
 
     private static func makeBuffer(waveform: Waveform, format: AVAudioFormat) -> AVAudioPCMBuffer {
@@ -63,24 +68,29 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
         return buffer
     }
 
-    private static func makeBuffer(
+    private static func makeBuffers(
         for profile: SoundProfile,
         sampleLibrary: SampleSoundLibrary,
         format: AVAudioFormat
-    ) -> AVAudioPCMBuffer {
-        if let sampleURL = sampleLibrary.sampleURL(for: profile.id),
-           let sampleBuffer = try? makeBuffer(fileURL: sampleURL, format: format) {
-            return sampleBuffer
+    ) -> [AVAudioPCMBuffer] {
+        let localBuffers = sampleLibrary.sampleURLs(for: profile.id).compactMap {
+            try? makeBuffer(fileURL: $0, format: format)
         }
-        if let sampleURL = SampleSoundLibrary.bundledSampleURL(for: profile.id),
-           let sampleBuffer = try? makeBuffer(fileURL: sampleURL, format: format) {
-            return sampleBuffer
+        if !localBuffers.isEmpty {
+            return localBuffers
         }
 
-        return makeBuffer(
+        let bundledBuffers = SampleSoundLibrary.bundledSampleURLs(for: profile.id).compactMap {
+            try? makeBuffer(fileURL: $0, format: format)
+        }
+        if !bundledBuffers.isEmpty {
+            return bundledBuffers
+        }
+
+        return [makeBuffer(
             waveform: profile.renderWaveform(sampleRate: Int(format.sampleRate)),
             format: format
-        )
+        )]
     }
 
     private static func makeBuffer(fileURL: URL, format: AVAudioFormat) throws -> AVAudioPCMBuffer {
@@ -118,5 +128,23 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
             throw CocoaError(.fileReadCorruptFile)
         }
         return targetBuffer
+    }
+}
+
+private struct ProfileSampleSet {
+    let buffers: [AVAudioPCMBuffer]
+    private var nextIndex = 0
+
+    init(buffers: [AVAudioPCMBuffer]) {
+        self.buffers = buffers
+    }
+
+    mutating func nextBuffer() -> AVAudioPCMBuffer? {
+        guard !buffers.isEmpty else {
+            return nil
+        }
+        let buffer = buffers[nextIndex]
+        nextIndex = (nextIndex + 1) % buffers.count
+        return buffer
     }
 }

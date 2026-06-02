@@ -7,7 +7,7 @@ struct BuiltInSampleSource {
     let profileID: String
     let sourceURL: URL
     let sourceFileName: String
-    let onsetRank: Int
+    let onsetRanks: [Int]
     let duration: Double
     let highpassMix: Float
     let lowpassMix: Float
@@ -23,7 +23,7 @@ let sources = [
         profileID: "blue",
         sourceURL: URL(string: "https://bigsoundbank.com/UPLOAD/mp3/1734.mp3")!,
         sourceFileName: "1734.mp3",
-        onsetRank: 1,
+        onsetRanks: [1, 4, 7, 10, 13, 16],
         duration: 0.095,
         highpassMix: 0.32,
         lowpassMix: 0.00
@@ -32,7 +32,7 @@ let sources = [
         profileID: "brown",
         sourceURL: URL(string: "https://bigsoundbank.com/UPLOAD/mp3/0229.mp3")!,
         sourceFileName: "0229.mp3",
-        onsetRank: 3,
+        onsetRanks: [3, 6, 9, 12, 15, 18],
         duration: 0.105,
         highpassMix: 0.08,
         lowpassMix: 0.18
@@ -41,7 +41,7 @@ let sources = [
         profileID: "red",
         sourceURL: URL(string: "https://bigsoundbank.com/UPLOAD/mp3/1731.mp3")!,
         sourceFileName: "1731.mp3",
-        onsetRank: 2,
+        onsetRanks: [2, 5, 8, 11, 14, 17],
         duration: 0.078,
         highpassMix: 0.04,
         lowpassMix: 0.12
@@ -50,7 +50,7 @@ let sources = [
         profileID: "thock",
         sourceURL: URL(string: "https://bigsoundbank.com/UPLOAD/mp3/1733.mp3")!,
         sourceFileName: "1733.mp3",
-        onsetRank: 4,
+        onsetRanks: [4, 7, 10, 13, 16, 19],
         duration: 0.135,
         highpassMix: 0.00,
         lowpassMix: 0.56
@@ -61,6 +61,7 @@ try FileManager.default.createDirectory(at: cacheURL, withIntermediateDirectorie
 try FileManager.default.createDirectory(at: outputURL, withIntermediateDirectories: true)
 
 for source in sources {
+    try removeExistingSamples(for: source.profileID, in: outputURL)
     let sourceFileURL = cacheURL.appendingPathComponent(source.sourceFileName)
     if !FileManager.default.fileExists(atPath: sourceFileURL.path) {
         let data = try Data(contentsOf: source.sourceURL)
@@ -68,12 +69,36 @@ for source in sources {
     }
 
     let sourceBuffer = try makePCMBuffer(from: sourceFileURL, format: targetFormat)
-    let sampleBuffer = makeSampleBuffer(from: sourceBuffer, using: source, format: targetFormat)
-    let destinationURL = outputURL.appendingPathComponent(source.profileID).appendingPathExtension("wav")
-    try? FileManager.default.removeItem(at: destinationURL)
-    let outputFile = try AVAudioFile(forWriting: destinationURL, settings: targetFormat.settings)
-    try outputFile.write(from: sampleBuffer)
-    print("generated \(destinationURL.path)")
+    for (index, onsetRank) in source.onsetRanks.enumerated() {
+        let sampleBuffer = makeSampleBuffer(
+            from: sourceBuffer,
+            using: source,
+            onsetRank: onsetRank,
+            format: targetFormat
+        )
+        let sampleName = "\(source.profileID)-\(String(format: "%02d", index + 1))"
+        let destinationURL = outputURL.appendingPathComponent(sampleName).appendingPathExtension("wav")
+        let outputFile = try AVAudioFile(forWriting: destinationURL, settings: targetFormat.settings)
+        try outputFile.write(from: sampleBuffer)
+        print("generated \(destinationURL.path)")
+    }
+}
+
+func removeExistingSamples(for profileID: String, in directoryURL: URL) throws {
+    let contents = try FileManager.default.contentsOfDirectory(
+        at: directoryURL,
+        includingPropertiesForKeys: nil
+    )
+    for url in contents {
+        let stem = url.deletingPathExtension().lastPathComponent
+        guard stem == profileID || stem.hasPrefix("\(profileID)-") else {
+            continue
+        }
+        guard url.pathExtension.lowercased() == "wav" else {
+            continue
+        }
+        try FileManager.default.removeItem(at: url)
+    }
 }
 
 func makePCMBuffer(from url: URL, format: AVAudioFormat) throws -> AVAudioPCMBuffer {
@@ -115,11 +140,12 @@ func makePCMBuffer(from url: URL, format: AVAudioFormat) throws -> AVAudioPCMBuf
 func makeSampleBuffer(
     from buffer: AVAudioPCMBuffer,
     using source: BuiltInSampleSource,
+    onsetRank: Int,
     format: AVAudioFormat
 ) -> AVAudioPCMBuffer {
     let sampleRate = Int(format.sampleRate)
     let sourceSamples = Array(UnsafeBufferPointer(start: buffer.floatChannelData![0], count: Int(buffer.frameLength)))
-    let onset = onsetIndices(in: sourceSamples, sampleRate: sampleRate)[safe: source.onsetRank] ?? 0
+    let onset = onsetIndices(in: sourceSamples, sampleRate: sampleRate)[safe: onsetRank] ?? 0
     let preroll = Int(0.003 * Double(sampleRate))
     let start = max(0, onset - preroll)
     let frameCount = Int(source.duration * Double(sampleRate))
