@@ -1,6 +1,7 @@
 import XCTest
 @testable import DDalGGakApp
 import DDalGGakCore
+import DDalGGakMac
 
 @MainActor
 final class DDalGGakCoordinatorSettingsTests: XCTestCase {
@@ -58,6 +59,40 @@ final class DDalGGakCoordinatorSettingsTests: XCTestCase {
         XCTAssertEqual(coordinator.selectedProfile.id, "blue")
         XCTAssertFalse(coordinator.isEnabled)
     }
+
+    func testGivenListenPressedWhenPermissionIsDeniedThenCoordinatorDoesNotPromptAgain() throws {
+        // Given
+        let permissionClient = RecordingPermissionClient(permission: .denied)
+        let coordinator = DDalGGakCoordinator(
+            settingsStore: RecordingSettingsStore(),
+            makeAudioEngine: { nil },
+            permissionClient: permissionClient
+        )
+
+        // When
+        coordinator.startMonitoring()
+
+        // Then
+        XCTAssertEqual(permissionClient.promptRequests, [false])
+        XCTAssertFalse(coordinator.isMonitoring)
+    }
+
+    func testGivenRefreshPermissionWhenPromptRequestedThenCoordinatorPromptsOnce() throws {
+        // Given
+        let permissionClient = RecordingPermissionClient(permission: .trusted)
+        let coordinator = DDalGGakCoordinator(
+            settingsStore: RecordingSettingsStore(),
+            makeAudioEngine: { nil },
+            permissionClient: permissionClient
+        )
+
+        // When
+        coordinator.refreshPermission(promptIfNeeded: true)
+
+        // Then
+        XCTAssertEqual(permissionClient.promptRequests, [true])
+        XCTAssertEqual(coordinator.keyboardPermission, .trusted)
+    }
 }
 
 private final class RecordingSettingsStore: SettingsStoring, @unchecked Sendable {
@@ -80,5 +115,19 @@ private final class RecordingSettingsStore: SettingsStoring, @unchecked Sendable
     func save(_ settings: DDalGGakSettings) throws {
         self.settings = settings
         savedSettings.append(settings)
+    }
+}
+
+private final class RecordingPermissionClient: KeyboardPermissionChecking, @unchecked Sendable {
+    private let permission: KeyboardMonitoringPermission
+    private(set) var promptRequests: [Bool] = []
+
+    init(permission: KeyboardMonitoringPermission) {
+        self.permission = permission
+    }
+
+    func currentPermission(promptIfNeeded: Bool) -> KeyboardMonitoringPermission {
+        promptRequests.append(promptIfNeeded)
+        return permission
     }
 }

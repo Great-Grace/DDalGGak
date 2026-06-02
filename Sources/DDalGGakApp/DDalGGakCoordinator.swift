@@ -21,7 +21,7 @@ final class DDalGGakCoordinator: ObservableObject {
     @Published var lastScheduleLatencyMilliseconds: Double?
 
     private let permissionPolicy = KeyboardMonitoringPermissionPolicy()
-    private let permissionClient = AccessibilityPermissionClient()
+    private let permissionClient: any KeyboardPermissionChecking
     private let settingsStore: SettingsStoring
     private let releaseUpdater: ReleaseUpdater
     private var isRestoringSettings = false
@@ -48,11 +48,13 @@ final class DDalGGakCoordinator: ObservableObject {
     init(
         settingsStore: SettingsStoring? = nil,
         makeAudioEngine: (() -> KeySoundEngine?)? = nil,
-        releaseUpdater: ReleaseUpdater = ReleaseUpdater()
+        releaseUpdater: ReleaseUpdater = ReleaseUpdater(),
+        permissionClient: any KeyboardPermissionChecking = AccessibilityPermissionClient()
     ) {
         let resolvedSettingsStore = settingsStore ?? Self.defaultSettingsStore()
         self.settingsStore = resolvedSettingsStore
         self.releaseUpdater = releaseUpdater
+        self.permissionClient = permissionClient
 
         let settings = (try? resolvedSettingsStore.load()) ?? .defaultValue
         selectedProfileID = SoundProfileCatalog.resolve(id: settings.selectedProfileID).id
@@ -77,9 +79,9 @@ final class DDalGGakCoordinator: ObservableObject {
     }
 
     func startMonitoring() {
-        refreshPermission(promptIfNeeded: true)
+        refreshPermission(promptIfNeeded: false)
         guard !needsKeyboardPermission else {
-            statusText = "Enable Accessibility and Input Monitoring permissions to hear global key sounds"
+            statusText = "Permission is not visible to DDalGGak yet. Use Refresh permission or reset macOS privacy access."
             return
         }
         guard monitor == nil else {
@@ -97,7 +99,10 @@ final class DDalGGakCoordinator: ObservableObject {
             self.monitor = monitor
             statusText = "Listening for keypresses"
         } catch {
-            statusText = "Keyboard monitor unavailable: \(error.localizedDescription)"
+            refreshPermission(promptIfNeeded: false)
+            statusText = needsKeyboardPermission
+                ? "Permission is not visible to DDalGGak yet. Reset macOS privacy access and reopen the app."
+                : "Keyboard monitor unavailable: \(error.localizedDescription)"
         }
     }
 

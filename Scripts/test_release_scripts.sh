@@ -50,7 +50,6 @@ make_fixture() {
   mkdir -p \
     "$fixture/Scripts" \
     "$fixture/.github/workflows" \
-    "$fixture/Sources/DDalGGakApp" \
     "$fixture/Docs" \
     "$fixture/Assets"
 
@@ -59,6 +58,7 @@ make_fixture() {
   cp "$ROOT_DIR/Scripts/security_check.sh" "$fixture/Scripts/security_check.sh"
   cp "$ROOT_DIR/Scripts/test_release_scripts.sh" "$fixture/Scripts/test_release_scripts.sh"
   cp "$ROOT_DIR/.github/workflows/release.yml" "$fixture/.github/workflows/release.yml"
+  cp -R "$ROOT_DIR/Sources" "$fixture/Sources"
   cp "$ROOT_DIR/Package.swift" "$fixture/Package.swift"
   cp "$ROOT_DIR/README.md" "$fixture/README.md"
   cp "$ROOT_DIR/SECURITY.md" "$fixture/SECURITY.md"

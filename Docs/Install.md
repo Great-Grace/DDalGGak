@@ -29,6 +29,7 @@ Verify, package, and copy the app:
 swift test
 Scripts/security_check.sh
 Scripts/package_app.sh
+rm -rf /Applications/DDalGGak.app
 cp -R dist/DDalGGak.app /Applications/
 open /Applications/DDalGGak.app
 ```
@@ -44,6 +45,18 @@ DDalGGak needs permission to observe global key-down events:
 5. Quit and reopen DDalGGak if macOS asks for a restart.
 
 The app listens for key-down events only to trigger local sound playback. It does not store typed characters.
+
+Use the app's `Refresh permission` button after changing the macOS settings. `Listen` starts monitoring with the current permission state and does not request another approval prompt.
+
+If DDalGGak appears enabled in both privacy sections but macOS still blocks listening, reset the stale privacy entries and grant them again:
+
+```sh
+tccutil reset Accessibility dev.local.ddalggak
+tccutil reset ListenEvent dev.local.ddalggak
+rm -rf /Applications/DDalGGak.app
+cp -R dist/DDalGGak.app /Applications/
+open /Applications/DDalGGak.app
+```
 
 ## Updating
 

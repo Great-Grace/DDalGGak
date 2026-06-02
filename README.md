@@ -28,6 +28,7 @@ git clone https://github.com/Great-Grace/DDalGGak.git
 cd DDalGGak
 swift test
 Scripts/package_app.sh
+rm -rf /Applications/DDalGGak.app
 cp -R dist/DDalGGak.app /Applications/
 open /Applications/DDalGGak.app
 ```
@@ -40,6 +41,18 @@ DDalGGak needs these permissions to hear global key-down events outside its own 
 - Input Monitoring
 
 After first launch, open macOS `System Settings -> Privacy & Security`, enable DDalGGak in both sections, then quit and reopen the app if macOS asks for it.
+
+Use `Refresh permission` only after changing macOS privacy settings. The `Listen` button now checks the current permission state without asking macOS to show another approval prompt.
+
+If DDalGGak is enabled in both places but Listen still reports a permission problem, reset the stale macOS privacy entries and grant them again:
+
+```sh
+tccutil reset Accessibility dev.local.ddalggak
+tccutil reset ListenEvent dev.local.ddalggak
+rm -rf /Applications/DDalGGak.app
+cp -R dist/DDalGGak.app /Applications/
+open /Applications/DDalGGak.app
+```
 
 DDalGGak does not store typed characters, keypress history, clipboard content, screenshots, window titles, or analytics.
 

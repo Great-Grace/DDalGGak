@@ -1,7 +1,11 @@
 import ApplicationServices
 import CoreGraphics
 
-public struct AccessibilityPermissionClient: Sendable {
+public protocol KeyboardPermissionChecking: Sendable {
+    func currentPermission(promptIfNeeded: Bool) -> KeyboardMonitoringPermission
+}
+
+public struct AccessibilityPermissionClient: KeyboardPermissionChecking, Sendable {
     public init() {}
 
     public func currentPermission(promptIfNeeded: Bool) -> KeyboardMonitoringPermission {
