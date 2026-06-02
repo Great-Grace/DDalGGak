@@ -1,5 +1,6 @@
 import Foundation
 import DDalGGakCore
+import DDalGGakMac
 
 enum SmokeCommand {
     static func runIfRequested(arguments: [String] = CommandLine.arguments) -> Int? {
@@ -12,6 +13,7 @@ enum SmokeCommand {
         let keyCountText = value(after: "--simulate-key-count", in: arguments) ?? "1"
         let latencyPath = value(after: "--latency-log", in: arguments)
         let startupPath = value(after: "--startup-log", in: arguments)
+        let shouldUseRealtimeAudio = arguments.contains("--realtime-audio")
         let keyCode = UInt16(keyCodeText) ?? 12
         guard let keyCount = Int(keyCountText), keyCount > 0 else {
             fputs("invalid --simulate-key-count: expected a positive integer\n", stderr)
@@ -19,7 +21,13 @@ enum SmokeCommand {
         }
 
         let startupStart = DispatchTime.now()
-        let player = SmokePlayer()
+        let player: any KeySoundPlaying
+        do {
+            player = shouldUseRealtimeAudio ? try RealtimeAudioEngineKeySoundPlayer() : SmokePlayer()
+        } catch {
+            fputs("failed to start realtime audio backend: \(error)\n", stderr)
+            return 5
+        }
         let clock = SystemDDalGGakClock()
         let engine = KeySoundEngine(player: player, clock: clock)
         let warmEnd = DispatchTime.now()
@@ -34,6 +42,9 @@ enum SmokeCommand {
             }
             selectedProfile = result.selectedProfileID
             measurements.append(result.scheduleLatencyMilliseconds)
+        }
+        if shouldUseRealtimeAudio {
+            Thread.sleep(forTimeInterval: 0.05)
         }
         let startupEnd = DispatchTime.now()
 

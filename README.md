@@ -10,6 +10,7 @@ The current build is meant for private/local use from GitHub source. It does not
 - Plays local keyboard sound profiles: Blue Click, Brown Tactile, Red Linear, and Deep Thock.
 - Ships with short CC0 real-keyboard multi-samples for every built-in profile.
 - Uses your own local sample files first when present, with generated tones only as the last fallback.
+- Uses a C realtime mixer behind the Swift menu bar app so keypresses enqueue preloaded PCM directly into the audio render path.
 - Warms the audio engine before listening so key-down to sound scheduling stays low-latency.
 - Stores only local preferences such as selected profile and enabled state.
 - Migrates older local settings from the previous app name to `DDalGGak` automatically.
@@ -70,6 +71,16 @@ dist/DDalGGak.app/Contents/MacOS/DDalGGak \
   --simulate-key-count 100 \
   --latency-log dist/smoke-latency.json \
   --startup-log dist/smoke-startup.json
+```
+
+To exercise the realtime audio backend locally:
+
+```sh
+dist/DDalGGak.app/Contents/MacOS/DDalGGak \
+  --smoke \
+  --realtime-audio \
+  --profile blue \
+  --simulate-key-count 100
 ```
 
 The package script writes:

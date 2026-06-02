@@ -25,7 +25,7 @@ final class DDalGGakCoordinator: ObservableObject {
     private let settingsStore: SettingsStoring
     private let releaseUpdater: ReleaseUpdater
     private var isRestoringSettings = false
-    private var player: AVAudioEngineKeySoundPlayer?
+    private var player: (any KeySoundPlaying)?
     private var engine: KeySoundEngine?
     private var monitor: GlobalKeyboardMonitor?
     private var lastFeedbackUpdateTime: TimeInterval = 0
@@ -66,12 +66,19 @@ final class DDalGGakCoordinator: ObservableObject {
             engine = makeAudioEngine()
         } else {
             do {
-                let player = try AVAudioEngineKeySoundPlayer()
+                let player = try RealtimeAudioEngineKeySoundPlayer()
                 self.player = player
                 engine = KeySoundEngine(player: player)
-                statusText = "Audio engine warm"
+                statusText = "Low-latency audio warm"
             } catch {
-                statusText = "Audio unavailable: \(error.localizedDescription)"
+                do {
+                    let player = try AVAudioEngineKeySoundPlayer()
+                    self.player = player
+                    engine = KeySoundEngine(player: player)
+                    statusText = "Audio engine warm"
+                } catch {
+                    statusText = "Audio unavailable: \(error.localizedDescription)"
+                }
             }
         }
     }

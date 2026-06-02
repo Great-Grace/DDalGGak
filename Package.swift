@@ -26,13 +26,20 @@ let package = Package(
             name: "DDalGGakCore"
         ),
         .target(
+            name: "DDalGGakRealtime"
+        ),
+        .target(
             name: "DDalGGakMac",
-            dependencies: ["DDalGGakCore"],
+            dependencies: [
+                "DDalGGakCore",
+                "DDalGGakRealtime"
+            ],
             resources: [
                 .process("Resources")
             ],
             linkerSettings: [
                 .linkedFramework("ApplicationServices"),
+                .linkedFramework("AudioToolbox"),
                 .linkedFramework("AVFoundation"),
                 .linkedFramework("CoreGraphics")
             ]
@@ -50,7 +57,10 @@ let package = Package(
         ),
         .testTarget(
             name: "DDalGGakMacTests",
-            dependencies: ["DDalGGakMac"]
+            dependencies: [
+                "DDalGGakMac",
+                "DDalGGakRealtime"
+            ]
         ),
         .testTarget(
             name: "DDalGGakAppTests",

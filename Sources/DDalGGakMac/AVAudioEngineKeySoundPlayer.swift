@@ -1,5 +1,85 @@
 import AVFoundation
 import DDalGGakCore
+import DDalGGakRealtime
+
+public final class RealtimeAudioEngineKeySoundPlayer: KeySoundPlaying {
+    private let engine: AVAudioEngine
+    private let sourceNode: AVAudioSourceNode
+    private let realtimeEngine: OpaquePointer
+    private let profileIndexByID: [String: UInt32]
+
+    public init(
+        profiles: [SoundProfile] = SoundProfileCatalog.builtIn,
+        sampleLibrary: SampleSoundLibrary = SampleSoundLibrary(directoryURL: SampleSoundLibrary.defaultDirectoryURL()),
+        sampleRate: Double = 44_100,
+        maxVoices: Int = 96
+    ) throws {
+        guard let realtimeEngine = DDGRealtimeAudioCreate(UInt32(profiles.count), UInt32(max(1, maxVoices))) else {
+            throw CocoaError(.featureUnsupported)
+        }
+
+        var profileIndexByID: [String: UInt32] = [:]
+        let loadingFormat = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
+        for (profileIndex, profile) in profiles.enumerated() {
+            let cProfileIndex = UInt32(profileIndex)
+            profileIndexByID[profile.id] = cProfileIndex
+
+            let buffers = AVAudioEngineKeySoundPlayer.makeBuffers(
+                for: profile,
+                sampleLibrary: sampleLibrary,
+                format: loadingFormat
+            )
+            for (sampleIndex, buffer) in buffers.prefix(16).enumerated() {
+                guard let samples = buffer.floatChannelData?[0] else {
+                    continue
+                }
+                DDGRealtimeAudioSetSample(
+                    realtimeEngine,
+                    cProfileIndex,
+                    UInt32(sampleIndex),
+                    samples,
+                    UInt32(buffer.frameLength)
+                )
+            }
+        }
+
+        let outputFormat = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32,
+            sampleRate: sampleRate,
+            channels: 2,
+            interleaved: false
+        )!
+        self.engine = AVAudioEngine()
+        self.realtimeEngine = realtimeEngine
+        self.profileIndexByID = profileIndexByID
+        self.sourceNode = AVAudioSourceNode(format: outputFormat) { _, _, frameCount, audioBufferList in
+            DDGRealtimeAudioRenderAudioBufferList(realtimeEngine, audioBufferList, frameCount)
+            return noErr
+        }
+
+        engine.attach(sourceNode)
+        engine.connect(sourceNode, to: engine.mainMixerNode, format: outputFormat)
+        engine.prepare()
+        do {
+            try engine.start()
+        } catch {
+            DDGRealtimeAudioDestroy(realtimeEngine)
+            throw error
+        }
+    }
+
+    deinit {
+        engine.stop()
+        DDGRealtimeAudioDestroy(realtimeEngine)
+    }
+
+    public func play(profile: SoundProfile) {
+        guard let profileIndex = profileIndexByID[profile.id] else {
+            return
+        }
+        DDGRealtimeAudioEnqueue(realtimeEngine, profileIndex)
+    }
+}
 
 public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
     private let engine: AVAudioEngine
@@ -57,7 +137,7 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
         node.scheduleBuffer(buffer, at: nil, options: .interrupts)
     }
 
-    private static func makeBuffer(waveform: Waveform, format: AVAudioFormat) -> AVAudioPCMBuffer {
+    fileprivate static func makeBuffer(waveform: Waveform, format: AVAudioFormat) -> AVAudioPCMBuffer {
         let frameCount = AVAudioFrameCount(waveform.samples.count)
         let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frameCount)!
         buffer.frameLength = frameCount
@@ -68,7 +148,7 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
         return buffer
     }
 
-    private static func makeBuffers(
+    fileprivate static func makeBuffers(
         for profile: SoundProfile,
         sampleLibrary: SampleSoundLibrary,
         format: AVAudioFormat
@@ -93,7 +173,7 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
         )]
     }
 
-    private static func makeBuffer(fileURL: URL, format: AVAudioFormat) throws -> AVAudioPCMBuffer {
+    fileprivate static func makeBuffer(fileURL: URL, format: AVAudioFormat) throws -> AVAudioPCMBuffer {
         let file = try AVAudioFile(forReading: fileURL)
         let sourceFrameCount = AVAudioFrameCount(file.length)
         let sourceBuffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: sourceFrameCount)!
