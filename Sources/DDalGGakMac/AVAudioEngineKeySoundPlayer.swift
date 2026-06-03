@@ -1,4 +1,5 @@
 import AVFoundation
+import AudioToolbox
 import DDalGGakCore
 import DDalGGakRealtime
 
@@ -7,6 +8,7 @@ public final class RealtimeAudioEngineKeySoundPlayer: KeySoundPlaying {
     private let sourceNode: AVAudioSourceNode
     private let realtimeEngine: OpaquePointer
     private let profileIndexByID: [String: UInt32]
+    private let latencyOptimizer = HardwareLatencyOptimizer()
 
     public init(
         profiles: [SoundProfile] = SoundProfileCatalog.builtIn,
@@ -62,6 +64,7 @@ public final class RealtimeAudioEngineKeySoundPlayer: KeySoundPlaying {
         engine.prepare()
         do {
             try engine.start()
+            latencyOptimizer.optimize()
         } catch {
             DDGRealtimeAudioDestroy(realtimeEngine)
             throw error
@@ -70,6 +73,7 @@ public final class RealtimeAudioEngineKeySoundPlayer: KeySoundPlaying {
 
     deinit {
         engine.stop()
+        latencyOptimizer.restore()
         DDGRealtimeAudioDestroy(realtimeEngine)
     }
 
@@ -87,6 +91,7 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
     private var sampleSetsByProfileID: [String: ProfileSampleSet]
     private var nextNodeIndex: Int
     private var playerNodes: [AVAudioPlayerNode]
+    private let latencyOptimizer = HardwareLatencyOptimizer()
 
     public init(
         profiles: [SoundProfile] = SoundProfileCatalog.builtIn,
@@ -116,9 +121,15 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
 
         engine.prepare()
         try engine.start()
+        latencyOptimizer.optimize()
         for node in playerNodes where !node.isPlaying {
             node.play()
         }
+    }
+
+    deinit {
+        engine.stop()
+        latencyOptimizer.restore()
     }
 
     public func play(profile: SoundProfile) {
@@ -226,5 +237,91 @@ private struct ProfileSampleSet {
         let buffer = buffers[nextIndex]
         nextIndex = (nextIndex + 1) % buffers.count
         return buffer
+    }
+}
+
+private final class HardwareLatencyOptimizer: @unchecked Sendable {
+    private var originalBufferFrameSize: UInt32?
+    private var optimizedDeviceID: AudioDeviceID?
+
+    func optimize() {
+        var defaultOutputDeviceID = AudioDeviceID(0)
+        var address = AudioObjectPropertyAddress(
+            mSelector: kAudioHardwarePropertyDefaultOutputDevice,
+            mScope: kAudioObjectPropertyScopeGlobal,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        var size = UInt32(MemoryLayout<AudioDeviceID>.size)
+        let status = AudioObjectGetPropertyData(
+            AudioObjectID(kAudioObjectSystemObject),
+            &address,
+            0,
+            nil,
+            &size,
+            &defaultOutputDeviceID
+        )
+        
+        guard status == noErr, defaultOutputDeviceID != kAudioObjectUnknown else {
+            return
+        }
+        
+        var bufferFrameSizeAddress = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyBufferFrameSize,
+            mScope: kAudioObjectPropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        
+        var currentSize: UInt32 = 0
+        var sizeOfCurrentSize = UInt32(MemoryLayout<UInt32>.size)
+        let getStatus = AudioObjectGetPropertyData(
+            defaultOutputDeviceID,
+            &bufferFrameSizeAddress,
+            0,
+            nil,
+            &sizeOfCurrentSize,
+            &currentSize
+        )
+        
+        let targetSize: UInt32 = 128
+        if getStatus == noErr, currentSize > targetSize {
+            var newSize = targetSize
+            let setStatus = AudioObjectSetPropertyData(
+                defaultOutputDeviceID,
+                &bufferFrameSizeAddress,
+                0,
+                nil,
+                UInt32(MemoryLayout<UInt32>.size),
+                &newSize
+            )
+            if setStatus == noErr {
+                self.originalBufferFrameSize = currentSize
+                self.optimizedDeviceID = defaultOutputDeviceID
+            }
+        }
+    }
+
+    func restore() {
+        guard let originalSize = originalBufferFrameSize, let deviceID = optimizedDeviceID else {
+            return
+        }
+        
+        var bufferFrameSizeAddress = AudioObjectPropertyAddress(
+            mSelector: kAudioDevicePropertyBufferFrameSize,
+            mScope: kAudioObjectPropertyScopeOutput,
+            mElement: kAudioObjectPropertyElementMain
+        )
+        
+        var sizeToRestore = originalSize
+        _ = AudioObjectSetPropertyData(
+            deviceID,
+            &bufferFrameSizeAddress,
+            0,
+            nil,
+            UInt32(MemoryLayout<UInt32>.size),
+            &sizeToRestore
+        )
+        
+        self.originalBufferFrameSize = nil
+        self.optimizedDeviceID = nil
     }
 }

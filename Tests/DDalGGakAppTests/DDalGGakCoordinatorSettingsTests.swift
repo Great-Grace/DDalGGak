@@ -73,7 +73,7 @@ final class DDalGGakCoordinatorSettingsTests: XCTestCase {
         coordinator.startMonitoring()
 
         // Then
-        XCTAssertEqual(permissionClient.promptRequests, [false])
+        XCTAssertEqual(permissionClient.promptRequests, [false, false])
         XCTAssertFalse(coordinator.isMonitoring)
     }
 
@@ -90,8 +90,61 @@ final class DDalGGakCoordinatorSettingsTests: XCTestCase {
         coordinator.refreshPermission(promptIfNeeded: true)
 
         // Then
-        XCTAssertEqual(permissionClient.promptRequests, [true])
+        XCTAssertEqual(permissionClient.promptRequests, [false, true])
         XCTAssertEqual(coordinator.keyboardPermission, .trusted)
+    }
+
+    func testGivenEnabledOnLaunchAndPermissionTrustedWhenCoordinatorInitializesThenStartsMonitoring() throws {
+        // Given
+        let store = RecordingSettingsStore(settings: DDalGGakSettings(selectedProfileID: "blue", isEnabled: true))
+        let permissionClient = RecordingPermissionClient(permission: .trusted)
+
+        // When
+        let coordinator = DDalGGakCoordinator(
+            settingsStore: store,
+            makeAudioEngine: { nil },
+            permissionClient: permissionClient
+        )
+
+        // Then
+        XCTAssertTrue(coordinator.isEnabled)
+        XCTAssertTrue(coordinator.isMonitoring)
+    }
+
+    func testGivenDisabledOnLaunchWhenEnabledSetToTrueThenStartsMonitoring() throws {
+        // Given
+        let store = RecordingSettingsStore(settings: DDalGGakSettings(selectedProfileID: "blue", isEnabled: false))
+        let permissionClient = RecordingPermissionClient(permission: .trusted)
+        let coordinator = DDalGGakCoordinator(
+            settingsStore: store,
+            makeAudioEngine: { nil },
+            permissionClient: permissionClient
+        )
+        XCTAssertFalse(coordinator.isMonitoring)
+
+        // When
+        coordinator.isEnabled = true
+
+        // Then
+        XCTAssertTrue(coordinator.isMonitoring)
+    }
+
+    func testGivenEnabledOnLaunchWhenEnabledSetToFalseThenStopsMonitoring() throws {
+        // Given
+        let store = RecordingSettingsStore(settings: DDalGGakSettings(selectedProfileID: "blue", isEnabled: true))
+        let permissionClient = RecordingPermissionClient(permission: .trusted)
+        let coordinator = DDalGGakCoordinator(
+            settingsStore: store,
+            makeAudioEngine: { nil },
+            permissionClient: permissionClient
+        )
+        XCTAssertTrue(coordinator.isMonitoring)
+
+        // When
+        coordinator.isEnabled = false
+
+        // Then
+        XCTAssertFalse(coordinator.isMonitoring)
     }
 }
 

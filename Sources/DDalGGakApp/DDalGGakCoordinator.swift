@@ -14,6 +14,11 @@ final class DDalGGakCoordinator: ObservableObject {
     @Published var isEnabled: Bool {
         didSet {
             persistSettings()
+            if isEnabled {
+                startMonitoring()
+            } else {
+                stopMonitoring()
+            }
         }
     }
     @Published var isUpdating: Bool = false
@@ -80,6 +85,10 @@ final class DDalGGakCoordinator: ObservableObject {
                     statusText = "Audio unavailable: \(error.localizedDescription)"
                 }
             }
+        }
+
+        if isEnabled {
+            startMonitoring()
         }
     }
 
