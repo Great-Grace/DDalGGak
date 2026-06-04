@@ -26,6 +26,8 @@ final class DDalGGakCoordinator: ObservableObject {
     @Published var lastScheduleLatencyMilliseconds: Double?
     @Published var customProfiles: [SoundProfile] = []
 
+    public let licenseManager = LicenseManager()
+
     private let permissionPolicy = KeyboardMonitoringPermissionPolicy()
     private let permissionClient: any KeyboardPermissionChecking
     private let settingsStore: SettingsStoring

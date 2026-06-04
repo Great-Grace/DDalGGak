@@ -5,6 +5,10 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var coordinator: DDalGGakCoordinator
 
+    @State private var licenseKeyInput: String = ""
+    @State private var licenseMessage: String = ""
+    @State private var showLicenseField: Bool = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
@@ -13,6 +17,7 @@ struct ContentView: View {
             controlRow
             permissionStatus
             statusFooter
+            licenseSection
             linkFooter
         }
         .padding(16)
@@ -183,6 +188,78 @@ struct ContentView: View {
         .accessibilityValue(coordinator.statusText)
     }
 
+    private var licenseSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if coordinator.licenseManager.tier == .pro {
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(Color(red: 0.56, green: 0.92, blue: 0.66))
+                    Text("PRO — Lifetime License")
+                        .font(.custom("Avenir Next", size: 11).weight(.heavy))
+                        .foregroundStyle(DDalGGakPalette.primaryText)
+                    Spacer()
+                    Button("Deactivate") {
+                        coordinator.licenseManager.deactivate()
+                    }
+                    .buttonStyle(.plain)
+                    .font(.custom("Avenir Next", size: 10).weight(.bold))
+                    .foregroundStyle(DDalGGakPalette.warning)
+                }
+            } else {
+                if showLicenseField {
+                    HStack(spacing: 6) {
+                        TextField("XXXX-XXXX-XXXX-XXXX", text: $licenseKeyInput)
+                            .textFieldStyle(.plain)
+                            .font(.custom("Avenir Next", size: 11).weight(.medium))
+                            .foregroundStyle(DDalGGakPalette.primaryText)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 5)
+                            .background(DDalGGakPalette.recessed, in: RoundedRectangle(cornerRadius: 6))
+                            .overlay(RoundedRectangle(cornerRadius: 6).stroke(DDalGGakPalette.hairline))
+
+                        Button("OK") {
+                            let success = coordinator.licenseManager.activate(key: licenseKeyInput)
+                            if success {
+                                licenseMessage = "Activated! Thank you."
+                                showLicenseField = false
+                                licenseKeyInput = ""
+                            } else {
+                                licenseMessage = "Invalid key format."
+                            }
+                        }
+                        .buttonStyle(DDalGGakPrimaryButtonStyle(accent: selectedAccent))
+                        .frame(width: 44)
+                    }
+
+                    if !licenseMessage.isEmpty {
+                        Text(licenseMessage)
+                            .font(.custom("Avenir Next", size: 10).weight(.medium))
+                            .foregroundStyle(licenseMessage.contains("Thank") ? DDalGGakPalette.ok : DDalGGakPalette.warning)
+                    }
+                } else {
+                    HStack(spacing: 8) {
+                        Button {
+                            NSWorkspace.shared.open(DDalGGakLinks.purchase)
+                        } label: {
+                            Label("Get License — $1", systemImage: "cart.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(DDalGGakPrimaryButtonStyle(accent: Color(red: 0.56, green: 0.92, blue: 0.66)))
+
+                        Button {
+                            showLicenseField = true
+                        } label: {
+                            Label("Activate", systemImage: "key.fill")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(DDalGGakSecondaryButtonStyle())
+                    }
+                }
+            }
+        }
+    }
+
     private var linkFooter: some View {
         HStack(spacing: 8) {
             Button {
@@ -198,7 +275,7 @@ struct ContentView: View {
             Button {
                 NSWorkspace.shared.open(DDalGGakLinks.donation)
             } label: {
-                Label("Buy me coffee", systemImage: "heart.fill")
+                Label("Coffee", systemImage: "heart.fill")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(DDalGGakSecondaryButtonStyle())
