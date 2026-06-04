@@ -45,8 +45,8 @@ final class KeyboardMonitoringPermissionTests: XCTestCase {
         let message = guidance.message
 
         // Then
-        XCTAssertTrue(message.contains("play local keyboard sounds"))
-        XCTAssertTrue(message.contains("does not store typed characters"))
+        XCTAssertTrue(message.contains("play sounds"))
+        XCTAssertTrue(message.contains("never saved or transmitted"))
         XCTAssertTrue(message.contains("Input Monitoring"))
     }
 

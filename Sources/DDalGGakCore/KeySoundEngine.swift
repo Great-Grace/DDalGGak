@@ -2,6 +2,13 @@ import Foundation
 
 public protocol KeySoundPlaying: AnyObject {
     func play(profile: SoundProfile)
+    func play(profile: SoundProfile, keyCode: UInt16)
+}
+
+public extension KeySoundPlaying {
+    func play(profile: SoundProfile, keyCode: UInt16) {
+        play(profile: profile)
+    }
 }
 
 public protocol DDalGGakClock: Sendable {
@@ -36,13 +43,19 @@ public final class KeySoundEngine {
         self.clock = clock
     }
 
-    public func handle(event: KeyPressEvent, selectedProfileID: String) -> KeySoundScheduleResult? {
+    public func handle(
+        event: KeyPressEvent,
+        selectedProfileID: String,
+        customProfiles: [SoundProfile] = []
+    ) -> KeySoundScheduleResult? {
         guard policy.shouldPlay(for: event) else {
             return nil
         }
 
-        let profile = SoundProfileCatalog.resolve(id: selectedProfileID)
-        player.play(profile: profile)
+        let all = SoundProfileCatalog.builtIn + customProfiles
+        let profile = all.first { $0.id == selectedProfileID } ?? SoundProfileCatalog.builtIn[0]
+        player.play(profile: profile, keyCode: event.keyCode)
+        
         let latency = max(0, (clock.currentTime() - event.timestamp) * 1_000)
         return KeySoundScheduleResult(
             selectedProfileID: profile.id,

@@ -1,3 +1,5 @@
+import Foundation
+
 public enum SoundProfileCatalog {
     public static let builtIn: [SoundProfile] = [
         SoundProfile(
@@ -56,5 +58,39 @@ public enum SoundProfileCatalog {
 
     public static func resolve(id: String, in profiles: [SoundProfile] = builtIn) -> SoundProfile {
         profiles.first { $0.id == id } ?? builtIn[0]
+    }
+
+    public static func loadCustomProfiles() -> [SoundProfile] {
+        let customDir = defaultCustomDirectoryURL()
+        var customProfiles: [SoundProfile] = []
+        let fileManager = FileManager.default
+        guard fileManager.fileExists(atPath: customDir.path) else {
+            return []
+        }
+        guard let subdirs = try? fileManager.contentsOfDirectory(at: customDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) else {
+            return []
+        }
+        for subdir in subdirs {
+            let configURL = subdir.appendingPathComponent("config.json")
+            if fileManager.fileExists(atPath: configURL.path),
+               let pack = try? MechvibesParser.parse(configURL: configURL) {
+                let profile = SoundProfile(
+                    id: "mechvibes_\(pack.id)",
+                    displayName: pack.name,
+                    summary: "Custom Soundpack",
+                    recipe: SoundRecipe(duration: 0.1, baseFrequency: 0, harmonicMix: 0, noiseAmount: 0, decayExponent: 0, clickAccent: 0)
+                )
+                customProfiles.append(profile)
+            }
+        }
+        return customProfiles
+    }
+
+    public static func defaultCustomDirectoryURL() -> URL {
+        let baseURL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+            ?? FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support")
+        return baseURL
+            .appendingPathComponent("DDalGGak", isDirectory: true)
+            .appendingPathComponent("CustomSoundpacks", isDirectory: true)
     }
 }

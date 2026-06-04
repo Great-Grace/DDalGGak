@@ -24,6 +24,7 @@ final class DDalGGakCoordinator: ObservableObject {
     @Published var isUpdating: Bool = false
     @Published var statusText: String = "Ready"
     @Published var lastScheduleLatencyMilliseconds: Double?
+    @Published var customProfiles: [SoundProfile] = []
 
     private let permissionPolicy = KeyboardMonitoringPermissionPolicy()
     private let permissionClient: any KeyboardPermissionChecking
@@ -37,7 +38,8 @@ final class DDalGGakCoordinator: ObservableObject {
     private let feedbackUpdateInterval: TimeInterval = 0.12
 
     var selectedProfile: SoundProfile {
-        SoundProfileCatalog.builtIn.first { $0.id == selectedProfileID } ?? SoundProfileCatalog.builtIn[0]
+        let all = SoundProfileCatalog.builtIn + customProfiles
+        return all.first { $0.id == selectedProfileID } ?? SoundProfileCatalog.builtIn[0]
     }
 
     var needsKeyboardPermission: Bool {
@@ -58,32 +60,31 @@ final class DDalGGakCoordinator: ObservableObject {
         releaseUpdater: ReleaseUpdater = ReleaseUpdater(),
         permissionClient: any KeyboardPermissionChecking = AccessibilityPermissionClient()
     ) {
+        // Scan custom profiles on startup
+        let foundCustom = SoundProfileCatalog.loadCustomProfiles()
+        self.customProfiles = foundCustom
+        
         let resolvedSettingsStore = settingsStore ?? Self.defaultSettingsStore()
         self.settingsStore = resolvedSettingsStore
         self.releaseUpdater = releaseUpdater
         self.permissionClient = permissionClient
 
         let settings = (try? resolvedSettingsStore.load()) ?? .defaultValue
-        selectedProfileID = SoundProfileCatalog.resolve(id: settings.selectedProfileID).id
+        let allProfiles = SoundProfileCatalog.builtIn + foundCustom
+        selectedProfileID = allProfiles.first { $0.id == settings.selectedProfileID }?.id ?? SoundProfileCatalog.builtIn[0].id
         isEnabled = settings.isEnabled
 
         if let makeAudioEngine {
             engine = makeAudioEngine()
         } else {
             do {
-                let player = try RealtimeAudioEngineKeySoundPlayer()
+                // Initialize AVAudioEngineKeySoundPlayer as the main engine with all profiles (built-in + custom)
+                let player = try AVAudioEngineKeySoundPlayer(profiles: allProfiles)
                 self.player = player
                 engine = KeySoundEngine(player: player)
-                statusText = "Low-latency audio warm"
+                statusText = "Ultra-low latency audio engine active"
             } catch {
-                do {
-                    let player = try AVAudioEngineKeySoundPlayer()
-                    self.player = player
-                    engine = KeySoundEngine(player: player)
-                    statusText = "Audio engine warm"
-                } catch {
-                    statusText = "Audio unavailable: \(error.localizedDescription)"
-                }
+                statusText = "Audio initialization failed: \(error.localizedDescription)"
             }
         }
 
@@ -99,11 +100,11 @@ final class DDalGGakCoordinator: ObservableObject {
     func startMonitoring() {
         refreshPermission(promptIfNeeded: false)
         guard !needsKeyboardPermission else {
-            statusText = "Permission is not visible to DDalGGak yet. Use Refresh permission or reset macOS privacy access."
+            statusText = "Permissions not granted yet. Try clicking 'Refresh permission'."
             return
         }
         guard monitor == nil else {
-            statusText = "Listening for keypresses"
+            statusText = "Waiting for keystrokes (sounds active)"
             return
         }
 
@@ -121,12 +122,12 @@ final class DDalGGakCoordinator: ObservableObject {
         do {
             try monitor.start()
             self.monitor = monitor
-            statusText = "Listening for keypresses"
+            statusText = "Waiting for keystrokes (sounds active)"
         } catch {
             refreshPermission(promptIfNeeded: false)
             statusText = needsKeyboardPermission
-                ? "Permission is not visible to DDalGGak yet. Reset macOS privacy access and reopen the app."
-                : "Keyboard monitor unavailable: \(error.localizedDescription)"
+                ? "Access permissions not verified. Please enable them in System Settings and relaunch the app."
+                : "Keyboard monitor error: \(error.localizedDescription)"
         }
     }
 
@@ -141,12 +142,12 @@ final class DDalGGakCoordinator: ObservableObject {
             return
         }
         isUpdating = true
-        statusText = "Downloading update"
+        statusText = "Downloading update..."
 
         Task { @MainActor in
             do {
                 try await releaseUpdater.downloadInstallAndRelaunch()
-                statusText = "Relaunching update"
+                statusText = "Installing update and restarting..."
                 NSApplication.shared.terminate(nil)
             } catch {
                 isUpdating = false
@@ -156,7 +157,8 @@ final class DDalGGakCoordinator: ObservableObject {
     }
 
     private func normalizeSelectedProfileIfNeeded() {
-        let resolvedID = SoundProfileCatalog.resolve(id: selectedProfileID).id
+        let all = SoundProfileCatalog.builtIn + customProfiles
+        let resolvedID = all.first { $0.id == selectedProfileID }?.id ?? SoundProfileCatalog.builtIn[0].id
         guard resolvedID != selectedProfileID else {
             return
         }
@@ -170,7 +172,7 @@ final class DDalGGakCoordinator: ObservableObject {
         do {
             try settingsStore.save(DDalGGakSettings(selectedProfileID: selectedProfileID, isEnabled: isEnabled))
         } catch {
-            statusText = "Unable to save settings: \(error.localizedDescription)"
+            statusText = "Failed to save settings: \(error.localizedDescription)"
         }
     }
 
@@ -193,7 +195,11 @@ final class DDalGGakCoordinator: ObservableObject {
         guard isEnabled, let engine else {
             return
         }
-        guard let result = engine.handle(event: event, selectedProfileID: selectedProfileID) else {
+        guard let result = engine.handle(
+            event: event,
+            selectedProfileID: selectedProfileID,
+            customProfiles: customProfiles
+        ) else {
             return
         }
         let now = ProcessInfo.processInfo.systemUptime
@@ -202,6 +208,6 @@ final class DDalGGakCoordinator: ObservableObject {
         }
         lastFeedbackUpdateTime = now
         lastScheduleLatencyMilliseconds = result.scheduleLatencyMilliseconds
-        statusText = "Played \(result.selectedProfileID) in \(String(format: "%.1f", result.scheduleLatencyMilliseconds)) ms"
+        statusText = "Played \(result.selectedProfileID.uppercased()) (\(String(format: "%.1f", result.scheduleLatencyMilliseconds))ms latency)"
     }
 }

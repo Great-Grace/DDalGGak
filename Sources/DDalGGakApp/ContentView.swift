@@ -64,6 +64,36 @@ struct ContentView: View {
             ForEach(SoundProfileCatalog.builtIn) { profile in
                 profileButton(for: profile)
             }
+
+            if !coordinator.customProfiles.isEmpty {
+                Text("Custom Soundpacks")
+                    .font(.custom("Avenir Next", size: 10).weight(.heavy))
+                    .foregroundStyle(DDalGGakPalette.tertiaryText)
+                    .textCase(.uppercase)
+                    .padding(.top, 8)
+
+                ForEach(coordinator.customProfiles) { profile in
+                    profileButton(for: profile)
+                }
+            }
+
+            Button {
+                let url = SoundProfileCatalog.defaultCustomDirectoryURL()
+                try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+                NSWorkspace.shared.open(url)
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "folder.badge.plus")
+                    Text("Open Custom Soundpacks Folder")
+                    Spacer()
+                    Image(systemName: "arrow.up.forward.square")
+                }
+                .font(.custom("Avenir Next", size: 11).weight(.bold))
+                .foregroundStyle(selectedAccent)
+                .padding(.vertical, 6)
+            }
+            .buttonStyle(.plain)
+            .padding(.top, 4)
         }
     }
 

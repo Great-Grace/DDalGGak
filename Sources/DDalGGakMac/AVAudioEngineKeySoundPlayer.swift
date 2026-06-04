@@ -93,6 +93,12 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
     private var playerNodes: [AVAudioPlayerNode]
     private let latencyOptimizer = HardwareLatencyOptimizer()
 
+    private struct MechvibesPackState {
+        let fallbackBuffer: AVAudioPCMBuffer?
+        let buffersByScanCode: [Int: AVAudioPCMBuffer]
+    }
+    private var mechvibesPacks: [String: MechvibesPackState] = [:]
+
     public init(
         profiles: [SoundProfile] = SoundProfileCatalog.builtIn,
         sampleLibrary: SampleSoundLibrary = SampleSoundLibrary(directoryURL: SampleSoundLibrary.defaultDirectoryURL()),
@@ -106,10 +112,48 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
         self.playerNodes = []
 
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
-        for profile in profiles {
+        
+        // Load standard profiles
+        for profile in profiles where !profile.id.hasPrefix("mechvibes_") {
             sampleSetsByProfileID[profile.id] = ProfileSampleSet(
                 buffers: Self.makeBuffers(for: profile, sampleLibrary: sampleLibrary, format: format)
             )
+        }
+
+        // Preload custom Mechvibes profiles
+        let customDir = SoundProfileCatalog.defaultCustomDirectoryURL()
+        let fileManager = FileManager.default
+        if let subdirs = try? fileManager.contentsOfDirectory(at: customDir, includingPropertiesForKeys: nil, options: .skipsHiddenFiles) {
+            for subdir in subdirs {
+                let configURL = subdir.appendingPathComponent("config.json")
+                guard fileManager.fileExists(atPath: configURL.path),
+                      let pack = try? MechvibesParser.parse(configURL: configURL) else {
+                    continue
+                }
+                
+                var buffersByScanCode: [Int: AVAudioPCMBuffer] = [:]
+                if let defines = pack.defines {
+                    for (keyStr, fileStr) in defines {
+                        if let scanCode = Int(keyStr) {
+                            let fileURL = subdir.appendingPathComponent(fileStr)
+                            if let buffer = try? Self.makeBuffer(fileURL: fileURL, format: format) {
+                                buffersByScanCode[scanCode] = buffer
+                            }
+                        }
+                    }
+                }
+                
+                var fallbackBuffer: AVAudioPCMBuffer? = nil
+                if let soundName = pack.sound {
+                    let fileURL = subdir.appendingPathComponent(soundName)
+                    fallbackBuffer = try? Self.makeBuffer(fileURL: fileURL, format: format)
+                }
+                
+                self.mechvibesPacks["mechvibes_\(pack.id)"] = MechvibesPackState(
+                    fallbackBuffer: fallbackBuffer,
+                    buffersByScanCode: buffersByScanCode
+                )
+            }
         }
 
         for _ in 0..<max(1, polyphony) {
@@ -146,6 +190,24 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
             node.play()
         }
         node.scheduleBuffer(buffer, at: nil, options: .interrupts)
+    }
+
+    public func play(profile: SoundProfile, keyCode: UInt16) {
+        if profile.id.hasPrefix("mechvibes_"), let pack = mechvibesPacks[profile.id] {
+            let scanCode = MechvibesKeyMapper.toScanCode(macOSKeyCode: keyCode) ?? -1
+            guard let buffer = pack.buffersByScanCode[scanCode] ?? pack.fallbackBuffer,
+                  !playerNodes.isEmpty else {
+                return
+            }
+            let node = playerNodes[nextNodeIndex]
+            nextNodeIndex = (nextNodeIndex + 1) % playerNodes.count
+            if !node.isPlaying {
+                node.play()
+            }
+            node.scheduleBuffer(buffer, at: nil, options: .interrupts)
+        } else {
+            play(profile: profile)
+        }
     }
 
     fileprivate static func makeBuffer(waveform: Waveform, format: AVAudioFormat) -> AVAudioPCMBuffer {

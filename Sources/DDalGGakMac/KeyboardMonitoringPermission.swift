@@ -34,9 +34,9 @@ public struct KeyboardMonitoringPermissionGuidance: Sendable, Equatable {
     public var message: String {
         switch permission {
         case .trusted:
-            return "Keyboard monitoring is enabled for local key sounds."
+            return "Real-time keyboard sound playback enabled"
         case .unknown, .denied:
-            return "Allow DDalGGak in macOS Privacy settings for Accessibility and Input Monitoring to play local keyboard sounds. DDalGGak does not store typed characters."
+            return "Go to System Settings ➡️ Privacy & Security, then enable 'Accessibility' and 'Input Monitoring' for 'DDalGGak' to play sounds. (Your inputs are 100% private, never saved or transmitted.)"
         }
     }
 }
