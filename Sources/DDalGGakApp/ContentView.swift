@@ -1,9 +1,11 @@
 import AppKit
 import DDalGGakCore
+import DDalGGakMac
 import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var coordinator: DDalGGakCoordinator
+    @ObservedObject var updateController: UpdateController
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -111,6 +113,16 @@ struct ContentView: View {
             }
             .buttonStyle(DDalGGakIconButtonStyle())
             .accessibilityLabel("Pause")
+
+            Button {
+                updateController.checkForUpdates()
+            } label: {
+                Image(systemName: "arrow.triangle.2.circlepath")
+                    .frame(width: 36, height: 32)
+            }
+            .buttonStyle(DDalGGakIconButtonStyle())
+            .disabled(!updateController.canCheckForUpdates)
+            .accessibilityLabel("Check for Updates")
 
             Button {
                 NSApplication.shared.terminate(nil)

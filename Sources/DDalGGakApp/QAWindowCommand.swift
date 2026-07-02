@@ -1,4 +1,5 @@
 import AppKit
+import DDalGGakMac
 import SwiftUI
 
 @MainActor
@@ -15,6 +16,7 @@ enum QAWindowCommand {
         app.setActivationPolicy(.regular)
 
         let coordinator = DDalGGakCoordinator()
+        let updateController = UpdateController()
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 372, height: 500),
             styleMask: [.titled, .closable, .miniaturizable],
@@ -27,7 +29,7 @@ enum QAWindowCommand {
             rootView: ZStack {
                 Color(red: 0.020, green: 0.020, blue: 0.022)
                     .ignoresSafeArea()
-                ContentView(coordinator: coordinator)
+                ContentView(coordinator: coordinator, updateController: updateController)
             }
             .preferredColorScheme(.dark)
         )

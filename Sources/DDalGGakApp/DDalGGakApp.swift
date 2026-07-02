@@ -1,9 +1,11 @@
 import DDalGGakCore
+import DDalGGakMac
 import SwiftUI
 
 @main
 struct DDalGGakApp: App {
     @StateObject private var coordinator = DDalGGakCoordinator()
+    @StateObject private var updateController = UpdateController()
 
     init() {
         if let exitCode = SmokeCommand.runIfRequested() {
@@ -16,7 +18,7 @@ struct DDalGGakApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            ContentView(coordinator: coordinator)
+            ContentView(coordinator: coordinator, updateController: updateController)
         } label: {
             Label("DDalGGak", systemImage: coordinator.isEnabled ? "keyboard.fill" : "keyboard")
         }

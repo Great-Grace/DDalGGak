@@ -36,6 +36,13 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 swift build -c release --product DDalGGak
 cp ".build/release/DDalGGak" "$EXECUTABLE"
+
+# Embed Sparkle.framework
+SPARKLE_FRAMEWORK=$(find .build -name "Sparkle.framework" -path "*/release/*" | head -1)
+if [[ -n "$SPARKLE_FRAMEWORK" ]]; then
+  mkdir -p "$CONTENTS_DIR/Frameworks"
+  cp -R "$SPARKLE_FRAMEWORK" "$CONTENTS_DIR/Frameworks/"
+fi
 cp "$ROOT_DIR/Assets/DDalGGakIcon.icns" "$RESOURCES_DIR/DDalGGakIcon.icns"
 
 cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
@@ -64,6 +71,8 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
   <string>14.0</string>
   <key>LSUIElement</key>
   <true/>
+  <key>SUFeedURL</key>
+  <string>https://github.com/Great-Grace/DDalGGak/releases/latest/download/appcast.xml</string>
   <key>NSInputMonitoringUsageDescription</key>
   <string>DDalGGak listens for key-down events only to play local keyboard sounds and does not store typed characters.</string>
   <key>NSHumanReadableCopyright</key>
