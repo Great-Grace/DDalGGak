@@ -16,6 +16,11 @@ final class DDalGGakCoordinator: ObservableObject {
             persistSettings()
         }
     }
+    @Published var variationIntensity: Double {
+        didSet {
+            persistSettings()
+        }
+    }
     @Published var statusText: String = "Ready"
     @Published var lastScheduleLatencyMilliseconds: Double?
 
@@ -53,6 +58,7 @@ final class DDalGGakCoordinator: ObservableObject {
         let settings = (try? resolvedSettingsStore.load()) ?? .defaultValue
         selectedProfileID = SoundProfileCatalog.resolve(id: settings.selectedProfileID).id
         isEnabled = settings.isEnabled
+        variationIntensity = settings.variationIntensity
 
         if let makeAudioEngine {
             engine = makeAudioEngine()
@@ -116,7 +122,7 @@ final class DDalGGakCoordinator: ObservableObject {
             return
         }
         do {
-            try settingsStore.save(DDalGGakSettings(selectedProfileID: selectedProfileID, isEnabled: isEnabled))
+            try settingsStore.save(DDalGGakSettings(selectedProfileID: selectedProfileID, isEnabled: isEnabled, variationIntensity: variationIntensity))
         } catch {
             statusText = "Unable to save settings: \(error.localizedDescription)"
         }

@@ -10,6 +10,7 @@ struct ContentView: View {
             header
             Divider().overlay(DDalGGakPalette.divider)
             profileList
+            variationSlider
             controlRow
             permissionStatus
             statusFooter
@@ -62,6 +63,28 @@ struct ContentView: View {
 
             ForEach(SoundProfileCatalog.builtIn) { profile in
                 profileButton(for: profile)
+            }
+        }
+    }
+
+    private var variationSlider: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text("Variation")
+                .font(.custom("Avenir Next", size: 10).weight(.heavy))
+                .foregroundStyle(DDalGGakPalette.tertiaryText)
+                .textCase(.uppercase)
+
+            HStack(spacing: 8) {
+                Text("Uniform")
+                    .font(.custom("Avenir Next", size: 10))
+                    .foregroundStyle(DDalGGakPalette.tertiaryText)
+
+                Slider(value: $coordinator.variationIntensity, in: 0...1, step: 0.1)
+                    .tint(selectedAccent)
+
+                Text("Organic")
+                    .font(.custom("Avenir Next", size: 10))
+                    .foregroundStyle(DDalGGakPalette.tertiaryText)
             }
         }
     }

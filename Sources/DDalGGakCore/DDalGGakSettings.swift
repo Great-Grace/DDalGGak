@@ -3,12 +3,14 @@ import Foundation
 public struct DDalGGakSettings: Codable, Sendable, Equatable {
     public let selectedProfileID: String
     public let isEnabled: Bool
+    public let variationIntensity: Double
 
-    public static let defaultValue = DDalGGakSettings(selectedProfileID: "blue", isEnabled: true)
+    public static let defaultValue = DDalGGakSettings(selectedProfileID: "blue", isEnabled: true, variationIntensity: 0.7)
 
-    public init(selectedProfileID: String, isEnabled: Bool) {
+    public init(selectedProfileID: String, isEnabled: Bool, variationIntensity: Double = 0.7) {
         self.selectedProfileID = selectedProfileID
         self.isEnabled = isEnabled
+        self.variationIntensity = max(0, min(1, variationIntensity))
     }
 }
 
