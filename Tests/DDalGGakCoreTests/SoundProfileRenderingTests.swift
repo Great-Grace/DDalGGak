@@ -87,4 +87,62 @@ final class SoundProfileRenderingTests: XCTestCase {
         XCTAssertTrue(leadingZeros.allSatisfy { $0 == 0 })
         XCTAssertEqual(samplesA.count, samplesB.count)
     }
+
+    // MARK: - SoundRecipe Layered Tests
+
+    func testLayeredRecipeRendersMultiLayerSound() {
+        let recipe = SoundRecipe(
+            layers: [
+                SoundLayer(frequency: 350, amplitude: 0.6, decayExponent: 2.0, waveType: .sine),
+                SoundLayer(frequency: 3200, amplitude: 0.3, decayExponent: 4.0, waveType: .clickTransient),
+            ],
+            duration: 0.08,
+            variation: .none
+        )
+
+        let wave = recipe.renderWaveform(sampleRate: 44100, seed: 12345)
+
+        XCTAssertEqual(wave.sampleRate, 44100)
+        XCTAssertEqual(wave.samples.count, Int(0.08 * 44100))
+        XCTAssertTrue(wave.samples.contains { $0 != 0 })
+    }
+
+    func testLayeredRecipeWithDelayProducesOffsetLayers() {
+        let recipe = SoundRecipe(
+            layers: [
+                SoundLayer(frequency: 350, amplitude: 0.8, decayExponent: 2.0, waveType: .sine),
+                SoundLayer(frequency: 3200, amplitude: 0.5, decayExponent: 3.0, delaySeconds: 0.04, waveType: .clickTransient),
+            ],
+            duration: 0.1,
+            variation: .none
+        )
+
+        let wave = recipe.renderWaveform(sampleRate: 44100, seed: 12345)
+
+        let first40ms = Int(0.04 * 44100)
+        let earlySamples = Array(wave.samples.prefix(first40ms))
+        let lateSamples = Array(wave.samples.suffix(first40ms))
+
+        let earlyRMS = sqrt(earlySamples.map { $0 * $0 }.reduce(0, +) / Float(earlySamples.count))
+        let lateRMS = sqrt(lateSamples.map { $0 * $0 }.reduce(0, +) / Float(lateSamples.count))
+
+        XCTAssertTrue(earlyRMS > 0)
+        XCTAssertTrue(lateRMS > 0)
+    }
+
+    func testLayeredRecipeVariationProducesDifferentSamples() {
+        let recipe = SoundRecipe(
+            layers: [
+                SoundLayer(frequency: 440, amplitude: 0.8, decayExponent: 2.0, waveType: .sine),
+            ],
+            duration: 0.05,
+            variation: SoundVariation(frequencyJitter: 0.1, amplitudeJitter: 0.1)
+        )
+
+        let wave1 = recipe.renderWaveform(sampleRate: 44100, seed: 12345)
+        let wave2 = recipe.renderWaveform(sampleRate: 44100, seed: 67890)
+
+        XCTAssertNotEqual(wave1.samples, wave2.samples)
+        XCTAssertEqual(wave1.samples.count, wave2.samples.count)
+    }
 }

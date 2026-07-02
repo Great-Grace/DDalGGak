@@ -88,6 +88,83 @@ public struct SoundLayer: Sendable, Equatable {
     }
 }
 
+// MARK: - SoundVariation
+
+public struct SoundVariation: Sendable, Equatable {
+    public let frequencyJitter: Double
+    public let amplitudeJitter: Double
+    public let decayJitter: Double
+
+    public static let none = SoundVariation(frequencyJitter: 0, amplitudeJitter: 0, decayJitter: 0)
+
+    public init(frequencyJitter: Double = 0, amplitudeJitter: Double = 0, decayJitter: Double = 0) {
+        self.frequencyJitter = frequencyJitter
+        self.amplitudeJitter = amplitudeJitter
+        self.decayJitter = decayJitter
+    }
+}
+
+// MARK: - SoundRecipe
+
+struct SoundRecipe: Sendable, Equatable {
+    let layers: [SoundLayer]
+    let duration: Double
+    let variation: SoundVariation
+
+    init(layers: [SoundLayer], duration: Double, variation: SoundVariation = .none) {
+        self.layers = layers
+        self.duration = duration
+        self.variation = variation
+    }
+
+    func renderWaveform(sampleRate: Int, seed: UInt64 = 0) -> Waveform {
+        var rng = SeededRandomNumberGenerator(seed: seed == 0 ? UInt64(arc4random()) : seed)
+
+        // Apply variation to each layer
+        let jitteredLayers = layers.map { layer -> SoundLayer in
+            let freqJitter = variation.frequencyJitter > 0
+                ? 1.0 + Double.random(in: -variation.frequencyJitter...variation.frequencyJitter, using: &rng)
+                : 1.0
+            let ampJitter = variation.amplitudeJitter > 0
+                ? 1.0 + Double.random(in: -variation.amplitudeJitter...variation.amplitudeJitter, using: &rng)
+                : 1.0
+            let decayJitter = variation.decayJitter > 0
+                ? 1.0 + Double.random(in: -variation.decayJitter...variation.decayJitter, using: &rng)
+                : 1.0
+
+            return SoundLayer(
+                frequency: layer.frequency * freqJitter,
+                amplitude: min(1.0, layer.amplitude * ampJitter),
+                decayExponent: layer.decayExponent * decayJitter,
+                delaySeconds: layer.delaySeconds,
+                noiseAmount: layer.noiseAmount,
+                waveType: layer.waveType
+            )
+        }
+
+        // Render and mix all layers
+        let totalSamples = max(1, Int((duration * Double(sampleRate)).rounded()))
+        var mixed = [Float](repeating: 0, count: totalSamples)
+
+        for layer in jitteredLayers {
+            let layerSamples = layer.render(sampleRate: sampleRate, duration: duration, rng: &rng)
+            for i in 0..<min(totalSamples, layerSamples.count) {
+                mixed[i] += layerSamples[i]
+            }
+        }
+
+        // Normalize to prevent clipping
+        let peak = mixed.map { abs($0) }.max() ?? 1.0
+        if peak > 1.0 {
+            for i in 0..<mixed.count {
+                mixed[i] /= peak
+            }
+        }
+
+        return Waveform(sampleRate: sampleRate, samples: mixed)
+    }
+}
+
 // MARK: - SoundProfile
 
 public struct SoundProfile: Identifiable, Sendable, Equatable {
@@ -105,42 +182,5 @@ public struct SoundProfile: Identifiable, Sendable, Equatable {
 
     public func renderWaveform(sampleRate: Int) -> Waveform {
         recipe.renderWaveform(sampleRate: sampleRate)
-    }
-}
-
-struct SoundRecipe: Sendable, Equatable {
-    let duration: Double
-    let baseFrequency: Double
-    let harmonicMix: Double
-    let noiseAmount: Double
-    let decayExponent: Double
-    let clickAccent: Double
-
-    func renderWaveform(sampleRate: Int) -> Waveform {
-        let sampleCount = max(1, Int((duration * Double(sampleRate)).rounded()))
-        var samples: [Float] = []
-        samples.reserveCapacity(sampleCount)
-
-        for index in 0..<sampleCount {
-            let progress = Double(index) / Double(max(sampleCount - 1, 1))
-            let envelope = pow(max(0.0, 1.0 - progress), decayExponent)
-            let time = Double(index) / Double(sampleRate)
-
-            let fundamental = sin(2.0 * Double.pi * baseFrequency * time)
-            let harmonic = sin(2.0 * Double.pi * baseFrequency * 2.2 * time)
-            let click = clickAccent * exp(-progress * 42.0)
-            let noise = noiseAmount * pseudoNoise(at: index)
-            let rawSample = (fundamental + harmonicMix * harmonic) * envelope + click + noise
-            let clampedSample = max(-1.0, min(1.0, rawSample))
-
-            samples.append(Float(clampedSample))
-        }
-
-        return Waveform(sampleRate: sampleRate, samples: samples)
-    }
-
-    private func pseudoNoise(at index: Int) -> Double {
-        let mixed = sin(Double(index) * 12.9898 + 78.233) * 43_758.5453
-        return (mixed - floor(mixed)) * 2.0 - 1.0
     }
 }
