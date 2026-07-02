@@ -42,6 +42,8 @@ SPARKLE_FRAMEWORK=$(find .build -name "Sparkle.framework" -path "*/release/*" | 
 if [[ -n "$SPARKLE_FRAMEWORK" ]]; then
   mkdir -p "$CONTENTS_DIR/Frameworks"
   cp -R "$SPARKLE_FRAMEWORK" "$CONTENTS_DIR/Frameworks/"
+  # Add rpath so dyld can find the framework in Contents/Frameworks
+  install_name_tool -add_rpath "@loader_path/../Frameworks" "$EXECUTABLE"
 fi
 cp "$ROOT_DIR/Assets/DDalGGakIcon.icns" "$RESOURCES_DIR/DDalGGakIcon.icns"
 
