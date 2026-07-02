@@ -94,13 +94,15 @@ public struct SoundVariation: Sendable, Equatable {
     public let frequencyJitter: Double
     public let amplitudeJitter: Double
     public let decayJitter: Double
+    public let clickJitter: Double
 
-    public static let none = SoundVariation(frequencyJitter: 0, amplitudeJitter: 0, decayJitter: 0)
+    public static let none = SoundVariation(frequencyJitter: 0, amplitudeJitter: 0, decayJitter: 0, clickJitter: 0)
 
-    public init(frequencyJitter: Double = 0, amplitudeJitter: Double = 0, decayJitter: Double = 0) {
+    public init(frequencyJitter: Double = 0, amplitudeJitter: Double = 0, decayJitter: Double = 0, clickJitter: Double = 0) {
         self.frequencyJitter = frequencyJitter
         self.amplitudeJitter = amplitudeJitter
         self.decayJitter = decayJitter
+        self.clickJitter = clickJitter
     }
 }
 
@@ -131,10 +133,17 @@ struct SoundRecipe: Sendable, Equatable {
             let decayJitter = variation.decayJitter > 0
                 ? 1.0 + Double.random(in: -variation.decayJitter...variation.decayJitter, using: &rng)
                 : 1.0
+            let clickJitterVal = variation.clickJitter > 0
+                ? 1.0 + Double.random(in: -variation.clickJitter...variation.clickJitter, using: &rng)
+                : 1.0
+
+            let jitteredAmplitude = layer.waveType == .clickTransient
+                ? min(1.0, layer.amplitude * ampJitter * clickJitterVal)
+                : min(1.0, layer.amplitude * ampJitter)
 
             return SoundLayer(
                 frequency: layer.frequency * freqJitter,
-                amplitude: min(1.0, layer.amplitude * ampJitter),
+                amplitude: jitteredAmplitude,
                 decayExponent: layer.decayExponent * decayJitter,
                 delaySeconds: layer.delaySeconds,
                 noiseAmount: layer.noiseAmount,
@@ -180,7 +189,7 @@ public struct SoundProfile: Identifiable, Sendable, Equatable {
         self.recipe = recipe
     }
 
-    public func renderWaveform(sampleRate: Int) -> Waveform {
-        recipe.renderWaveform(sampleRate: sampleRate)
+    public func renderWaveform(sampleRate: Int, seed: UInt64 = 0) -> Waveform {
+        recipe.renderWaveform(sampleRate: sampleRate, seed: seed)
     }
 }
