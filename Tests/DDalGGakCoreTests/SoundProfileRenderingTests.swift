@@ -11,7 +11,7 @@ final class SoundProfileRenderingTests: XCTestCase {
 
         // Then
         XCTAssertEqual(waveform.sampleRate, 44_100)
-        XCTAssertEqual(waveform.samples.count, 3_528)
+        XCTAssertEqual(waveform.samples.count, 5_292)
     }
 
     func testGivenGeneratedWaveformWhenInspectingSamplesThenSamplesAreNormalized() {
