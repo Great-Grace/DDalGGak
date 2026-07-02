@@ -108,12 +108,12 @@ public struct SoundVariation: Sendable, Equatable {
 
 // MARK: - SoundRecipe
 
-struct SoundRecipe: Sendable, Equatable {
-    let layers: [SoundLayer]
-    let duration: Double
-    let variation: SoundVariation
+public struct SoundRecipe: Sendable, Equatable {
+    public let layers: [SoundLayer]
+    public let duration: Double
+    public let variation: SoundVariation
 
-    init(layers: [SoundLayer], duration: Double, variation: SoundVariation = .none) {
+    public init(layers: [SoundLayer], duration: Double, variation: SoundVariation = .none) {
         self.layers = layers
         self.duration = duration
         self.variation = variation
@@ -182,7 +182,7 @@ public struct SoundProfile: Identifiable, Sendable, Equatable {
     public let summary: String
     private let recipe: SoundRecipe
 
-    init(id: String, displayName: String, summary: String, recipe: SoundRecipe) {
+    public init(id: String, displayName: String, summary: String, recipe: SoundRecipe) {
         self.id = id
         self.displayName = displayName
         self.summary = summary

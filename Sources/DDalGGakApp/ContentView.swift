@@ -6,6 +6,7 @@ import SwiftUI
 struct ContentView: View {
     @ObservedObject var coordinator: DDalGGakCoordinator
     @ObservedObject var updateController: UpdateController
+    @Binding var showTuner: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -113,6 +114,18 @@ struct ContentView: View {
             }
             .buttonStyle(DDalGGakIconButtonStyle())
             .accessibilityLabel("Pause")
+
+            Button {
+                showTuner = true
+                if let url = URL(string: "ddalggak://sound-tuner") {
+                    NSWorkspace.shared.open(url)
+                }
+            } label: {
+                Image(systemName: "slider.horizontal.3")
+                    .frame(width: 36, height: 32)
+            }
+            .buttonStyle(DDalGGakIconButtonStyle())
+            .accessibilityLabel("Sound Tuner")
 
             Button {
                 updateController.checkForUpdates()
