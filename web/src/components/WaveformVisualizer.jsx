@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { audioEngine } from '../audio/SwitchAudioEngine'
+import { prefersReducedMotion } from '../hooks/useReducedMotion'
 
 export default function WaveformVisualizer({ currentSwitch }) {
   const canvasRef = useRef(null)
@@ -10,6 +11,10 @@ export default function WaveformVisualizer({ currentSwitch }) {
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     let animationFrameId
+    const reduced = prefersReducedMotion()
+    // Reduced motion: no continuous loop; animate only a short burst after user input
+    let burstFrames = 0
+    let running = false
 
     const dpr = window.devicePixelRatio || 1
     const rect = canvas.getBoundingClientRect()
@@ -53,8 +58,12 @@ export default function WaveformVisualizer({ currentSwitch }) {
     let smoothedPeakR = 0
 
     const render = () => {
-      animationFrameId = requestAnimationFrame(render)
-      phase += 0.035
+      if (!reduced || burstFrames-- > 0) {
+        animationFrameId = requestAnimationFrame(render)
+      } else {
+        running = false
+      }
+      phase += reduced ? 0 : 0.035
 
       const width = rect.width
       const height = rect.height
@@ -165,7 +174,21 @@ export default function WaveformVisualizer({ currentSwitch }) {
       }
     }
 
+    running = true
     render()
+
+    const kick = () => {
+      if (!reduced) return
+      burstFrames = 45
+      if (!running) {
+        running = true
+        render()
+      }
+    }
+    if (reduced) {
+      window.addEventListener('keydown', kick)
+      window.addEventListener('pointerdown', kick)
+    }
 
     const handleResize = () => {
       const newRect = canvas.getBoundingClientRect()
@@ -177,6 +200,8 @@ export default function WaveformVisualizer({ currentSwitch }) {
     window.addEventListener('resize', handleResize)
     return () => {
       cancelAnimationFrame(animationFrameId)
+      window.removeEventListener('keydown', kick)
+      window.removeEventListener('pointerdown', kick)
       window.removeEventListener('resize', handleResize)
     }
   }, [currentSwitch])
@@ -186,7 +211,7 @@ export default function WaveformVisualizer({ currentSwitch }) {
       {/* Studio Header Bar */}
       <div className="flex items-center justify-between px-3.5 py-2 bg-slate-950/90 border-b border-slate-800/80 text-[10px] font-mono tracking-wider">
         <div className="flex items-center gap-2 text-slate-300">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" aria-hidden="true" />
           <span className="font-bold text-slate-100">STUDIO MONITOR</span>
           <span className="text-slate-600">//</span>
           <span className="text-slate-400">44.1kHz PCM</span>
@@ -230,7 +255,7 @@ export default function WaveformVisualizer({ currentSwitch }) {
 
       {/* CRT Canvas Area with scanlines */}
       <div className="relative h-28 sm:h-36 w-full">
-        <canvas ref={canvasRef} className="w-full h-full block" />
+        <canvas ref={canvasRef} className="w-full h-full block" aria-hidden="true" />
         <div className="absolute inset-0 crt-scanlines pointer-events-none opacity-40" />
 
         {/* Technical Corner Markers */}

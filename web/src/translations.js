@@ -1,5 +1,15 @@
 export const TRANSLATIONS = {
   ko: {
+    common: {
+      langToggle: "EN",
+      langAria: "영어로 언어 전환",
+      guideBtn: "설치/보안 가이드",
+      navLabel: "주요 메뉴",
+      keyboardLabel: "가상 키보드",
+      switchGroupLabel: "스위치 음향 프로필 선택",
+      resetLabel: "타건 기록 초기화",
+      closeLabel: "닫기",
+    },
     nav: {
       brand: "딸깍",
       subBrand: "DDalGGak",
@@ -132,6 +142,16 @@ export const TRANSLATIONS = {
     }
   },
   en: {
+    common: {
+      langToggle: "KO",
+      langAria: "Switch language to Korean",
+      guideBtn: "OS Security Guide",
+      navLabel: "Main menu",
+      keyboardLabel: "Virtual keyboard",
+      switchGroupLabel: "Select switch sound profile",
+      resetLabel: "Reset typing stats",
+      closeLabel: "Close",
+    },
     nav: {
       brand: "DDalGGak",
       subBrand: "딸깍",

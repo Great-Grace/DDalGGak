@@ -7,6 +7,10 @@
     scroll-behavior: smooth;
     color-scheme: dark;
   }
+  :focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 2px;
+  }
   body {
     background-color: #07080b;
     overflow-x: hidden;
@@ -149,4 +153,16 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #333d57;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-fade-in {
+    animation: none;
+  }
+  .keycap-3d {
+    transition: none;
+  }
 }

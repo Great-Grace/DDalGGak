@@ -1,21 +1,43 @@
-import React from 'react'
+import { useEffect, useRef } from 'react'
 import { X, ShieldAlert, CheckCircle2, Apple, Monitor } from 'lucide-react'
 
 export default function SecurityGuideModal({ isOpen, onClose, t }) {
+  const closeRef = useRef(null)
+
+  useEffect(() => {
+    if (!isOpen) return undefined
+    const previouslyFocused = document.activeElement
+    closeRef.current?.focus()
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('keydown', onKeyDown)
+      if (previouslyFocused instanceof HTMLElement) previouslyFocused.focus()
+    }
+  }, [isOpen, onClose])
+
   if (!isOpen) return null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div 
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="guide-title"
         className="relative w-full max-w-xl bg-[#0e111a] border border-[#232a3d] rounded-2xl p-6 sm:p-7 shadow-2xl overflow-y-auto max-h-[90vh] font-sans"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
+          ref={closeRef}
+          type="button"
           onClick={onClose}
+          aria-label={t.common.closeLabel}
           className="absolute top-5 right-5 p-1.5 rounded-lg text-slate-400 hover:text-white bg-[#151926] hover:bg-[#1d2336] transition"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {/* Header */}
@@ -24,7 +46,7 @@ export default function SecurityGuideModal({ isOpen, onClose, t }) {
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-white tracking-tight">{t.guide.title}</h3>
+            <h3 id="guide-title" className="text-base font-bold text-white tracking-tight">{t.guide.title}</h3>
             <p className="text-xs text-slate-400 mt-1 leading-relaxed">{t.guide.subtitle}</p>
           </div>
         </div>
@@ -58,6 +80,7 @@ export default function SecurityGuideModal({ isOpen, onClose, t }) {
             <span>100% Virus & Malware Free</span>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs font-semibold transition"
           >
