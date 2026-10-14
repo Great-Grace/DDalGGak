@@ -28,27 +28,27 @@ export default function WaveformVisualizer({ currentSwitch }) {
 
     const switchAcoustics = {
       blue: {
-        stroke: '#38bdf8',
-        glow: 'rgba(56, 189, 248, 0.65)',
-        fill: 'rgba(56, 189, 248, 0.08)',
+        stroke: '#5b9bf5',
+        glow: 'rgba(91, 155, 245, 0.65)',
+        fill: 'rgba(91, 155, 245, 0.08)',
         tag: 'CLICKBAR // HIGH-PITCH SNAP'
       },
       brown: {
-        stroke: '#fbbf24',
-        glow: 'rgba(251, 191, 36, 0.65)',
-        fill: 'rgba(251, 191, 36, 0.08)',
+        stroke: '#d9894a',
+        glow: 'rgba(217, 137, 74, 0.65)',
+        fill: 'rgba(217, 137, 74, 0.08)',
         tag: 'TACTILE // PBT HOUSING BUMP'
       },
       red: {
-        stroke: '#f43f5e',
-        glow: 'rgba(244, 63, 94, 0.65)',
-        fill: 'rgba(244, 63, 94, 0.08)',
+        stroke: '#ef5b5b',
+        glow: 'rgba(239, 91, 91, 0.65)',
+        fill: 'rgba(239, 91, 91, 0.08)',
         tag: 'LINEAR // STEM BOTTOM-OUT'
       },
       thock: {
-        stroke: '#a855f7',
-        glow: 'rgba(168, 85, 247, 0.65)',
-        fill: 'rgba(168, 85, 247, 0.08)',
+        stroke: '#8ee3a0',
+        glow: 'rgba(142, 227, 160, 0.65)',
+        fill: 'rgba(142, 227, 160, 0.08)',
         tag: 'CREAM // MARBLY DEEP THOCK'
       },
     }
@@ -212,9 +212,9 @@ export default function WaveformVisualizer({ currentSwitch }) {
       <div className="flex items-center justify-between px-3.5 py-2 bg-slate-950/90 border-b border-slate-800/80 text-[10px] font-mono tracking-wider">
         <div className="flex items-center gap-2 text-slate-300">
           <span className="w-2 h-2 rounded-full bg-emerald-400 motion-safe:animate-pulse" aria-hidden="true" />
-          <span className="font-bold text-slate-100">STUDIO MONITOR</span>
-          <span className="text-slate-600">//</span>
-          <span className="text-slate-400">44.1kHz PCM</span>
+          <span className="font-bold text-slate-100 whitespace-nowrap">STUDIO MONITOR</span>
+          <span className="hidden sm:inline text-slate-600">//</span>
+          <span className="hidden sm:inline text-slate-400 whitespace-nowrap">44.1kHz PCM</span>
         </div>
 
         {/* Dual VU Peak Meter Bars */}

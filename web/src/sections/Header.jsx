@@ -8,21 +8,21 @@ export default function Header({ t, onToggleLang }) {
           {/* Logo & Brand */}
           <div className="flex items-center gap-2.5">
             <img src={LOGO_SRC} alt="DDalGGak" className="w-7 h-7 rounded-md" />
-            <div className="flex items-baseline gap-1.5 font-mono">
+            <div className="flex items-baseline gap-1.5 whitespace-nowrap">
               <span className="font-extrabold text-sm text-white tracking-tight">
                 {t.nav.brand}
               </span>
-              <span className="text-[11px] text-slate-500 font-semibold">
+              <span className="hidden sm:inline text-[11px] text-slate-500 font-semibold">
                 {t.nav.subBrand}
               </span>
-              <span className="text-[9px] px-1.5 py-0.2 rounded bg-[#161a26] border border-[#262e42] text-slate-400">
+              <span className="hidden sm:inline font-mono text-[9px] px-1.5 py-0.5 rounded bg-[#161a26] border border-[#262e42] text-slate-400">
                 MK-II
               </span>
             </div>
           </div>
 
           {/* Desktop Nav Links */}
-          <nav aria-label={t.common.navLabel} className="hidden md:flex items-center gap-6 text-xs font-mono uppercase tracking-wider text-slate-400">
+          <nav aria-label={t.common.navLabel} className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
             <a href="#desk" className="hover:text-white transition">{t.nav.desk}</a>
             <a href="#story" className="hover:text-white transition">{t.nav.story}</a>
             <a href="#specs" className="hover:text-white transition">{t.nav.specs}</a>
@@ -34,7 +34,7 @@ export default function Header({ t, onToggleLang }) {
             {/* Language Switch */}
             <button
               onClick={onToggleLang}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#202638] bg-[#10131d] hover:bg-[#181d2c] text-xs font-mono text-slate-300 transition"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#202638] bg-[#10131d] hover:bg-[#181d2c] text-xs font-semibold text-slate-300 transition"
               title={t.common.langAria}
               aria-label={t.common.langAria}
             >
@@ -47,10 +47,10 @@ export default function Header({ t, onToggleLang }) {
               href={BUY_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-500 text-white font-mono text-xs font-semibold tracking-wide transition shadow-sm"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md btn-cta text-xs whitespace-nowrap"
             >
               <span>{t.nav.buyNow}</span>
-              <ExternalLink className="w-3 h-3" />
+              <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </a>
           </div>
         </div>

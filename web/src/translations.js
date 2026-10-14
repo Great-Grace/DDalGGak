@@ -1,4 +1,6 @@
-export const TRANSLATIONS = {
+import { EXTRA } from './translationsExtra'
+
+const BASE = {
   ko: {
     common: {
       langToggle: "EN",
@@ -284,3 +286,14 @@ export const TRANSLATIONS = {
     }
   }
 }
+
+const merge = (lang) => {
+  const e = EXTRA[lang]
+  return {
+    ...BASE[lang],
+    desk: { ...BASE[lang].desk, ...e.desk },
+    specs: { ...BASE[lang].specs, ...e.specs },
+  }
+}
+
+export const TRANSLATIONS = { ko: merge('ko'), en: merge('en') }

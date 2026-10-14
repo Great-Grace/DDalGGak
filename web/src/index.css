@@ -14,6 +14,8 @@
   body {
     background-color: #07080b;
     overflow-x: hidden;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
@@ -39,65 +41,105 @@
   background-size: 20px 20px;
 }
 
-/* 3D Physical Double-Shot PBT Keycap Styles */
-.keycap-3d {
-  position: relative;
-  background: linear-gradient(180deg, #1e2230 0%, #131622 100%);
-  border-radius: 6px;
-  box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.15),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.4),
-    0 4px 0 #07080c,
-    0 7px 12px rgba(0, 0, 0, 0.55);
-  transition: transform 55ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 55ms cubic-bezier(0.2, 0.8, 0.2, 1);
+/* ---- Desk chassis & accent system (--accent is "r g b", set per switch) ---- */
+.desk-chassis {
+  background: linear-gradient(180deg, #11141e 0%, #0a0c13 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 30px 80px -20px rgba(0, 0, 0, 0.8),
+    0 0 90px -30px rgb(var(--accent) / 0.35);
+  transition: box-shadow 400ms;
+}
+.desk-led {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: rgb(var(--accent));
+  box-shadow: 0 0 10px 1px rgb(var(--accent) / 0.8);
+}
+.desk-accent-text { color: rgb(var(--accent)); }
+.desk-chip {
+  display: none; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 4px;
+  background: rgb(var(--accent) / 0.1); border: 1px solid rgb(var(--accent) / 0.35);
+}
+@media (min-width: 640px) { .desk-chip { display: flex; } }
+.sw-card-on {
+  border-color: rgb(var(--accent) / 0.75);
+  background: linear-gradient(180deg, rgb(var(--accent) / 0.16), rgb(var(--accent) / 0.05));
+  box-shadow: 0 0 22px -6px rgb(var(--accent) / 0.55), inset 0 1px 0 rgb(var(--accent) / 0.25);
+}
+.sw-dot { width: 6px; height: 6px; border-radius: 50%; background: #334155; }
+.sw-dot-on { background: rgb(var(--accent)); box-shadow: 0 0 8px rgb(var(--accent)); }
+
+/* ---- Keyboard plate & 3D keycaps ---- */
+.kb-plate {
+  background: linear-gradient(180deg, #06070b, #0b0d14);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 6px 18px rgba(0, 0, 0, 0.7), inset 0 -40px 60px -40px rgb(var(--accent) / 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.05);
+}
+.kc {
+  display: block; padding: 0 0 5px; border-radius: 7px; cursor: pointer;
+  background: linear-gradient(180deg, #151926 0%, #07080d 100%); /* side wall */
+  box-shadow: 0 7px 10px -2px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(0, 0, 0, 0.9);
+  transition: box-shadow 60ms;
+}
+.kc-top {
+  display: flex; align-items: center; justify-content: center; width: 100%; height: 100%;
+  border-radius: 6px; position: relative; overflow: hidden;
+  background: linear-gradient(168deg, #323a50 0%, #222839 45%, #181c29 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 rgba(0, 0, 0, 0.35), inset 0 -3px 5px rgba(0, 0, 0, 0.35), 0 2px 0 #3b4560;
   transform: translateY(0);
+  transition: transform 55ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 55ms, background 55ms;
+}
+/* dish: soft concave highlight */
+.kc-top::before {
+  content: ''; position: absolute; inset: 3px 4px 4px; border-radius: 4px; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 0%, rgba(0, 0, 0, 0.18), rgba(255, 255, 255, 0.05) 70%);
+}
+.kc-legend {
+  position: relative; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 600;
+  font-size: 8px; color: #e2e8f0; white-space: nowrap; transition: color 55ms, text-shadow 55ms;
+}
+@media (min-width: 640px) { .kc-legend { font-size: 11px; } }
+.kc-mod .kc-legend { color: #94a3b8; }
+.kc-mod .kc-top { background: linear-gradient(168deg, #262c3e 0%, #1a1f2d 45%, #131722 100%); }
+.kc-accent .kc-legend { color: rgb(var(--accent)); text-shadow: 0 0 8px rgb(var(--accent) / 0.55); }
+.kc:hover .kc-top { background: linear-gradient(168deg, #3a4360 0%, #272e43 45%, #1c2131 100%); }
+.kc:active, .kc.kc-pressed { box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(0, 0, 0, 0.9); }
+.kc:active .kc-top, .kc.kc-pressed .kc-top {
+  transform: translateY(3px);
+  background: linear-gradient(168deg, #1d2231 0%, #141824 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 0 14px rgb(var(--accent) / 0.38),
+    0 0 0 1px rgb(var(--accent) / 0.5), 0 0 16px rgb(var(--accent) / 0.45);
+}
+.kc:active .kc-legend, .kc.kc-pressed .kc-legend {
+  color: rgb(var(--accent)); text-shadow: 0 0 10px rgb(var(--accent));
 }
 
-/* Dish concavity subtle inner highlight */
-.keycap-3d::before {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 4px;
-  right: 4px;
-  bottom: 5px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, rgba(255,255,255,0.06) 0%, rgba(0,0,0,0.15) 100%);
-  pointer-events: none;
-}
-
-.keycap-3d:hover {
-  background: linear-gradient(180deg, #252a3b 0%, #161a29 100%);
-}
-
-.keycap-3d-active {
-  transform: translateY(3px) !important;
-  background: linear-gradient(180deg, #141722 0%, #0c0e17 100%) !important;
-  box-shadow: 
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 1px 0 #07080c,
-    0 2px 4px rgba(0, 0, 0, 0.3) !important;
-}
-
-/* Hex Bolt Chassis Screws (CNC aesthetic) */
+/* Corner screws: slotted heads */
 .hex-bolt {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #1c2130;
-  border: 1px solid #2e364f;
-  box-shadow: inset 0 1px 1px rgba(0,0,0,0.8);
-  position: relative;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #3a4260, #161a28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 1px 1px rgba(0, 0, 0, 0.8);
 }
 .hex-bolt::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 1px;
-  width: 3px;
-  height: 1px;
-  background: #475569;
+  content: ''; position: absolute; left: 1.5px; right: 1.5px; top: 4px; height: 1px;
+  background: #0a0c14; transform: rotate(45deg);
 }
+
+/* Primary CTA: strong white-on-blue contrast */
+.btn-cta {
+  color: #fff; font-weight: 700;
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 24px -6px rgba(37, 99, 235, 0.65);
+  transition: filter 150ms, transform 150ms;
+}
+.btn-cta:hover { filter: brightness(1.12); }
+
+/* FAQ accordion */
+.faq-item > summary { list-style: none; }
+.faq-item > summary::-webkit-details-marker { display: none; }
+.faq-item[open] .faq-chevron { transform: rotate(180deg); }
+.faq-chevron { transition: transform 150ms; }
 
 /* CRT Screen Scanlines */
 .crt-scanlines {
@@ -116,9 +158,9 @@
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  gap: 16px;
   padding: 12px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 .spec-row:last-child {
   border-bottom: none;
@@ -162,7 +204,5 @@
   .animate-fade-in {
     animation: none;
   }
-  .keycap-3d {
-    transition: none;
-  }
+  .kc, .kc-top, .kc-legend, .faq-chevron, .btn-cta { transition: none; }
 }

@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldAlert } from 'lucide-react'
+import { ArrowRight, ShieldAlert, Volume2 } from 'lucide-react'
 import MechanicalDesk from '../components/MechanicalDesk'
 import { BUY_URL } from '../constants'
 
@@ -29,7 +29,7 @@ export default function Hero({ t, onOpenGuide }) {
               href={BUY_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto px-7 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-mono font-bold text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 group"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-xl btn-cta text-sm flex items-center justify-center gap-2 group"
             >
               <span>{t.hero.ctaPrimary}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition" />
@@ -37,16 +37,21 @@ export default function Hero({ t, onOpenGuide }) {
 
             <button
               onClick={onOpenGuide}
-              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#111420] hover:bg-[#181d2c] border border-[#202638] text-slate-300 font-mono text-xs uppercase tracking-wider transition flex items-center justify-center gap-1.5"
+              className="w-full sm:w-auto px-5 py-3 rounded-xl bg-[#111420] hover:bg-[#181d2c] border border-[#202638] text-slate-200 text-sm font-medium transition flex items-center justify-center gap-1.5"
             >
               <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
               <span>{t.common.guideBtn}</span>
             </button>
           </div>
 
-          <p className="text-[11px] font-mono text-slate-500 mb-6">
+          <p className="text-sm text-slate-400 mb-5 break-keep">
             {t.hero.hint}
           </p>
+
+          <div className="mb-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 text-sm font-medium text-slate-100">
+            <Volume2 className="w-4 h-4 text-blue-400" aria-hidden="true" />
+            <span>{t.desk.soundHint}</span>
+          </div>
 
           {/* The Live Interactive Desk Workstation */}
           <MechanicalDesk t={t} />

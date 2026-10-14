@@ -2,7 +2,8 @@ import { useState, useEffect, useRef, useCallback } from 'react'
 import { audioEngine } from '../audio/SwitchAudioEngine'
 import WaveformVisualizer from './WaveformVisualizer'
 import { RotateCcw, Zap } from 'lucide-react'
-import { SWITCH_PRESETS, DECK_ROWS } from './deskData'
+import Keyboard from './Keyboard'
+import { SWITCH_PRESETS } from './deskData'
 
 export default function MechanicalDesk({ t }) {
   const [selectedSwitch, setSelectedSwitch] = useState('thock')
@@ -12,6 +13,8 @@ export default function MechanicalDesk({ t }) {
   const [activeKey, setActiveKey] = useState(null)
   const startTimeRef = useRef(null)
   const timerRef = useRef(null)
+
+  const accent = SWITCH_PRESETS.find((p) => p.id === selectedSwitch).accent
 
   const handleSelectSwitch = (id) => {
     setSelectedSwitch(id)
@@ -78,17 +81,20 @@ export default function MechanicalDesk({ t }) {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto rounded-2xl bg-[#0c0e16] border border-[#23293a] shadow-2xl relative p-4 sm:p-7 select-none font-sans">
-      {/* 4 CNC Hex Bolts in Corners */}
-      <div className="absolute top-3 left-3 hex-bolt" />
-      <div className="absolute top-3 right-3 hex-bolt" />
-      <div className="absolute bottom-3 left-3 hex-bolt" />
-      <div className="absolute bottom-3 right-3 hex-bolt" />
+    <div
+      className="desk-chassis w-full max-w-5xl mx-auto rounded-2xl relative p-5 pt-7 sm:p-9 select-none font-sans text-left"
+      style={{ '--accent': accent }}
+    >
+      {/* 4 corner screws */}
+      <div className="absolute top-3.5 left-3.5 hex-bolt" aria-hidden="true" />
+      <div className="absolute top-3.5 right-3.5 hex-bolt" aria-hidden="true" />
+      <div className="absolute bottom-3.5 left-3.5 hex-bolt" aria-hidden="true" />
+      <div className="absolute bottom-3.5 right-3.5 hex-bolt" aria-hidden="true" />
 
       {/* Top Hardware Faceplate */}
-      <div className="flex flex-wrap items-center justify-between pb-4 mb-5 border-b border-[#1c2233] gap-3">
+      <div className="flex flex-wrap items-center justify-between pb-4 mb-5 border-b border-white/[0.06] gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-sm shadow-emerald-500/50 motion-safe:animate-pulse" aria-hidden="true" />
+          <div className="desk-led motion-safe:animate-pulse" aria-hidden="true" />
           <div>
             <div className="font-mono text-xs font-bold text-slate-200 tracking-wider">
               {t.desk.chassisTitle}
@@ -100,17 +106,17 @@ export default function MechanicalDesk({ t }) {
         </div>
 
         {/* Live Counters */}
-        <div className="flex items-center gap-3 font-mono text-xs">
-          <div className="px-2.5 py-1 rounded bg-[#131622] border border-[#242b3e] text-slate-300">
+        <div className="flex items-center gap-3 text-xs">
+          <div className="px-2.5 py-1 rounded bg-black/30 border border-white/10 text-slate-300">
             <span className="text-slate-500 mr-1.5">{t.desk.statWpm}:</span>
-            <span className="font-bold text-sky-400">{wpm}</span>
+            <span className="font-bold font-mono desk-accent-text">{wpm}</span>
           </div>
-          <div className="px-2.5 py-1 rounded bg-[#131622] border border-[#242b3e] text-slate-300">
+          <div className="px-2.5 py-1 rounded bg-black/30 border border-white/10 text-slate-300">
             <span className="text-slate-500 mr-1.5">{t.desk.statStrokes}:</span>
-            <span className="font-bold text-slate-100">{keystrokes}</span>
+            <span className="font-bold font-mono text-slate-100">{keystrokes}</span>
           </div>
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-950/40 border border-emerald-500/30 text-emerald-400">
-            <Zap className="w-3 h-3" />
+          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded desk-chip desk-accent-text">
+            <Zap className="w-3 h-3" aria-hidden="true" />
             <span>{t.desk.activeEngine}</span>
           </div>
         </div>
@@ -118,7 +124,7 @@ export default function MechanicalDesk({ t }) {
 
       {/* Switch Selector Module Strip */}
       <div className="mb-5">
-        <div className="flex items-center justify-between text-[11px] font-mono text-slate-400 mb-2 px-1">
+        <div className="flex items-center justify-between text-xs text-slate-400 mb-2 px-1">
           <span>{t.desk.switchModuleLabel}</span>
           <span className="text-slate-500">{t.desk.repeatBlocked}</span>
         </div>
@@ -131,17 +137,16 @@ export default function MechanicalDesk({ t }) {
                 key={sw.id}
                 onClick={() => handleSelectSwitch(sw.id)}
                 aria-pressed={isSelected}
-                className={`flex flex-col p-2.5 rounded-xl border text-left transition-all ${
-                  isSelected
-                    ? `${sw.color} ring-1 ring-white/10 scale-[1.02]`
-                    : 'border-[#1e2436] bg-[#111420] text-slate-400 hover:border-slate-600 hover:text-slate-200'
+                className={`sw-card last:col-span-2 sm:last:col-span-1 flex flex-col p-2.5 rounded-xl border text-left transition-all ${
+                  isSelected ? 'sw-card-on text-white' : 'border-white/[0.07] bg-white/[0.03] text-slate-400 hover:border-white/20 hover:text-slate-200'
                 }`}
+                style={{ '--accent': sw.accent }}
               >
                 <div className="flex items-center justify-between w-full">
                   <span className="font-mono font-bold text-xs text-white tracking-tight">
                     {sw.name}
                   </span>
-                  <div className={`w-1.5 h-1.5 rounded-full ${isSelected ? 'bg-emerald-400 shadow-sm shadow-emerald-400' : 'bg-slate-700'}`} />
+                  <div className={`sw-dot ${isSelected ? 'sw-dot-on' : ''}`} aria-hidden="true" />
                 </div>
                 <span className="font-mono text-[10px] text-slate-400 mt-0.5 leading-tight">
                   {sw.sub}
@@ -157,35 +162,7 @@ export default function MechanicalDesk({ t }) {
         <WaveformVisualizer currentSwitch={selectedSwitch === 'laptop' ? 'blue' : selectedSwitch} />
       </div>
 
-      {/* The 65% Sculpted Mechanical Deck */}
-      <div role="group" aria-label={t.common.keyboardLabel} className="p-3 sm:p-4 rounded-xl bg-[#090b12] border border-[#1b202e] shadow-inner overflow-x-auto mb-5">
-        <div className="flex flex-col gap-1.5 min-w-[580px] items-center justify-center">
-          {DECK_ROWS.map((row, rIdx) => (
-            <div key={rIdx} className="flex gap-1.5 justify-center w-full">
-              {row.map((k) => {
-                const isPressed = activeKey === k.code
-                let keyColor = 'text-slate-200'
-                if (k.type === 'accent') keyColor = 'text-amber-300'
-                if (k.type === 'mod') keyColor = 'text-slate-400'
-
-                return (
-                  <button
-                    key={k.code}
-                    type="button"
-                    onClick={() => playKey(k.code)}
-                    aria-label={k.label}
-                    className={`h-9 sm:h-10 ${k.w} rounded font-mono text-[11px] font-semibold flex items-center justify-center select-none keycap-3d ${keyColor} ${
-                      isPressed ? 'keycap-3d-active ring-1 ring-white/30' : ''
-                    }`}
-                  >
-                    {k.name}
-                  </button>
-                )
-              })}
-            </div>
-          ))}
-        </div>
-      </div>
+      <Keyboard activeKey={activeKey} onPress={playKey} label={t.common.keyboardLabel} />
 
       {/* Interactive Typing Test Line */}
       <div className="flex items-center gap-2 pt-2">
@@ -196,12 +173,12 @@ export default function MechanicalDesk({ t }) {
             onChange={(e) => setInputText(e.target.value)}
             placeholder={t.desk.typingPrompt}
             aria-label={t.desk.typingPrompt}
-            className="w-full py-2.5 px-3.5 rounded-xl bg-[#111420] border border-[#212738] text-slate-100 placeholder:text-slate-600 font-mono text-xs focus:outline-none focus:border-blue-500 transition"
+            className="w-full py-2.5 px-3.5 rounded-xl bg-black/30 border border-white/10 text-slate-100 placeholder:text-slate-500 text-xs sm:text-sm focus:outline-none focus:border-blue-500 transition"
           />
         </div>
         <button
           onClick={handleReset}
-          className="p-2.5 rounded-xl bg-[#131622] hover:bg-[#1a1f30] border border-[#212738] text-slate-400 hover:text-white transition"
+          className="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-slate-400 hover:text-white transition"
           type="button"
           title={t.common.resetLabel}
           aria-label={t.common.resetLabel}

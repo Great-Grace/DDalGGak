@@ -15,3 +15,8 @@
 ## [2026-10-14] Sandbox Clang Module Cache Permission
 - **원인:** Swift Package Manager가 테스트 및 릴리스 빌드 시 시스템 `/var/folders`의 clang 모듈 캐시 디렉터리에 쓰기를 시도하는데, 표준 샌드박스 정책에서 격리되어 `Operation not permitted` 발생.
 - **검증된 해결책 (Verified Fix):** `swift test` 및 `package_app.sh` 실행 시 `BypassSandbox: true` 플래그를 사용하여 네이티브 컴파일러 툴체인 완주.
+
+## [2026-10-15] 한글 본문 단어 중간 줄바꿈 & 한글에 mono 글꼴
+- **원인:** 기본 `word-break: normal`로 모바일에서 "묵/직한"처럼 단어가 쪼개지고, 한글 버튼·라벨에 mono + 넓은 tracking을 써 가독성 저하.
+- **검증된 해결책:** body에 `word-break: keep-all; overflow-wrap: anywhere`. mono는 영문·수치 기술 라벨에만.
+- **재발 방지 수칙:** 웹 UI 변경 후 390px 모바일 캡처(iframe 래퍼, `.harness/runs/*/mw*.html`)로 한글 줄바꿈을 반드시 확인.

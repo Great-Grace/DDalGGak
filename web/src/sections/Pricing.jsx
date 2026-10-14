@@ -9,10 +9,10 @@ export default function Pricing({ t }) {
               <span className="font-mono text-xs font-bold tracking-widest text-emerald-400 uppercase">
                 {t.pricing.tag}
               </span>
-              <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+              <h2 className="mt-1 text-2xl sm:text-4xl font-extrabold text-white tracking-tight break-keep">
                 {t.pricing.title}
               </h2>
-              <p className="mt-2 text-xs sm:text-sm text-slate-400">
+              <p className="mt-2 text-sm text-slate-400">
                 {t.pricing.subtitle}
               </p>
             </div>
@@ -31,7 +31,7 @@ export default function Pricing({ t }) {
               </div>
 
               {/* Price & Primary Action */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-6 py-7 border-b border-[#1b202e]">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-6 py-7 border-b border-[#1b202e]">
                 <div>
                   <span className="text-[11px] font-mono uppercase tracking-widest text-slate-500">
                     ONE-TIME LIFETIME ACCESS
@@ -50,25 +50,25 @@ export default function Pricing({ t }) {
                   href={BUY_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-mono font-bold text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 group"
+                  className="w-full sm:w-auto px-8 py-4 rounded-xl btn-cta text-sm sm:text-base text-center break-keep flex items-center justify-center gap-2 group"
                 >
-                  <span>{t.pricing.cta}</span>
+                  <span className="break-keep">{t.pricing.cta}</span>
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
                 </a>
               </div>
 
               {/* Clean Feature Bullets */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-6 font-mono text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-6 text-sm">
                 {t.pricing.features.map((feat, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 text-slate-300">
                     <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-                    <span>{feat}</span>
+                    <span className="break-keep">{feat}</span>
                   </div>
                 ))}
               </div>
 
               {/* Note & Security Guarantee */}
-              <div className="mt-7 pt-5 border-t border-[#1b202e] font-mono flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-400 gap-2">
+              <div className="mt-7 pt-5 border-t border-[#1b202e] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2 text-center sm:text-left">
                 <span>{t.pricing.note}</span>
                 <span className="text-emerald-400">{t.pricing.guarantee}</span>
               </div>
