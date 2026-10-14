@@ -31,6 +31,9 @@ let package = Package(
         .target(
             name: "DDalGGakMac",
             dependencies: ["DDalGGakCore", .product(name: "Sparkle", package: "Sparkle")],
+            resources: [
+                .copy("Resources")
+            ],
             linkerSettings: [
                 .linkedFramework("ApplicationServices"),
                 .linkedFramework("AVFoundation"),

@@ -1,0 +1,17 @@
+# Mistake Catalog & Failure Prevention
+
+## [2026-10-14] Pure Sine Wave Low-Frequency Electronic Drum Sound (TR-808 Kick Effect)
+- **원인:** 기계식 키보드의 'Thock'이나 타건음을 75Hz~120Hz 대역의 순수 사인파(Sine wave) 감쇄 함수로 합성하여, 사용자가 타건할 때 물리적 기계식 스위치가 아닌 TR-808 전자드럼 베이스 킥 소리로 인식되는 치명적 음향 왜곡 발생.
+- **무효했던 시도 (Discarded):** 순수 사인파 기반 주파수 조절만으로는 물리적 스위치의 접점 transient, 키캡 공동 공명음(Housing resonance), 스템 마찰 질감을 재현할 수 없음.
+- **검증된 해결책 (Verified Fix):** 실제 스튜디오에서 녹음된 무손실 기계식 스위치 오디오 샘플(Kailh Box White, Cherry MX Brown, Cherry MX Red, NK Cream)을 44.1kHz 16-bit WAV(macOS) 및 MP3(Web)로 에셋화하여 번들링하고, `AVAudioEngineKeySoundPlayer` 및 Web Audio API에 라운드 로빈 버퍼 풀로 직결. 절차적 합성 폴백 역시 808 킥 대역을 전면 배제하고 600Hz~1800Hz 스위치 타격 대역으로 재튜닝.
+- **재발 방지 수칙:** 키보드 타건음 음향 설계 시 150Hz 미만의 순수 사인파 감쇄음은 절대로 단독 베이스로 사용하지 말 것(전자드럼 킥으로 들림). 반드시 실제 물리 스위치의 스튜디오 레코딩 에셋을 1차 소스로 사용할 것.
+
+## [2026-10-14] Static Audio Buffer Machine-Gun Effect
+- **원인:** `AVAudioEngineKeySoundPlayer`가 초기화 시 프로필당 단 1개의 정적 PCM 버퍼만 생성하여 동일한 파형이 매 타건마다 반복 재생되어 기계적이고 인위적인 피로감 유발.
+- **무효했던 시도 (Discarded):** 타건 이벤트 발생 시마다 런타임에 즉각 파형을 합성하려 할 경우, 빠른 타이핑 시 CPU 부하 및 오디오 지연 스파이크 발생 위험.
+- **검증된 해결책 (Verified Fix):** 앱 시작 시 프로필 및 키 카테고리(스페이스바, 엔터, 모디파이어, 일반키)별로 6개씩 미세 지터(Jitter)가 적용된 버퍼를 사전 웜업(Pre-warm)하고 라운드 로빈 순환 포인터로 무지연 재생.
+- **재발 방지 수칙:** 타건음 오디오 엔진 구현 시 단일 버퍼 재사용 금지. 물리적 키캡 크기(스페이스바 공명) 및 키보드 좌우 위치에 따른 스테레오 패닝 필수 적용.
+
+## [2026-10-14] Sandbox Clang Module Cache Permission
+- **원인:** Swift Package Manager가 테스트 및 릴리스 빌드 시 시스템 `/var/folders`의 clang 모듈 캐시 디렉터리에 쓰기를 시도하는데, 표준 샌드박스 정책에서 격리되어 `Operation not permitted` 발생.
+- **검증된 해결책 (Verified Fix):** `swift test` 및 `package_app.sh` 실행 시 `BypassSandbox: true` 플래그를 사용하여 네이티브 컴파일러 툴체인 완주.

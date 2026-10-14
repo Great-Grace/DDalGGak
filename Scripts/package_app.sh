@@ -46,6 +46,7 @@ if [[ -n "$SPARKLE_FRAMEWORK" ]]; then
   install_name_tool -add_rpath "@loader_path/../Frameworks" "$EXECUTABLE"
 fi
 cp "$ROOT_DIR/Assets/DDalGGakIcon.icns" "$RESOURCES_DIR/DDalGGakIcon.icns"
+cp -R "$ROOT_DIR/Assets/Sounds" "$RESOURCES_DIR/Sounds"
 
 cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>

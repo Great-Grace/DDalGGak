@@ -119,6 +119,114 @@ public struct SoundRecipe: Sendable, Equatable {
         self.variation = variation
     }
 
+    public func adapted(for category: KeyCategory) -> SoundRecipe {
+        switch category {
+        case .standard:
+            return self
+        case .spacebar:
+            let adaptedLayers = layers.map { layer -> SoundLayer in
+                switch layer.waveType {
+                case .sine:
+                    return SoundLayer(
+                        frequency: max(45, layer.frequency * 0.62),
+                        amplitude: min(1.0, layer.amplitude * 1.15),
+                        decayExponent: max(0.8, layer.decayExponent * 0.75),
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount * 1.2,
+                        waveType: .sine
+                    )
+                case .clickTransient:
+                    return SoundLayer(
+                        frequency: layer.frequency * 0.78,
+                        amplitude: layer.amplitude * 0.75,
+                        decayExponent: layer.decayExponent,
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount,
+                        waveType: .clickTransient
+                    )
+                case .noise:
+                    return SoundLayer(
+                        frequency: layer.frequency * 0.85,
+                        amplitude: layer.amplitude * 1.3,
+                        decayExponent: layer.decayExponent * 0.85,
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount * 1.4,
+                        waveType: .noise
+                    )
+                }
+            }
+            return SoundRecipe(layers: adaptedLayers, duration: duration * 1.35, variation: variation)
+
+        case .enterBackspace:
+            let adaptedLayers = layers.map { layer -> SoundLayer in
+                switch layer.waveType {
+                case .sine:
+                    return SoundLayer(
+                        frequency: max(60, layer.frequency * 0.80),
+                        amplitude: min(1.0, layer.amplitude * 1.1),
+                        decayExponent: max(1.0, layer.decayExponent * 0.85),
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount,
+                        waveType: .sine
+                    )
+                case .clickTransient:
+                    return SoundLayer(
+                        frequency: layer.frequency * 0.88,
+                        amplitude: layer.amplitude * 0.88,
+                        decayExponent: layer.decayExponent,
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount,
+                        waveType: .clickTransient
+                    )
+                case .noise:
+                    return SoundLayer(
+                        frequency: layer.frequency,
+                        amplitude: layer.amplitude * 1.15,
+                        decayExponent: layer.decayExponent,
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount * 1.15,
+                        waveType: .noise
+                    )
+                }
+            }
+            return SoundRecipe(layers: adaptedLayers, duration: duration * 1.18, variation: variation)
+
+        case .modifier:
+            let adaptedLayers = layers.map { layer -> SoundLayer in
+                switch layer.waveType {
+                case .sine:
+                    return SoundLayer(
+                        frequency: layer.frequency * 0.90,
+                        amplitude: layer.amplitude * 0.95,
+                        decayExponent: layer.decayExponent * 1.1,
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount,
+                        waveType: .sine
+                    )
+                case .clickTransient:
+                    return SoundLayer(
+                        frequency: layer.frequency * 0.92,
+                        amplitude: layer.amplitude * 0.70,
+                        decayExponent: layer.decayExponent * 1.1,
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount,
+                        waveType: .clickTransient
+                    )
+                case .noise:
+                    return SoundLayer(
+                        frequency: layer.frequency,
+                        amplitude: layer.amplitude * 0.85,
+                        decayExponent: layer.decayExponent,
+                        delaySeconds: layer.delaySeconds,
+                        noiseAmount: layer.noiseAmount * 0.85,
+                        waveType: .noise
+                    )
+                }
+            }
+            return SoundRecipe(layers: adaptedLayers, duration: duration * 0.95, variation: variation)
+        }
+    }
+
     func renderWaveform(sampleRate: Int, seed: UInt64 = 0) -> Waveform {
         var rng = SeededRandomNumberGenerator(seed: seed == 0 ? UInt64(arc4random()) : seed)
 
@@ -189,7 +297,7 @@ public struct SoundProfile: Identifiable, Sendable, Equatable {
         self.recipe = recipe
     }
 
-    public func renderWaveform(sampleRate: Int, seed: UInt64 = 0) -> Waveform {
-        recipe.renderWaveform(sampleRate: sampleRate, seed: seed)
+    public func renderWaveform(sampleRate: Int, category: KeyCategory = .standard, seed: UInt64 = 0) -> Waveform {
+        recipe.adapted(for: category).renderWaveform(sampleRate: sampleRate, seed: seed)
     }
 }

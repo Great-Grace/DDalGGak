@@ -6,11 +6,11 @@ public enum SoundProfileCatalog {
         deepThock
     ]
 
-    // MARK: - Blue Click (Cherry MX Blue emulation)
+    // MARK: - Kailh Box White (Clicky)
     static let blueClick = SoundProfile(
         id: "blue",
-        displayName: "Blue Click",
-        summary: "Sharp clicky switch with click jacket snap.",
+        displayName: "Kailh Box White",
+        summary: "Crisp click-bar snap with high-tactility mechanical precision.",
         recipe: SoundRecipe(
             layers: [
                 // Layer 0: Click jacket downstroke — sharp high-freq transient
@@ -45,16 +45,17 @@ public enum SoundProfileCatalog {
             variation: SoundVariation(
                 frequencyJitter: 0.04,
                 amplitudeJitter: 0.08,
-                decayJitter: 0.06
+                decayJitter: 0.06,
+                clickJitter: 0.08
             )
         )
     )
 
-    // MARK: - Brown Tactile (Cherry MX Brown emulation)
+    // MARK: - Cherry MX Brown (Tactile)
     static let brownTactile = SoundProfile(
         id: "brown",
-        displayName: "Brown Tactile",
-        summary: "Subtle tactile bump with soft scratch texture.",
+        displayName: "Cherry MX Brown",
+        summary: "Subtle tactile bump with classic PBT housing acoustic resonance.",
         recipe: SoundRecipe(
             layers: [
                 // Layer 0: Tactile bump body — mid-frequency thud
@@ -89,16 +90,17 @@ public enum SoundProfileCatalog {
             variation: SoundVariation(
                 frequencyJitter: 0.03,
                 amplitudeJitter: 0.06,
-                decayJitter: 0.05
+                decayJitter: 0.05,
+                clickJitter: 0.05
             )
         )
     )
 
-    // MARK: - Red Linear (Cherry MX Red emulation)
+    // MARK: - Cherry MX Red (Linear)
     static let redLinear = SoundProfile(
         id: "red",
-        displayName: "Red Linear",
-        summary: "Smooth linear switch with soft bottom-out.",
+        displayName: "Cherry MX Red",
+        summary: "Smooth linear switch with direct bottom-out clack.",
         recipe: SoundRecipe(
             layers: [
                 // Layer 0: Bottom-out impact — the main sound
@@ -133,60 +135,62 @@ public enum SoundProfileCatalog {
             variation: SoundVariation(
                 frequencyJitter: 0.02,
                 amplitudeJitter: 0.05,
-                decayJitter: 0.04
+                decayJitter: 0.04,
+                clickJitter: 0.03
             )
         )
     )
 
-    // MARK: - Deep Thock (Topre / Lubed Holy Panda emulation)
+    // MARK: - NovelKeys Cream (Creamy Thock)
     static let deepThock = SoundProfile(
         id: "thock",
-        displayName: "Deep Thock",
-        summary: "Deep rounded thock with rubber dome compression.",
+        displayName: "NovelKeys Cream",
+        summary: "Deep marbly creamy thock with lubed mechanical switch acoustics.",
         recipe: SoundRecipe(
             layers: [
-                // Layer 0: Deep thock body — very low frequency
+                // Layer 0: Keycap collision actuation transient
                 SoundLayer(
-                    frequency: 120,
-                    amplitude: 0.7,
-                    decayExponent: 1.4,
+                    frequency: 1800,
+                    amplitude: 0.55,
+                    decayExponent: 4.2,
                     delaySeconds: 0,
-                    noiseAmount: 0.003,
+                    noiseAmount: 0.02,
+                    waveType: .clickTransient
+                ),
+                // Layer 1: Keycap & housing chamber resonance
+                SoundLayer(
+                    frequency: 620,
+                    amplitude: 0.45,
+                    decayExponent: 3.2,
+                    delaySeconds: 0,
+                    noiseAmount: 0.01,
                     waveType: .sine
                 ),
-                // Layer 1: Sub-bass rumble
+                // Layer 2: Solid bottom-out thock impact
                 SoundLayer(
-                    frequency: 75,
-                    amplitude: 0.35,
-                    decayExponent: 1.2,
-                    delaySeconds: 0,
-                    noiseAmount: 0,
-                    waveType: .sine
-                ),
-                // Layer 2: Upper harmonic body
-                SoundLayer(
-                    frequency: 280,
-                    amplitude: 0.3,
-                    decayExponent: 2.0,
-                    delaySeconds: 0,
+                    frequency: 310,
+                    amplitude: 0.40,
+                    decayExponent: 2.8,
+                    delaySeconds: 0.002,
                     noiseAmount: 0.005,
                     waveType: .sine
                 ),
-                // Layer 3: Slider friction texture (very subtle)
+                // Layer 3: Stem & rail lubrication friction texture
                 SoundLayer(
-                    frequency: 1800,
-                    amplitude: 0.06,
-                    decayExponent: 2.5,
-                    delaySeconds: 0.005,
-                    noiseAmount: 0.04,
+                    frequency: 2200,
+                    amplitude: 0.08,
+                    decayExponent: 3.0,
+                    delaySeconds: 0.003,
+                    noiseAmount: 0.05,
                     waveType: .noise
                 ),
             ],
-            duration: 0.14,
+            duration: 0.09,
             variation: SoundVariation(
-                frequencyJitter: 0.04,
-                amplitudeJitter: 0.07,
-                decayJitter: 0.08
+                frequencyJitter: 0.03,
+                amplitudeJitter: 0.06,
+                decayJitter: 0.05,
+                clickJitter: 0.04
             )
         )
     )

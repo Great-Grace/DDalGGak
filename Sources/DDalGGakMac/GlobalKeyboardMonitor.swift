@@ -9,6 +9,7 @@ public final class GlobalKeyboardMonitor {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var modifierTracker = ModifierFlagTransitionTracker()
+    private var heldKeyCodes: Set<UInt16> = []
 
     public init(handler: @escaping Handler) {
         self.handler = handler
@@ -20,6 +21,7 @@ public final class GlobalKeyboardMonitor {
 
     public func start() throws {
         stop()
+        heldKeyCodes.removeAll()
 
         let mask = (1 << CGEventType.keyDown.rawValue)
             | (1 << CGEventType.keyUp.rawValue)
@@ -54,19 +56,31 @@ public final class GlobalKeyboardMonitor {
         }
         runLoopSource = nil
         eventTap = nil
+        heldKeyCodes.removeAll()
     }
 
     private func handle(type: CGEventType, event: CGEvent) {
         let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
-        let isRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+        let osAutoRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
+        let isRepeat: Bool
         let phase: KeyPressEvent.Phase
 
         switch type {
         case .keyDown:
-            phase = isRepeat ? .repeated : .pressed
+            if heldKeyCodes.contains(keyCode) || osAutoRepeat {
+                isRepeat = true
+                phase = .repeated
+            } else {
+                heldKeyCodes.insert(keyCode)
+                isRepeat = false
+                phase = .pressed
+            }
         case .keyUp:
+            heldKeyCodes.remove(keyCode)
+            isRepeat = false
             phase = .released
         case .flagsChanged:
+            isRepeat = false
             phase = modifierTracker.phase(for: event.flags)
         default:
             return

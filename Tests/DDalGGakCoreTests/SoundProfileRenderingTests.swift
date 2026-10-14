@@ -145,4 +145,25 @@ final class SoundProfileRenderingTests: XCTestCase {
         XCTAssertNotEqual(wave1.samples, wave2.samples)
         XCTAssertEqual(wave1.samples.count, wave2.samples.count)
     }
+
+    func testGivenSpacebarCategoryWhenRenderingWaveformThenAdaptsDurationAndSamples() {
+        let profile = SoundProfileCatalog.resolve(id: "blue")
+        let standardWave = profile.renderWaveform(sampleRate: 44100, category: .standard, seed: 100)
+        let spacebarWave = profile.renderWaveform(sampleRate: 44100, category: .spacebar, seed: 100)
+
+        // Spacebar should have longer duration due to acoustic cavity resonance
+        XCTAssertGreaterThan(spacebarWave.samples.count, standardWave.samples.count)
+        XCTAssertNotEqual(spacebarWave.samples.prefix(1000), standardWave.samples.prefix(1000))
+    }
+
+    func testGivenAllKeyCategoriesWhenRenderingThenProducesNormalizedWaveforms() {
+        let profile = SoundProfileCatalog.resolve(id: "thock")
+        for category in KeyCategory.allCases {
+            let wave = profile.renderWaveform(sampleRate: 44100, category: category, seed: 42)
+            let maxAmp = wave.samples.map { abs($0) }.max() ?? 0
+            XCTAssertLessThanOrEqual(maxAmp, 1.0, "Category \(category) peak should not exceed 1.0")
+            XCTAssertTrue(wave.samples.contains { $0 != 0 })
+        }
+    }
 }
+

@@ -2,6 +2,13 @@ import Foundation
 
 public protocol KeySoundPlaying: AnyObject {
     func play(profile: SoundProfile)
+    func play(profile: SoundProfile, event: KeyPressEvent)
+}
+
+public extension KeySoundPlaying {
+    func play(profile: SoundProfile, event: KeyPressEvent) {
+        play(profile: profile)
+    }
 }
 
 public protocol DDalGGakClock: Sendable {
@@ -42,7 +49,7 @@ public final class KeySoundEngine {
         }
 
         let profile = SoundProfileCatalog.resolve(id: selectedProfileID)
-        player.play(profile: profile)
+        player.play(profile: profile, event: event)
         let latency = max(0, (clock.currentTime() - event.timestamp) * 1_000)
         return KeySoundScheduleResult(
             selectedProfileID: profile.id,

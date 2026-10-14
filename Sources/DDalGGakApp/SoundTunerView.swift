@@ -74,8 +74,6 @@ struct SoundTunerView: View {
     // MARK: - Layer Card
 
     private func layerCard(index: Int) -> some View {
-        let layer = layers[index]
-
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Text("Layer \(index)")
@@ -155,7 +153,7 @@ struct SoundTunerView: View {
     // MARK: - Actions
 
     private func loadProfile(_ id: String) {
-        guard let profile = SoundProfileCatalog.builtIn.first(where: { $0.id == id }) else { return }
+        guard SoundProfileCatalog.builtIn.contains(where: { $0.id == id }) else { return }
         // Extract layers from profile via rendering and re-creating
         // For now, use hardcoded known layer configs
         switch id {

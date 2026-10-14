@@ -11,10 +11,10 @@ final class SoundProfileCatalogTests: XCTestCase {
 
         // Then
         XCTAssertEqual(names, [
-            "Blue Click",
-            "Brown Tactile",
-            "Red Linear",
-            "Deep Thock"
+            "Kailh Box White",
+            "Cherry MX Brown",
+            "Cherry MX Red",
+            "NovelKeys Cream"
         ])
     }
 
