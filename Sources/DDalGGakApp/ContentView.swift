@@ -14,7 +14,7 @@ struct ContentView: View {
             Divider().overlay(DDalGGakPalette.divider)
             profileList
             variationSlider
-            controlRow
+            ControlBar(coordinator: coordinator, updateController: updateController, showTuner: $showTuner, accent: selectedAccent)
             permissionStatus
             statusFooter
         }
@@ -59,92 +59,41 @@ struct ContentView: View {
 
     private var profileList: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text("Sound")
-                .font(.custom("Avenir Next", size: 10).weight(.heavy))
-                .foregroundStyle(DDalGGakPalette.tertiaryText)
-                .textCase(.uppercase)
+            Text("Sound").ddSectionLabel()
 
             ForEach(SoundProfileCatalog.builtIn) { profile in
-                profileButton(for: profile)
+                SwitchRow(profile: profile, isSelected: profile.id == coordinator.selectedProfileID) {
+                    coordinator.selectedProfileID = profile.id
+                }
             }
         }
     }
 
     private var variationSlider: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text("Variation")
-                .font(.custom("Avenir Next", size: 10).weight(.heavy))
-                .foregroundStyle(DDalGGakPalette.tertiaryText)
-                .textCase(.uppercase)
+            HStack {
+                Text("Variation").ddSectionLabel()
+                Spacer()
+                Text("\(Int((coordinator.variationIntensity * 100).rounded()))%")
+                    .font(.custom("Avenir Next", size: 11).weight(.bold))
+                    .monospacedDigit()
+                    .foregroundStyle(selectedAccent)
+            }
 
             HStack(spacing: 8) {
                 Text("Uniform")
                     .font(.custom("Avenir Next", size: 10))
                     .foregroundStyle(DDalGGakPalette.tertiaryText)
 
-                Slider(value: $coordinator.variationIntensity, in: 0...1, step: 0.1)
+                Slider(value: $coordinator.variationIntensity, in: 0...1, step: 0.25)
                     .tint(selectedAccent)
+                    .accessibilityLabel("Variation")
+                    .accessibilityValue("\(Int((coordinator.variationIntensity * 100).rounded())) percent")
 
                 Text("Organic")
                     .font(.custom("Avenir Next", size: 10))
                     .foregroundStyle(DDalGGakPalette.tertiaryText)
             }
-        }
-    }
-
-    private var controlRow: some View {
-        HStack(spacing: 8) {
-            Button {
-                coordinator.isEnabled = true
-                coordinator.startMonitoring()
-            } label: {
-                Label("Listen", systemImage: "play.fill")
-                    .frame(maxWidth: .infinity)
-            }
-            .buttonStyle(DDalGGakPrimaryButtonStyle(accent: selectedAccent))
-            .keyboardShortcut(.defaultAction)
-            .accessibilityHint("Starts global key monitoring for local keyboard sounds")
-
-            Button {
-                coordinator.stopMonitoring()
-                coordinator.isEnabled = false
-            } label: {
-                Image(systemName: "pause.fill")
-                    .frame(width: 36, height: 32)
-            }
-            .buttonStyle(DDalGGakIconButtonStyle())
-            .accessibilityLabel("Pause")
-
-            Button {
-                showTuner = true
-                if let url = URL(string: "ddalggak://sound-tuner") {
-                    NSWorkspace.shared.open(url)
-                }
-            } label: {
-                Image(systemName: "slider.horizontal.3")
-                    .frame(width: 36, height: 32)
-            }
-            .buttonStyle(DDalGGakIconButtonStyle())
-            .accessibilityLabel("Sound Tuner")
-
-            Button {
-                updateController.checkForUpdates()
-            } label: {
-                Image(systemName: "arrow.triangle.2.circlepath")
-                    .frame(width: 36, height: 32)
-            }
-            .buttonStyle(DDalGGakIconButtonStyle())
-            .disabled(!updateController.canCheckForUpdates)
-            .accessibilityLabel("Check for Updates")
-
-            Button {
-                NSApplication.shared.terminate(nil)
-            } label: {
-                Image(systemName: "power")
-                    .frame(width: 36, height: 32)
-            }
-            .buttonStyle(DDalGGakIconButtonStyle())
-            .accessibilityLabel("Quit DDalGGak")
         }
     }
 
@@ -157,18 +106,29 @@ struct ContentView: View {
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 7) {
-                Text(coordinator.permissionMessage)
+                Text(coordinator.needsKeyboardPermission
+                    ? "Allow DDalGGak in Accessibility and Input Monitoring to hear key sounds. Typed text is never stored."
+                    : coordinator.permissionMessage)
                     .font(.custom("Avenir Next", size: 11).weight(.medium))
                     .foregroundStyle(DDalGGakPalette.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if coordinator.needsKeyboardPermission {
-                    Button("Refresh permission") {
+                    Button {
                         coordinator.refreshPermission(promptIfNeeded: true)
+                    } label: {
+                        Text("Check permission")
+                            .font(.custom("Avenir Next", size: 11).weight(.heavy))
+                            .foregroundStyle(selectedAccent)
+                            .padding(.horizontal, 10)
+                            .frame(height: 24)
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                    .stroke(selectedAccent.opacity(0.55), lineWidth: 1)
+                            }
                     }
                     .buttonStyle(.plain)
-                    .font(.custom("Avenir Next", size: 11).weight(.heavy))
-                    .foregroundStyle(selectedAccent)
+                    .help("Re-check Accessibility and Input Monitoring permissions")
                     .accessibilityHint("Checks Accessibility and Input Monitoring permissions again")
                 }
             }
@@ -188,7 +148,7 @@ struct ContentView: View {
                 .frame(width: 7, height: 7)
                 .accessibilityHidden(true)
 
-            Text(coordinator.statusText)
+            Text(friendlyStatus)
                 .font(.custom("Avenir Next", size: 11).weight(.semibold))
                 .foregroundStyle(DDalGGakPalette.secondaryText)
                 .lineLimit(2)
@@ -197,69 +157,14 @@ struct ContentView: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Status")
-        .accessibilityValue(coordinator.statusText)
+        .accessibilityValue(friendlyStatus)
     }
 
     private var selectedAccent: Color {
-        accentColor(for: coordinator.selectedProfileID)
+        DDalGGakPalette.accent(for: coordinator.selectedProfileID)
     }
 
-    private func profileButton(for profile: SoundProfile) -> some View {
-        let isSelected = profile.id == coordinator.selectedProfileID
-        let accent = accentColor(for: profile.id)
-
-        return Button {
-            coordinator.selectedProfileID = profile.id
-        } label: {
-            HStack(spacing: 10) {
-                RoundedRectangle(cornerRadius: 2, style: .continuous)
-                    .fill(accent)
-                    .frame(width: 7, height: 28)
-                    .accessibilityHidden(true)
-
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(profile.displayName)
-                        .font(.custom("Avenir Next", size: 13).weight(.bold))
-                        .foregroundStyle(DDalGGakPalette.primaryText)
-
-                    Text(profile.summary)
-                        .font(.custom("Avenir Next", size: 10).weight(.medium))
-                        .foregroundStyle(DDalGGakPalette.tertiaryText)
-                        .lineLimit(1)
-                }
-
-                Spacer(minLength: 8)
-
-                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(isSelected ? accent : DDalGGakPalette.disabled)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, 9)
-            .padding(.vertical, 8)
-            .background(isSelected ? DDalGGakPalette.selectedRow : DDalGGakPalette.row, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            .overlay {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(isSelected ? accent.opacity(0.62) : DDalGGakPalette.hairline, lineWidth: 1)
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Select \(profile.displayName)")
-        .accessibilityValue(isSelected ? "Selected" : "Not selected")
-    }
-
-    private func accentColor(for profileID: String) -> Color {
-        switch profileID {
-        case "blue":
-            Color(red: 0.30, green: 0.68, blue: 1.0)
-        case "brown":
-            Color(red: 0.84, green: 0.54, blue: 0.30)
-        case "red":
-            Color(red: 1.0, green: 0.33, blue: 0.37)
-        case "thock":
-            Color(red: 0.56, green: 0.92, blue: 0.66)
-        default:
-            Color(red: 0.84, green: 0.88, blue: 0.92)
-        }
+    private var friendlyStatus: String {
+        coordinator.statusText == "Audio engine warm" ? "Ready · Low-latency engine" : coordinator.statusText
     }
 }

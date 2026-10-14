@@ -14,6 +14,25 @@ enum DDalGGakPalette {
     static let disabled = Color.white.opacity(0.24)
     static let warning = Color(red: 1.0, green: 0.70, blue: 0.34)
     static let ok = Color(red: 0.50, green: 0.92, blue: 0.62)
+    static let danger = Color(red: 1.0, green: 0.42, blue: 0.42)
+
+    static func accent(for profileID: String) -> Color {
+        switch profileID {
+        case "blue": Color(red: 0.30, green: 0.68, blue: 1.0)
+        case "brown": Color(red: 0.84, green: 0.54, blue: 0.30)
+        case "red": Color(red: 1.0, green: 0.33, blue: 0.37)
+        case "thock": Color(red: 0.56, green: 0.92, blue: 0.66)
+        default: Color(red: 0.84, green: 0.88, blue: 0.92)
+        }
+    }
+}
+
+extension View {
+    func ddSectionLabel() -> some View {
+        font(.custom("Avenir Next", size: 10).weight(.heavy))
+            .foregroundStyle(DDalGGakPalette.tertiaryText)
+            .textCase(.uppercase)
+    }
 }
 
 struct DDalGGakPrimaryButtonStyle: ButtonStyle {
@@ -32,14 +51,16 @@ struct DDalGGakPrimaryButtonStyle: ButtonStyle {
 }
 
 struct DDalGGakIconButtonStyle: ButtonStyle {
+    var tint: Color = Color.white.opacity(0.78)
+    var stroke: Color = DDalGGakPalette.hairline
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 12, weight: .bold))
-            .foregroundStyle(Color.white.opacity(configuration.isPressed ? 0.58 : 0.78))
+            .foregroundStyle(tint.opacity(configuration.isPressed ? 0.7 : 1.0))
             .background(DDalGGakPalette.recessed.opacity(configuration.isPressed ? 1.3 : 1.0), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: 9, style: .continuous)
-                    .stroke(DDalGGakPalette.hairline, lineWidth: 1)
+                    .stroke(stroke, lineWidth: 1)
             }
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .animation(.snappy(duration: 0.14), value: configuration.isPressed)
