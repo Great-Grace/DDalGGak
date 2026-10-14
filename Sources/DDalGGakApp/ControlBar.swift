@@ -34,10 +34,12 @@ struct ControlBar: View {
                 }
             }
 
-            iconButton("arrow.triangle.2.circlepath", label: "Check for Updates", help: "Check for updates") {
-                updateController.checkForUpdates()
+            if UpdateController.isEnabled {
+                iconButton("arrow.triangle.2.circlepath", label: "Check for Updates", help: "Check for updates") {
+                    updateController.checkForUpdates()
+                }
+                .disabled(!updateController.canCheckForUpdates)
             }
-            .disabled(!updateController.canCheckForUpdates)
 
             Rectangle()
                 .fill(DDalGGakPalette.divider)

@@ -89,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            dist/DDalGGak.zip \
+            dist/DDalGGak-*-macos-arm64.zip \
             dist/SHA256SUMS \
             --draft \
             --title "DDalGGak $GITHUB_REF_NAME" \

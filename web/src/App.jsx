@@ -25,7 +25,7 @@ export default function App() {
         <Hero t={t} onOpenGuide={() => setIsGuideOpen(true)} />
         <Story t={t} />
         <Specs t={t} />
-        <Pricing t={t} />
+        <Pricing t={t} onOpenGuide={() => setIsGuideOpen(true)} />
         <Faq t={t} />
       </main>
 

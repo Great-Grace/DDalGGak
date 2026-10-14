@@ -1,5 +1,22 @@
 # DDalGGak Distribution Notes
 
+## 판매자용: Buy Me a Coffee(BMC) 업로드 절차 (미서명 출시)
+
+이번 출시는 Apple Developer ID 서명·공증 없이(ad-hoc 서명) Apple Silicon 전용 zip으로 배포합니다. 자동 업데이트(Sparkle)는 비활성화되어 앱이 네트워크 요청을 보내지 않습니다.
+
+1. 릴리스 전 검증: `swift test`, `Scripts/security_check.sh`.
+2. 버전 지정 패키징: `DDALGGAK_VERSION=1.0.0 bash Scripts/package_app.sh`
+   - 결과: `dist/DDalGGak-1.0.0-macos-arm64.zip`, `dist/SHA256SUMS`
+3. 검증: `dist/DDalGGak.app/Contents/MacOS/DDalGGak --smoke`, `plutil -p dist/DDalGGak.app/Contents/Info.plist`에 `SUFeedURL`이 없는지 확인.
+4. BMC 상품 편집 화면에서 zip 파일을 상품 첨부 파일(디지털 다운로드)로 업로드합니다. 새 버전은 같은 상품의 첨부를 교체하거나 새 파일을 추가하고, 기존 구매자에게 이메일 또는 BMC 메시지로 안내합니다.
+5. 상품 설명에 반드시 기재: "macOS 14+ / Apple Silicon 전용, Apple 미서명 앱(첫 실행 시 승인 필요), 환불 조건".
+6. 다운로드한 첨부 파일로 새 Mac 사용자 계정 또는 다른 Mac에서 `Docs/Install.md` 절차를 한 번 직접 따라 해 봅니다.
+7. 웹 배포 시 `VITE_BUY_URL`, `VITE_SUPPORT_EMAIL`(지원 이메일, 설정하지 않으면 지원 링크가 숨겨짐)을 지정합니다.
+
+---
+
+## Background: Developer ID and notarization (future)
+
 DDalGGak is a local macOS utility. Before paid Apple Developer Program access is available, the project can produce local test artifacts, but it cannot produce a normal public macOS release that Gatekeeper recognizes as Developer ID signed and notarized.
 
 ## Public Distribution Requires Paid Apple Membership

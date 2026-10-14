@@ -6,6 +6,8 @@ DDalGGak plays local sounds in response to key-down events. It must stay local-o
 
 DDalGGak must not send keyboard activity, settings, profile choices, diagnostics, audio data, or any typed-character information to a network service. The app should have no runtime network dependency for normal operation.
 
+Updates: the bundled Sparkle auto-updater is disabled in the current release. It is never started, no feed URL is configured, and the app makes no network requests, including update checks. If auto-update is re-enabled later, this document and the website must be updated first, and update checks must not include keyboard activity or settings.
+
 Allowed local storage:
 
 - The selected sound profile.

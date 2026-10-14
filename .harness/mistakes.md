@@ -20,3 +20,8 @@
 - **원인:** 기본 `word-break: normal`로 모바일에서 "묵/직한"처럼 단어가 쪼개지고, 한글 버튼·라벨에 mono + 넓은 tracking을 써 가독성 저하.
 - **검증된 해결책:** body에 `word-break: keep-all; overflow-wrap: anywhere`. mono는 영문·수치 기술 라벨에만.
 - **재발 방지 수칙:** 웹 UI 변경 후 390px 모바일 캡처(iframe 래퍼, `.harness/runs/*/mw*.html`)로 한글 줄바꿈을 반드시 확인.
+
+## [2026-10-15] 랜딩 문구가 실제 제품보다 앞서감 (허위 표기)
+- **원인:** 웹이 Windows 지원, Universal(Intel), macOS 12+, 사운드팩 불러오기, 자동 업데이트를 약속했으나 코드·빌드에는 없었음. 결제 제품에서는 환불·신뢰 문제.
+- **검증된 해결책:** 문구를 `codesign/spctl/lipo/Package.swift/plutil`과 소스 grep 결과에 맞춰 정정, 미구현 기능 삭제.
+- **재발 방지 수칙:** 출시 전 "웹 약속 ↔ 빌드 산출물" 대조 점검을 반드시 수행. 새 기능 문구는 구현·검증 후에만 추가.

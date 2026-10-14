@@ -91,7 +91,7 @@ check_release_artifacts() {
   require_file Scripts/release_github.sh
   require_file Scripts/test_release_scripts.sh
   require_pattern 'codesign --force --deep --sign -' Scripts/package_app.sh
-  require_pattern 'shasum -a 256 DDalGGak.zip > SHA256SUMS' Scripts/package_app.sh
+  require_pattern 'shasum -a 256 "\$ZIP_NAME" > SHA256SUMS' Scripts/package_app.sh
   require_pattern 'simulate-key-count 100' Scripts/release_github.sh
   deny_pattern 'GH_TOKEN|GITHUB_TOKEN|secrets\.|gh release create' Scripts/release_github.sh
 }

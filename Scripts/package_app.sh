@@ -8,11 +8,12 @@ CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
 EXECUTABLE="$MACOS_DIR/DDalGGak"
-ZIP_PATH="$DIST_DIR/DDalGGak.zip"
 CHECKSUM_PATH="$DIST_DIR/SHA256SUMS"
 DDALGGAK_VERSION="${DDALGGAK_VERSION:-0.1.0}"
 DDALGGAK_BUILD_NUMBER="${DDALGGAK_BUILD_NUMBER:-1}"
 BUNDLE_IDENTIFIER="${BUNDLE_IDENTIFIER:-dev.local.ddalggak}"
+ZIP_NAME="DDalGGak-${DDALGGAK_VERSION}-macos-arm64.zip"
+ZIP_PATH="$DIST_DIR/$ZIP_NAME"
 
 validate_release_metadata() {
   [[ "$DDALGGAK_VERSION" =~ ^[0-9]+(\.[0-9]+){2}([-+][A-Za-z0-9.-]+)?$ ]] || {
@@ -31,7 +32,7 @@ validate_release_metadata() {
 
 cd "$ROOT_DIR"
 validate_release_metadata
-rm -rf "$APP_DIR" "$ZIP_PATH" "$CHECKSUM_PATH"
+rm -rf "$APP_DIR" "$DIST_DIR"/DDalGGak-*-macos-arm64.zip "$CHECKSUM_PATH"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 swift build -c release --product DDalGGak
@@ -74,8 +75,9 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
   <string>14.0</string>
   <key>LSUIElement</key>
   <true/>
-  <key>SUFeedURL</key>
-  <string>https://github.com/Great-Grace/DDalGGak/releases/latest/download/appcast.xml</string>
+  <!-- Sparkle auto-update is disabled for this release: no SUFeedURL, no automatic checks. -->
+  <key>SUEnableAutomaticChecks</key>
+  <false/>
   <key>NSInputMonitoringUsageDescription</key>
   <string>DDalGGak listens for key-down events only to play local keyboard sounds and does not store typed characters.</string>
   <key>NSHumanReadableCopyright</key>
@@ -92,7 +94,7 @@ PLIST
 
 codesign --force --deep --sign - "$APP_DIR" >/dev/null
 ditto -c -k --keepParent "$APP_DIR" "$ZIP_PATH"
-(cd "$DIST_DIR" && shasum -a 256 DDalGGak.zip > SHA256SUMS)
+(cd "$DIST_DIR" && shasum -a 256 "$ZIP_NAME" > SHA256SUMS)
 
 echo "app=$APP_DIR"
 echo "zip=$ZIP_PATH"

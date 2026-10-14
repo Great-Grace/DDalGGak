@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { X, ShieldAlert, CheckCircle2, Apple, Monitor } from 'lucide-react'
+import { X, ShieldAlert, Apple, Terminal } from 'lucide-react'
 
 export default function SecurityGuideModal({ isOpen, onClose, t }) {
   const closeRef = useRef(null)
@@ -51,40 +51,42 @@ export default function SecurityGuideModal({ isOpen, onClose, t }) {
           </div>
         </div>
 
-        {/* macOS Section */}
-        <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3.5">
+        {/* macOS 15+ */}
+        <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3">
           <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-slate-200">
             <Apple className="w-4 h-4 text-slate-300" />
             <span>{t.guide.macTitle}</span>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed font-sans">
-            {t.guide.macStep}
-          </p>
+          <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed break-keep">
+            {t.guide.mac15.map((step) => <li key={step}>{step}</li>)}
+          </ol>
         </div>
 
-        {/* Windows Section */}
+        {/* macOS 14 */}
+        <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3">
+          <div className="mb-1.5 text-sm font-semibold text-slate-200">{t.guide.mac14Title}</div>
+          <p className="text-xs text-slate-300 leading-relaxed break-keep">{t.guide.mac14}</p>
+        </div>
+
+        {/* Terminal */}
         <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-5">
-          <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-slate-200">
-            <Monitor className="w-4 h-4 text-slate-300" />
-            <span>{t.guide.winTitle}</span>
+          <div className="flex items-center gap-2 mb-1.5 text-sm font-semibold text-slate-200">
+            <Terminal className="w-4 h-4 text-slate-300" />
+            <span>{t.guide.advTitle}</span>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed font-sans">
-            {t.guide.winStep}
-          </p>
+          <p className="text-xs text-slate-400 mb-2 break-keep">{t.guide.advDesc}</p>
+          <code className="block overflow-x-auto whitespace-nowrap rounded-lg bg-black/50 px-3 py-2 font-mono text-[11px] text-emerald-300 select-all">
+            {t.guide.cmd}
+          </code>
         </div>
 
-        {/* Footer Guarantee */}
-        <div className="flex items-center justify-between pt-4 border-t border-[#1b2133]">
-          <div className="flex items-center gap-1.5 text-xs text-emerald-400">
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>100% Virus & Malware Free</span>
-          </div>
+        <div className="flex justify-end pt-4 border-t border-[#1b2133]">
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition"
           >
-            {t.guide.closeBtn || 'OK'}
+            {t.guide.closeBtn}
           </button>
         </div>
       </div>

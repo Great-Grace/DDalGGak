@@ -59,7 +59,7 @@ dist/DDalGGak.app/Contents/MacOS/DDalGGak \
 The package script writes:
 
 - `dist/DDalGGak.app`
-- `dist/DDalGGak.zip`
+- `dist/DDalGGak-<version>-macos-arm64.zip`
 - `dist/SHA256SUMS`
 
 ## GitHub Release Flow
@@ -67,7 +67,7 @@ The package script writes:
 The repository includes `.github/workflows/release.yml`.
 
 - Pull requests and pushes to `main` run tests, security checks, packaging, signature verification, and a packaged smoke test.
-- Tags matching `v*.*.*` create a draft GitHub Release with `DDalGGak.zip` and `SHA256SUMS`.
+- Tags matching `v*.*.*` create a draft GitHub Release with `DDalGGak-<version>-macos-arm64.zip` and `SHA256SUMS`.
 - GitHub artifacts are ad-hoc signed local-testing builds, not notarized production releases.
 
 Local release dry-run:
@@ -87,7 +87,8 @@ Scripts/release_github.sh --version v0.1.0
 DDalGGak is designed as a local-only app:
 
 - No runtime network dependency.
-- No remote analytics, telemetry, crash upload, sync, or updater.
+- No remote analytics, telemetry, crash upload, or sync.
+- Auto-update (Sparkle) is disabled in this release: the updater is never started and Info.plist has no `SUFeedURL`. New versions are announced to buyers by email or Buy Me a Coffee.
 - No typed-character storage.
 - No keypress history logs.
 - No repository secrets required by local packaging.

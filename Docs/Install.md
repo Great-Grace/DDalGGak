@@ -1,78 +1,61 @@
-# Installing DDalGGak
+# DDalGGak 설치 안내 (구매자용)
 
-This guide is for private/local installation from GitHub source.
+DDalGGak은 macOS 14 (Sonoma) 이상, Apple Silicon(M1 이상) Mac 전용입니다. Intel Mac과 Windows는 지원하지 않습니다.
 
-## Requirements
+## 1. 결제와 다운로드
 
-- macOS 14 or newer
-- Xcode or Xcode Command Line Tools
-- Git access to the private repository
+1. Buy Me a Coffee의 DDalGGak 상품 페이지에서 결제합니다.
+2. 결제 후 구매 완료 화면, 또는 이메일로 받은 링크에서 `DDalGGak-<버전>-macos-arm64.zip`을 내려받습니다.
 
-Install Xcode Command Line Tools if Swift is missing:
+## 2. 설치
 
-```sh
-xcode-select --install
-```
+1. 내려받은 zip을 더블클릭해 풉니다. `DDalGGak.app`이 나옵니다.
+2. `DDalGGak.app`을 `응용 프로그램(Applications)` 폴더로 옮깁니다.
 
-## Build And Install
+## 3. 첫 실행 승인 (Apple 미서명 앱)
 
-Clone the repository:
+DDalGGak은 Apple 개발자 서명·공증을 받지 않은 앱이라, 첫 실행 때 macOS가 경고를 띄웁니다. 한 번만 승인하면 됩니다.
 
-```sh
-git clone https://github.com/Great-Grace/DDalGGak.git
-cd DDalGGak
-```
+### macOS 15 Sequoia 이상
 
-Verify, package, and copy the app:
+1. `DDalGGak.app`을 열고, 경고가 뜨면 `완료`를 누릅니다.
+2. `시스템 설정 → 개인정보 보호 및 보안`으로 이동합니다.
+3. 아래쪽 보안 항목에서 `DDalGGak이(가) 차단되었습니다` 옆의 `그래도 열기`를 누르고 암호 또는 Touch ID로 확인합니다.
+4. 앱을 다시 열고 나오는 창에서 `열기`를 누릅니다.
 
-```sh
-swift test
-Scripts/security_check.sh
-Scripts/package_app.sh
-cp -R dist/DDalGGak.app /Applications/
-open /Applications/DDalGGak.app
-```
+### macOS 14 Sonoma
 
-## Enable macOS Permissions
+`DDalGGak.app`을 우클릭(또는 Control+클릭) → `열기` → 팝업에서 `열기`를 한 번 더 누릅니다.
 
-DDalGGak needs permission to observe global key-down events:
-
-1. Open `System Settings`.
-2. Go to `Privacy & Security`.
-3. Enable `DDalGGak` under `Accessibility`.
-4. Enable `DDalGGak` under `Input Monitoring`.
-5. Quit and reopen DDalGGak if macOS asks for a restart.
-
-The app listens for key-down events only to trigger local sound playback. It does not store typed characters.
-
-## Updating
-
-Pull the latest source, rebuild, and replace the app:
+### 터미널 사용자용
 
 ```sh
-git pull
-swift test
-Scripts/package_app.sh
-rm -rf /Applications/DDalGGak.app
-cp -R dist/DDalGGak.app /Applications/
-open /Applications/DDalGGak.app
+xattr -dr com.apple.quarantine /Applications/DDalGGak.app
 ```
 
-Older local settings from the previous app name are migrated into DDalGGak automatically the first time the new app loads settings.
+## 4. 권한 허용
 
-## Uninstalling
+DDalGGak은 키가 눌렸는지 감지해 소리를 내기 위해 권한이 필요합니다.
 
-Quit DDalGGak, then remove the app and local settings:
+1. `시스템 설정 → 개인정보 보호 및 보안 → 손쉬운 사용`에서 DDalGGak을 켭니다.
+2. `시스템 설정 → 개인정보 보호 및 보안 → 입력 모니터링`에서 DDalGGak을 켭니다.
+3. macOS가 요청하면 DDalGGak을 종료했다가 다시 엽니다.
 
-```sh
-rm -rf /Applications/DDalGGak.app
-rm -rf "$HOME/Library/Application Support/DDalGGak"
-```
+DDalGGak은 키가 눌렸다는 신호만 소리 재생에 사용하며, 입력한 글자를 저장하지 않습니다.
 
-To remove macOS permission entries, use `System Settings -> Privacy & Security` and remove DDalGGak from `Accessibility` and `Input Monitoring`.
+## 5. 문제 해결
 
-## Gatekeeper Note
+- 앱이 열리지 않고 "손상되었기 때문에 열 수 없습니다"가 뜸: 위 터미널 명령(`xattr`)을 실행한 뒤 다시 엽니다.
+- `그래도 열기` 버튼이 보이지 않음: 앱을 한 번 열어 경고를 띄운 직후에 `개인정보 보호 및 보안`을 다시 확인합니다.
+- 소리가 나지 않음: 손쉬운 사용과 입력 모니터링이 모두 켜져 있는지 확인하고, 앱을 종료 후 재실행합니다. 메뉴 막대 아이콘에서 일시정지 상태가 아닌지도 확인합니다.
+- 블루투스 이어폰에서 소리가 늦음: 블루투스 자체의 전송 지연입니다. 내장 스피커나 유선 이어폰을 권장합니다.
+- 새 버전: 이번 버전에는 자동 업데이트가 없습니다. 새 버전은 구매자에게 이메일 또는 BMC로 안내합니다. 기존 앱을 휴지통으로 옮기고 새 zip의 앱으로 교체하세요.
 
-The local package is ad-hoc signed for local testing. It is not Developer ID signed or notarized.
+## 6. 삭제
 
-For personal builds created on your own Mac, this is usually enough. For a public downloadable release, DDalGGak needs paid Apple Developer Program access for Developer ID signing and notarization.
+앱을 종료한 뒤 `응용 프로그램`의 `DDalGGak.app`을 휴지통으로 옮기고, 설정 폴더 `~/Library/Application Support/DDalGGak`을 지웁니다. 손쉬운 사용·입력 모니터링 목록에서도 DDalGGak을 제거하세요.
+
+## 7. 지원·환불
+
+- 실행되지 않으면 구매 이메일 또는 Buy Me a Coffee 메시지로 문의해 주세요. 지원 이메일 주소는 확정 후 이 문서와 웹사이트에 추가됩니다.
+- 환불(초안, 판매자 확정 전): 구매 후 7일 이내, macOS 14+ Apple Silicon에서 실행되지 않으면 전액 환불합니다.

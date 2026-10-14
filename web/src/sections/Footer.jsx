@@ -1,4 +1,4 @@
-import { BUY_URL, LOGO_SRC } from '../constants'
+import { BUY_URL, LOGO_SRC, SUPPORT_EMAIL } from '../constants'
 
 export default function Footer({ t }) {
   return (
@@ -9,6 +9,12 @@ export default function Footer({ t }) {
             <span>{t.footer.copy}</span>
           </div>
 
+          <div className="flex items-center gap-4">
+          {SUPPORT_EMAIL && (
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-slate-300 hover:text-white">
+              {t.footer.support}
+            </a>
+          )}
           <a
             href={BUY_URL}
             target="_blank"
@@ -17,6 +23,7 @@ export default function Footer({ t }) {
           >
             {t.footer.buyLink}
           </a>
+          </div>
         </div>
       </footer>
   )

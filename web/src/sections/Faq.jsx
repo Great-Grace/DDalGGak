@@ -1,4 +1,5 @@
 import { HelpCircle, ChevronDown } from 'lucide-react'
+import { SUPPORT_EMAIL } from '../constants'
 
 export default function Faq({ t }) {
   return (
@@ -23,6 +24,11 @@ export default function Faq({ t }) {
             </details>
           ))}
         </div>
+        {SUPPORT_EMAIL && (
+          <p className="mt-5 text-center text-sm">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-blue-400 hover:text-blue-300">{t.faq.support}</a>
+          </p>
+        )}
       </div>
     </section>
   )

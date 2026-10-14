@@ -1,7 +1,7 @@
 import { ArrowRight, Check } from 'lucide-react'
 import { BUY_URL } from '../constants'
 
-export default function Pricing({ t }) {
+export default function Pricing({ t, onOpenGuide }) {
   return (
         <section id="pricing" className="py-20 border-t border-[#1b202e] bg-[#090b12]/70 px-4 sm:px-6">
           <div className="max-w-3xl mx-auto">
@@ -56,6 +56,13 @@ export default function Pricing({ t }) {
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
                 </a>
               </div>
+
+              <p className="pt-4 text-xs text-amber-300/90 break-keep">
+                {t.pricing.unsignedNote}{' '}
+                <button type="button" onClick={onOpenGuide} className="underline underline-offset-2 hover:text-amber-200">
+                  ({t.pricing.unsignedLink})
+                </button>
+              </p>
 
               {/* Clean Feature Bullets */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-6 text-sm">

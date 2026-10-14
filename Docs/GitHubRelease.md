@@ -4,8 +4,8 @@ DDalGGak can be distributed through GitHub Releases as a private pre-distributio
 
 ## What Gets Published
 
-- `DDalGGak.zip`: a zipped `DDalGGak.app` bundle.
-- `SHA256SUMS`: checksum file for `DDalGGak.zip`.
+- `DDalGGak-<version>-macos-arm64.zip`: a zipped `DDalGGak.app` bundle (Apple Silicon).
+- `SHA256SUMS`: checksum file for the zip.
 
 The GitHub workflow builds the artifact from the tagged source, runs `swift test`, runs `Scripts/security_check.sh`, runs `Scripts/test_release_scripts.sh`, packages the app, verifies the ad-hoc signature, and creates a draft GitHub Release for tags that match `v*.*.*`.
 
@@ -50,7 +50,7 @@ Scripts/release_github.sh --version v0.1.0
 ```
 
 3. GitHub Actions will run the same gates and create a draft Release.
-4. Download `DDalGGak.zip` and verify:
+4. Download the zip and verify:
 
 ```sh
 shasum -a 256 -c SHA256SUMS
