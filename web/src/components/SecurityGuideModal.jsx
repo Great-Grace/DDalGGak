@@ -21,7 +21,7 @@ export default function SecurityGuideModal({ isOpen, onClose, t }) {
   if (!isOpen) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-fade-in">
       <div
         role="dialog"
         aria-modal="true"
@@ -42,7 +42,7 @@ export default function SecurityGuideModal({ isOpen, onClose, t }) {
 
         {/* Header */}
         <div className="flex items-start gap-3 mb-5 pr-8">
-          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 flex-shrink-0">
+          <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
             <ShieldAlert className="w-5 h-5" />
           </div>
           <div>

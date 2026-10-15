@@ -68,7 +68,7 @@ export default function Pricing({ t, onOpenGuide }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-6 text-sm">
                 {t.pricing.features.map((feat, idx) => (
                   <div key={idx} className="flex items-start gap-2.5 text-slate-300">
-                    <Check className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
+                    <Check className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
                     <span className="break-keep">{feat}</span>
                   </div>
                 ))}

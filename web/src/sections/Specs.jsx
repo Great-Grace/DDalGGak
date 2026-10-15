@@ -10,7 +10,7 @@ export default function Specs({ t }) {
 
         <dl className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
           {t.specs.highlights.map((h) => (
-            <div key={h.label} className="rounded-2xl p-5 sm:p-6 bg-gradient-to-b from-[#12151f] to-[#0b0d14] border border-white/[0.08] text-center">
+            <div key={h.label} className="rounded-2xl p-5 sm:p-6 bg-linear-to-b from-[#12151f] to-[#0b0d14] border border-white/[0.08] text-center">
               <dd className="font-mono font-black text-white leading-none order-1">
                 <span className="text-4xl sm:text-5xl tracking-tight">{h.val}</span>
                 <span className="ml-1 text-base sm:text-lg text-blue-400">{h.unit}</span>

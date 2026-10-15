@@ -166,7 +166,7 @@ export default function MechanicalDesk({ t }) {
 
       {/* Interactive Typing Test Line */}
       <div className="flex items-center gap-2 pt-2">
-        <div className="relative flex-grow">
+        <div className="relative grow">
           <input
             type="text"
             value={inputText}

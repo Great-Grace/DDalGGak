@@ -21,7 +21,7 @@ export default function App() {
 
       <Header t={t} onToggleLang={toggleLang} />
 
-      <main className="relative z-10 flex-grow">
+      <main className="relative z-10 grow">
         <Hero t={t} onOpenGuide={() => setIsGuideOpen(true)} />
         <Story t={t} />
         <Specs t={t} />

@@ -13,8 +13,8 @@ export default function Story({ t }) {
       <div className="max-w-5xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start">
           <div className="md:col-span-5 space-y-3">
-            <span className="font-mono text-xs font-bold tracking-widest text-blue-400 uppercase">{t.story.tag}</span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug break-keep">
+            <span className="block leading-6 font-mono text-xs font-bold tracking-widest text-blue-400 uppercase">{t.story.tag}</span>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-snug sm:leading-9 break-keep">
               {t.story.heading}
             </h2>
           </div>
@@ -24,7 +24,7 @@ export default function Story({ t }) {
           </div>
         </div>
 
-        <blockquote className="my-12 px-6 py-7 rounded-2xl border border-blue-500/25 bg-gradient-to-br from-blue-500/10 to-transparent text-center text-lg sm:text-xl font-semibold text-white leading-relaxed break-keep">
+        <blockquote className="my-12 px-6 py-7 rounded-2xl border border-blue-500/25 bg-linear-to-br from-blue-500/10 to-transparent text-center text-lg sm:text-xl font-semibold text-white leading-relaxed sm:leading-7 break-keep">
           {t.story.quote}
         </blockquote>
 

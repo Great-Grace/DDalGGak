@@ -12,14 +12,14 @@ export default function Hero({ t, onOpenGuide }) {
           </div>
 
           {/* Main Title: Bold & Direct */}
-          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-white max-w-4xl mx-auto">
+          <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] sm:leading-none text-white max-w-4xl mx-auto">
             <span className="block text-slate-300">{t.hero.titleLine1}</span>
-            <span className="block mt-1 bg-gradient-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
+            <span className="block mt-1 bg-linear-to-r from-white via-slate-100 to-slate-400 bg-clip-text text-transparent">
               {t.hero.titleLine2}
             </span>
           </h1>
 
-          <p className="mt-5 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-5 text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed sm:leading-6">
             {t.hero.subtitle}
           </p>
 
