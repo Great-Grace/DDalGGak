@@ -4,7 +4,8 @@
 - 프로젝트명: DDalGGak (딸깍)
 - 핵심 목적: 일반 키보드 및 랩탑 타이핑 시 실제 하이엔드 기계식 키보드의 타건음을 초저지연(0.8ms)으로 실시간 재생하는 오디오 엔진 및 고품질 웹 쇼케이스
 - 사용자/타깃: macOS & Windows 타이핑 애호가, 커스텀 키보드 마니아, 생산성 향상을 원하는 개발자/작가
-- 가격 모델: $2.00 1회 결제 평생 라이선스 (Buy Me a Coffee 디지털 상품 자동 발송 연동)
+- 가격 모델: $2.00 1회 결제 평생 라이선스. 결제는 Paddle Classic(Merchant of Record) 오버레이, 파일은 Paddle Download fulfillment 이메일로 전달 (2026-10-16 BMC에서 전환)
+- 웹 호스팅: Cloudflare Pages(무료, 상업 이용 가능). 런북: Docs/Distribution.md
 
 ## 2. Audio Engine Overhaul & Switch Assets
 - 스튜디오 실물 녹음 기반 무손실 기계식 스위치 사운드팩 구축 완료:
@@ -16,8 +17,10 @@
 - 웹 쇼케이스: Web Audio API 기반 오디오 버퍼 프리로드 및 스테레오 패닝(-0.22 ~ +0.22) + 60fps 오실로스코프 연동.
 
 ## 3. Verification & Build Commands
-- 빌드/테스트 검증:
-  - macOS 전체 유닛 테스트: `swift test` (BypassSandbox: true 권장) -> 35/35 테스트 100% 통과
-  - 앱 번들 패키징: `bash Scripts/package_app.sh` -> `dist/DDalGGak.app` (Resources/Sounds 포함)
-  - 바이너리 스모크 테스트: `./dist/DDalGGak.app/Contents/MacOS/DDalGGak --smoke` -> 정상 통과
-  - 웹 프로덕션 빌드: `cd web && npm run build` -> `web/dist` 정상 번들링 완료 (1.54s)
+- macOS: `swift test` (BypassSandbox) → 50 tests 통과 (2026-10-16)
+- 체크: `Scripts/security_check.sh`, `Scripts/test_release_scripts.sh`, `Scripts/verify_ui_simplicity.sh`
+- 패키징: `DDALGGAK_VERSION=x.y.z bash Scripts/package_app.sh` → `dist/DDalGGak.app`, zip, SHA256SUMS (Sparkle 없음)
+- 스모크: `dist/DDalGGak.app/Contents/MacOS/DDalGGak --smoke` → `missingSounds=0`이어야 함(번들 사운드 누락 시 exit 5)
+- UI 렌더: `--qa-window --qa-render-path <png>` + `Scripts/verify_dark_render.sh <png>`
+- 웹: `cd web && npm run lint && npm test && npm run build`; 배포는 `npm run build:release`(Paddle ID·판매자명·지원메일 없으면 실패)
+- 실측(2026-10-16): play() 예약 p95 0.009ms, 출력 노드 지연 1.4ms, 메모리 footprint 41MB(창 모드)
