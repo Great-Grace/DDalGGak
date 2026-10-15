@@ -1,12 +1,21 @@
+import AppKit
 import DDalGGakCore
-import DDalGGakMac
 import SwiftUI
+
+@MainActor
+final class DDalGGakAppDelegate: NSObject, NSApplicationDelegate {
+    // Lazy so `--smoke` and `--qa-window` exit before the audio engine starts.
+    lazy var coordinator = DDalGGakCoordinator()
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Menu bar content is only built when the menu opens, so start listening here.
+        coordinator.launch()
+    }
+}
 
 @main
 struct DDalGGakApp: App {
-    @StateObject private var coordinator = DDalGGakCoordinator()
-    @StateObject private var updateController = UpdateController()
-    @State private var showTuner = false
+    @NSApplicationDelegateAdaptor(DDalGGakAppDelegate.self) private var appDelegate
 
     init() {
         if let exitCode = SmokeCommand.runIfRequested() {
@@ -19,17 +28,18 @@ struct DDalGGakApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            ContentView(coordinator: coordinator, updateController: updateController, showTuner: $showTuner)
+            ContentView(coordinator: appDelegate.coordinator)
         } label: {
-            Label("DDalGGak", systemImage: coordinator.isEnabled ? "keyboard.fill" : "keyboard")
+            MenuBarIcon(coordinator: appDelegate.coordinator)
         }
         .menuBarExtraStyle(.window)
+    }
+}
 
-        Window("Sound Tuner", id: "sound-tuner") {
-            SoundTunerView()
-        }
-        .defaultSize(width: 420, height: 600)
-        .defaultPosition(.center)
-        .handlesExternalEvents(matching: Set(arrayLiteral: "sound-tuner"))
+private struct MenuBarIcon: View {
+    @ObservedObject var coordinator: DDalGGakCoordinator
+
+    var body: some View {
+        Label("DDalGGak", systemImage: coordinator.isEnabled ? "keyboard.fill" : "keyboard")
     }
 }

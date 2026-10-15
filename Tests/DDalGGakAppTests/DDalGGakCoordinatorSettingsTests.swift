@@ -33,6 +33,22 @@ final class DDalGGakCoordinatorSettingsTests: XCTestCase {
         XCTAssertEqual(store.savedSettings.last, DDalGGakSettings(selectedProfileID: "thock", isEnabled: false))
     }
 
+    func testGivenVolumeAndVariationChangesWhenCoordinatorSavesThenReloadedCoordinatorRestoresThem() throws {
+        // Given
+        let store = RecordingSettingsStore(settings: DDalGGakSettings(selectedProfileID: "red", isEnabled: false))
+        let coordinator = DDalGGakCoordinator(settingsStore: store, makeAudioEngine: { nil })
+
+        // When
+        coordinator.volume = 0.35
+        coordinator.variationIntensity = 1
+        let reloaded = DDalGGakCoordinator(settingsStore: store, makeAudioEngine: { nil })
+
+        // Then
+        XCTAssertEqual(reloaded.volume, 0.35)
+        XCTAssertEqual(reloaded.variationIntensity, 1)
+        XCTAssertFalse(reloaded.isMonitoring)
+    }
+
     func testGivenCorruptSettingsWhenCoordinatorLoadsThenUsesDefaultSettings() throws {
         // Given
         let store = RecordingSettingsStore(loadError: CocoaError(.fileReadCorruptFile))

@@ -1,20 +1,18 @@
 import AppKit
 import DDalGGakCore
-import DDalGGakMac
 import SwiftUI
 
 struct ContentView: View {
     @ObservedObject var coordinator: DDalGGakCoordinator
-    @ObservedObject var updateController: UpdateController
-    @Binding var showTuner: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             header
             Divider().overlay(DDalGGakPalette.divider)
             profileList
+            volumeSlider
             variationSlider
-            ControlBar(coordinator: coordinator, updateController: updateController, showTuner: $showTuner, accent: selectedAccent)
+            ControlBar(coordinator: coordinator, accent: selectedAccent)
             permissionStatus
             statusFooter
         }
@@ -69,28 +67,62 @@ struct ContentView: View {
         }
     }
 
+    private var volumeSlider: some View {
+        labeledSlider(
+            title: "Volume",
+            value: $coordinator.volume,
+            step: nil,
+            minLabel: Image(systemName: "speaker.fill"),
+            maxLabel: Image(systemName: "speaker.wave.3.fill")
+        )
+    }
+
     private var variationSlider: some View {
-        VStack(alignment: .leading, spacing: 7) {
+        labeledSlider(
+            title: "Variation",
+            value: $coordinator.variationIntensity,
+            step: 0.25,
+            minLabel: Text("Uniform"),
+            maxLabel: Text("Organic")
+        )
+        .help("Adds a slight random pitch and level change to every keystroke")
+    }
+
+    private func labeledSlider(
+        title: String,
+        value: Binding<Double>,
+        step: Double?,
+        minLabel: some View,
+        maxLabel: some View
+    ) -> some View {
+        let percent = Int((value.wrappedValue * 100).rounded())
+        return VStack(alignment: .leading, spacing: 7) {
             HStack {
-                Text("Variation").ddSectionLabel()
+                Text(title).ddSectionLabel()
                 Spacer()
-                Text("\(Int((coordinator.variationIntensity * 100).rounded()))%")
+                Text("\(percent)%")
                     .font(.custom("Avenir Next", size: 11).weight(.bold))
                     .monospacedDigit()
                     .foregroundStyle(selectedAccent)
             }
 
             HStack(spacing: 8) {
-                Text("Uniform")
+                minLabel
                     .font(.custom("Avenir Next", size: 10))
                     .foregroundStyle(DDalGGakPalette.tertiaryText)
 
-                Slider(value: $coordinator.variationIntensity, in: 0...1, step: 0.25)
-                    .tint(selectedAccent)
-                    .accessibilityLabel("Variation")
-                    .accessibilityValue("\(Int((coordinator.variationIntensity * 100).rounded())) percent")
+                Group {
+                    if let step {
+                        Slider(value: value, in: 0...1, step: step)
+                    } else {
+                        Slider(value: value, in: 0...1)
+                    }
+                }
+                .tint(selectedAccent)
+                .accessibilityLabel(title)
+                .accessibilityValue("\(percent) percent")
 
-                Text("Organic")
+                maxLabel
                     .font(.custom("Avenir Next", size: 10))
                     .foregroundStyle(DDalGGakPalette.tertiaryText)
             }
@@ -115,7 +147,7 @@ struct ContentView: View {
 
                 if coordinator.needsKeyboardPermission {
                     Button {
-                        coordinator.refreshPermission(promptIfNeeded: true)
+                        coordinator.retryPermission()
                     } label: {
                         Text("Check permission")
                             .font(.custom("Avenir Next", size: 11).weight(.heavy))
@@ -165,6 +197,6 @@ struct ContentView: View {
     }
 
     private var friendlyStatus: String {
-        coordinator.statusText == "Audio engine warm" ? "Ready · Low-latency engine" : coordinator.statusText
+        coordinator.statusText
     }
 }

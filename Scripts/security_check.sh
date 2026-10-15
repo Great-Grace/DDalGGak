@@ -76,6 +76,7 @@ deny_pattern() {
 }
 
 check_runtime_network_surface() {
+  deny_pattern 'Sparkle|SUFeedURL|SUPublicEDKey' Sources Package.swift Scripts/package_app.sh
   deny_pattern 'URLSession|Network\.|NWConnection|NWTCP|NWUDP|CFSocket|CFStream|GCDAsyncSocket|Darwin\.(socket|connect|bind|listen)\(|Glibc\.(socket|connect|bind|listen)\(' Sources Package.swift
 }
 

@@ -52,7 +52,8 @@ make_fixture() {
     "$fixture/.github/workflows" \
     "$fixture/Sources/DDalGGakApp" \
     "$fixture/Docs" \
-    "$fixture/Assets"
+    "$fixture/Assets" \
+    "$fixture/Sources/DDalGGakMac/Resources/Sounds/blue"
 
   cp "$ROOT_DIR/Scripts/package_app.sh" "$fixture/Scripts/package_app.sh"
   cp "$ROOT_DIR/Scripts/release_github.sh" "$fixture/Scripts/release_github.sh"
@@ -65,6 +66,7 @@ make_fixture() {
   cp "$ROOT_DIR/Docs/Privacy.md" "$fixture/Docs/Privacy.md"
   cp "$ROOT_DIR/Docs/GitHubRelease.md" "$fixture/Docs/GitHubRelease.md"
   printf 'icon' >"$fixture/Assets/DDalGGakIcon.icns"
+  printf 'wav' >"$fixture/Sources/DDalGGakMac/Resources/Sounds/blue/standard_01.wav"
 }
 
 make_stubs() {

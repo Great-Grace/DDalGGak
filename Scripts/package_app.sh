@@ -38,16 +38,9 @@ mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 swift build -c release --product DDalGGak
 cp ".build/release/DDalGGak" "$EXECUTABLE"
 
-# Embed Sparkle.framework
-SPARKLE_FRAMEWORK=$(find .build -name "Sparkle.framework" -path "*/release/*" | head -1)
-if [[ -n "$SPARKLE_FRAMEWORK" ]]; then
-  mkdir -p "$CONTENTS_DIR/Frameworks"
-  cp -R "$SPARKLE_FRAMEWORK" "$CONTENTS_DIR/Frameworks/"
-  # Add rpath so dyld can find the framework in Contents/Frameworks
-  install_name_tool -add_rpath "@loader_path/../Frameworks" "$EXECUTABLE"
-fi
 cp "$ROOT_DIR/Assets/DDalGGakIcon.icns" "$RESOURCES_DIR/DDalGGakIcon.icns"
-cp -R "$ROOT_DIR/Assets/Sounds" "$RESOURCES_DIR/Sounds"
+# Single source of truth for the switch recordings (also the SwiftPM resource used by `swift run`).
+cp -R "$ROOT_DIR/Sources/DDalGGakMac/Resources/Sounds" "$RESOURCES_DIR/Sounds"
 
 cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -75,13 +68,12 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
   <string>14.0</string>
   <key>LSUIElement</key>
   <true/>
-  <!-- Sparkle auto-update is disabled for this release: no SUFeedURL, no automatic checks. -->
-  <key>SUEnableAutomaticChecks</key>
-  <false/>
+  <key>LSApplicationCategoryType</key>
+  <string>public.app-category.utilities</string>
   <key>NSInputMonitoringUsageDescription</key>
   <string>DDalGGak listens for key-down events only to play local keyboard sounds and does not store typed characters.</string>
   <key>NSHumanReadableCopyright</key>
-  <string>Local testing build.</string>
+  <string>© 2026 DDalGGak. All rights reserved.</string>
 </dict>
 </plist>
 PLIST

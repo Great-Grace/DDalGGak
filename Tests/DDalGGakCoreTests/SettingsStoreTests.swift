@@ -41,6 +41,29 @@ final class SettingsStoreTests: XCTestCase {
         XCTAssertEqual(actual, expected)
     }
 
+    func testGivenSettingsFileWithoutNewerKeysWhenLoadingThenKeepsSavedChoicesAndDefaultsTheRest() throws {
+        // Given
+        let fileURL = temporaryFileURL()
+        try Data(#"{"selectedProfileID":"thock","isEnabled":false}"#.utf8).write(to: fileURL)
+        let store = JSONSettingsStore(fileURL: fileURL)
+
+        // When
+        let settings = try store.load()
+
+        // Then
+        XCTAssertEqual(settings.selectedProfileID, "thock")
+        XCTAssertFalse(settings.isEnabled)
+        XCTAssertEqual(settings.variationIntensity, DDalGGakSettings.defaultVariationIntensity)
+        XCTAssertEqual(settings.volume, DDalGGakSettings.defaultVolume)
+    }
+
+    func testGivenOutOfRangeValuesWhenCreatingSettingsThenClampsToUnitRange() {
+        let settings = DDalGGakSettings(selectedProfileID: "red", isEnabled: true, variationIntensity: 3, volume: -1)
+
+        XCTAssertEqual(settings.variationIntensity, 1)
+        XCTAssertEqual(settings.volume, 0)
+    }
+
     func testGivenLegacySettingsWhenNewSettingsAreMissingThenMigratesLegacySelection() throws {
         // Given
         let newURL = temporaryFileURL()

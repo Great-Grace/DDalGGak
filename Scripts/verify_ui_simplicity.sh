@@ -41,10 +41,11 @@ fi
 
 require_pattern 'DDalGGakPalette\.panel' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'Keyboard sounds' Sources/DDalGGakApp/ContentView.swift
-require_pattern 'Listen' Sources/DDalGGakApp/ContentView.swift
-require_pattern 'pause.fill' Sources/DDalGGakApp/ContentView.swift
-require_pattern 'power' Sources/DDalGGakApp/ContentView.swift
-require_pattern 'Refresh permission' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'Listen' Sources/DDalGGakApp/ControlBar.swift
+require_pattern 'pause.fill' Sources/DDalGGakApp/ControlBar.swift
+require_pattern 'power' Sources/DDalGGakApp/ControlBar.swift
+require_pattern 'Check permission' Sources/DDalGGakApp/ContentView.swift
+require_pattern 'Volume' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'statusText' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'selectedProfile' Sources/DDalGGakApp/ContentView.swift
 require_pattern 'frame\(width: 340\)' Sources/DDalGGakApp/ContentView.swift

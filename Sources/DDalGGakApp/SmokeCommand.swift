@@ -1,5 +1,6 @@
 import Foundation
 import DDalGGakCore
+import DDalGGakMac
 
 enum SmokeCommand {
     static func runIfRequested(arguments: [String] = CommandLine.arguments) -> Int? {
@@ -68,8 +69,26 @@ enum SmokeCommand {
             }
         }
 
-        print("DDalGGak smoke selectedProfile=\(summary.selectedProfile) sampleCount=\(summary.sampleCount) p95ScheduleMs=\(summary.p95ScheduleMs)")
+        let missingSounds = missingBundledSounds()
+        print("DDalGGak smoke selectedProfile=\(summary.selectedProfile) sampleCount=\(summary.sampleCount) p95ScheduleMs=\(summary.p95ScheduleMs) missingSounds=\(missingSounds.count)")
+        guard missingSounds.isEmpty else {
+            fputs("missing bundled sounds: \(missingSounds.joined(separator: ", "))\n", stderr)
+            return 5
+        }
         return summary.p95ScheduleMs <= 20 ? 0 : 4
+    }
+
+    /// The shipped app must play the studio recordings, never the synthesized fallback.
+    private static func missingBundledSounds() -> [String] {
+        let required = ["standard_01.wav", "spacebar.wav", "enterBackspace.wav", "modifier.wav"]
+        guard let directory = AVAudioEngineKeySoundPlayer.bundledSoundsDirectory() else {
+            return ["Sounds/"]
+        }
+        return SoundProfileCatalog.builtIn.flatMap { profile in
+            required
+                .map { "\(profile.id)/\($0)" }
+                .filter { !FileManager.default.fileExists(atPath: directory.appendingPathComponent($0).path) }
+        }
     }
 
     private static func value(after flag: String, in arguments: [String]) -> String? {

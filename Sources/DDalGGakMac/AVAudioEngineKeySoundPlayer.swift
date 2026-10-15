@@ -7,14 +7,32 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
         let category: KeyCategory
     }
 
+    /// One voice: a player node feeding a varispeed unit so each keystroke can get its own pitch.
+    private struct Voice {
+        let player: AVAudioPlayerNode
+        let varispeed: AVAudioUnitVarispeed
+    }
+
     public static let defaultVariantCount: Int = 6
 
+    /// Master level, 0...1. Applied to the mixer output.
+    public var volume: Float {
+        get { engine.mainMixerNode.outputVolume }
+        set { engine.mainMixerNode.outputVolume = max(0, min(1, newValue)) }
+    }
+
+    /// 0 (uniform) ... 1 (organic): per-keystroke pitch and gain jitter.
+    public var variationIntensity: Double = DDalGGakSettings.defaultVariationIntensity
+
+    /// Where the bundled switch recordings were found, or nil when playback falls back to synthesis.
+    public let soundsDirectory: URL?
+
     private let engine: AVAudioEngine
-    private let mixer: AVAudioMixerNode
-    private var pools: [PoolKey: [AVAudioPCMBuffer]]
-    private var poolIndices: [PoolKey: Int]
-    private var nextNodeIndex: Int
-    private var playerNodes: [AVAudioPlayerNode]
+    private var pools: [PoolKey: [AVAudioPCMBuffer]] = [:]
+    private var poolIndices: [PoolKey: Int] = [:]
+    private var voices: [Voice] = []
+    private var nextVoiceIndex = 0
+    private var randomGenerator = SystemRandomNumberGenerator()
 
     public init(
         profiles: [SoundProfile] = SoundProfileCatalog.builtIn,
@@ -22,78 +40,80 @@ public final class AVAudioEngineKeySoundPlayer: KeySoundPlaying {
         polyphony: Int = 16,
         variantsPerCategory: Int = defaultVariantCount
     ) throws {
-        self.engine = AVAudioEngine()
-        self.mixer = engine.mainMixerNode
-        self.pools = [:]
-        self.poolIndices = [:]
-        self.nextNodeIndex = 0
-        self.playerNodes = []
+        engine = AVAudioEngine()
+        soundsDirectory = Self.findSoundsDirectory()
 
         let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 1)!
-        let soundsDir = Self.findSoundsDirectory()
         for profile in profiles {
             for category in KeyCategory.allCases {
                 let key = PoolKey(profileID: profile.id, category: category)
-                let buffers = Self.loadBuffers(
+                pools[key] = Self.loadBuffers(
                     for: profile,
                     category: category,
                     format: format,
-                    soundsDir: soundsDir,
+                    soundsDir: soundsDirectory,
                     variantsPerCategory: variantsPerCategory
                 )
-                pools[key] = buffers
                 poolIndices[key] = 0
             }
         }
 
         for _ in 0..<max(1, polyphony) {
-            let node = AVAudioPlayerNode()
-            engine.attach(node)
-            engine.connect(node, to: mixer, format: format)
-            playerNodes.append(node)
+            let voice = Voice(player: AVAudioPlayerNode(), varispeed: AVAudioUnitVarispeed())
+            engine.attach(voice.player)
+            engine.attach(voice.varispeed)
+            engine.connect(voice.player, to: voice.varispeed, format: format)
+            engine.connect(voice.varispeed, to: engine.mainMixerNode, format: format)
+            voices.append(voice)
         }
 
         engine.prepare()
         try engine.start()
-        for node in playerNodes where !node.isPlaying {
-            node.play()
+        for voice in voices {
+            voice.player.play()
         }
+    }
+
+    /// The bundled recordings directory as the packaged app would find it.
+    public static func bundledSoundsDirectory() -> URL? {
+        findSoundsDirectory()
     }
 
     public func play(profile: SoundProfile, event: KeyPressEvent) {
-        guard !playerNodes.isEmpty else { return }
-
-        let key = PoolKey(profileID: profile.id, category: event.category)
-        if let buffers = pools[key], !buffers.isEmpty {
-            let index = poolIndices[key, default: 0] % buffers.count
-            poolIndices[key] = (index + 1) % buffers.count
-            schedule(buffer: buffers[index], pan: event.stereoPan)
-        } else {
-            let fallbackKey = PoolKey(profileID: profile.id, category: .standard)
-            guard let fallbackBuffers = pools[fallbackKey], !fallbackBuffers.isEmpty else { return }
-            let index = poolIndices[fallbackKey, default: 0] % fallbackBuffers.count
-            poolIndices[fallbackKey] = (index + 1) % fallbackBuffers.count
-            schedule(buffer: fallbackBuffers[index], pan: event.stereoPan)
-        }
+        let buffer = nextBuffer(profileID: profile.id, category: event.category)
+            ?? nextBuffer(profileID: profile.id, category: .standard)
+        guard let buffer else { return }
+        schedule(buffer: buffer, pan: event.stereoPan)
     }
 
     public func play(profile: SoundProfile) {
-        guard !playerNodes.isEmpty else { return }
-        let key = PoolKey(profileID: profile.id, category: .standard)
-        guard let buffers = pools[key], !buffers.isEmpty else { return }
+        guard let buffer = nextBuffer(profileID: profile.id, category: .standard) else { return }
+        schedule(buffer: buffer, pan: 0.0)
+    }
+
+    private func nextBuffer(profileID: String, category: KeyCategory) -> AVAudioPCMBuffer? {
+        let key = PoolKey(profileID: profileID, category: category)
+        guard let buffers = pools[key], !buffers.isEmpty else { return nil }
         let index = poolIndices[key, default: 0] % buffers.count
         poolIndices[key] = (index + 1) % buffers.count
-        schedule(buffer: buffers[index], pan: 0.0)
+        return buffers[index]
     }
 
     private func schedule(buffer: AVAudioPCMBuffer, pan: Float) {
-        let node = playerNodes[nextNodeIndex]
-        nextNodeIndex = (nextNodeIndex + 1) % playerNodes.count
-        node.pan = pan
-        if !node.isPlaying {
-            node.play()
+        guard !voices.isEmpty else { return }
+        let voice = voices[nextVoiceIndex]
+        nextVoiceIndex = (nextVoiceIndex + 1) % voices.count
+
+        let variation = PlaybackVariation.random(intensity: variationIntensity, using: &randomGenerator)
+        voice.varispeed.rate = variation.rate
+        voice.player.volume = variation.gain
+        voice.player.pan = pan
+        if !voice.player.isPlaying {
+            voice.player.play()
         }
-        node.scheduleBuffer(buffer, at: nil, options: .interruptsAtLoop)
+        // Voices are reused round-robin; cut off the (long silent) tail of the previous keystroke
+        // instead of queueing behind it so a new press always starts immediately.
+        voice.player.scheduleBuffer(buffer, at: nil, options: .interrupts)
     }
 
     private static func makeBuffer(waveform: Waveform, format: AVAudioFormat) -> AVAudioPCMBuffer {

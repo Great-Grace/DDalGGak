@@ -4,13 +4,42 @@ public struct DDalGGakSettings: Codable, Sendable, Equatable {
     public let selectedProfileID: String
     public let isEnabled: Bool
     public let variationIntensity: Double
+    public let volume: Double
 
-    public static let defaultValue = DDalGGakSettings(selectedProfileID: "blue", isEnabled: true, variationIntensity: 0.7)
+    public static let defaultVariationIntensity = 0.5
+    public static let defaultVolume = 0.8
+    public static let defaultValue = DDalGGakSettings(selectedProfileID: "blue", isEnabled: true)
 
-    public init(selectedProfileID: String, isEnabled: Bool, variationIntensity: Double = 0.7) {
+    public init(
+        selectedProfileID: String,
+        isEnabled: Bool,
+        variationIntensity: Double = defaultVariationIntensity,
+        volume: Double = defaultVolume
+    ) {
         self.selectedProfileID = selectedProfileID
         self.isEnabled = isEnabled
-        self.variationIntensity = max(0, min(1, variationIntensity))
+        self.variationIntensity = Self.clamp(variationIntensity)
+        self.volume = Self.clamp(volume)
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case selectedProfileID, isEnabled, variationIntensity, volume
+    }
+
+    /// Keys added after the first release are optional so older settings files keep the user's choices.
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.init(
+            selectedProfileID: try container.decode(String.self, forKey: .selectedProfileID),
+            isEnabled: try container.decode(Bool.self, forKey: .isEnabled),
+            variationIntensity: try container.decodeIfPresent(Double.self, forKey: .variationIntensity)
+                ?? Self.defaultVariationIntensity,
+            volume: try container.decodeIfPresent(Double.self, forKey: .volume) ?? Self.defaultVolume
+        )
+    }
+
+    private static func clamp(_ value: Double) -> Double {
+        value.isFinite ? max(0, min(1, value)) : 0
     }
 }
 

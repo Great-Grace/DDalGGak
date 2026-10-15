@@ -59,6 +59,13 @@ public final class GlobalKeyboardMonitor {
         heldKeyCodes.removeAll()
     }
 
+    private func reenableTap() {
+        heldKeyCodes.removeAll()
+        if let eventTap {
+            CGEvent.tapEnable(tap: eventTap, enable: true)
+        }
+    }
+
     private func handle(type: CGEventType, event: CGEvent) {
         let keyCode = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
         let osAutoRepeat = event.getIntegerValueField(.keyboardEventAutorepeat) != 0
@@ -101,7 +108,14 @@ public final class GlobalKeyboardMonitor {
         let monitor = Unmanaged<GlobalKeyboardMonitor>
             .fromOpaque(userInfo)
             .takeUnretainedValue()
-        monitor.handle(type: type, event: event)
+        switch type {
+        case .tapDisabledByTimeout, .tapDisabledByUserInput:
+            // macOS disables a tap that is slow or after secure input; without re-enabling it the
+            // app goes silent until relaunch.
+            monitor.reenableTap()
+        default:
+            monitor.handle(type: type, event: event)
+        }
         return Unmanaged.passUnretained(event)
     }
 }

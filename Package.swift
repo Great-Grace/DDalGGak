@@ -21,16 +21,13 @@ let package = Package(
             targets: ["DDalGGakApp"]
         )
     ],
-    dependencies: [
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
-    ],
     targets: [
         .target(
             name: "DDalGGakCore"
         ),
         .target(
             name: "DDalGGakMac",
-            dependencies: ["DDalGGakCore", .product(name: "Sparkle", package: "Sparkle")],
+            dependencies: ["DDalGGakCore"],
             resources: [
                 .copy("Resources")
             ],
