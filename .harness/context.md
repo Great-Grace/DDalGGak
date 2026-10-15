@@ -4,8 +4,9 @@
 - 프로젝트명: DDalGGak (딸깍)
 - 핵심 목적: 일반 키보드 및 랩탑 타이핑 시 실제 하이엔드 기계식 키보드의 타건음을 초저지연(0.8ms)으로 실시간 재생하는 오디오 엔진 및 고품질 웹 쇼케이스
 - 사용자/타깃: macOS & Windows 타이핑 애호가, 커스텀 키보드 마니아, 생산성 향상을 원하는 개발자/작가
-- 가격 모델: $2.00 1회 결제 평생 라이선스. 결제는 Paddle Classic(Merchant of Record) 오버레이, 파일은 Paddle Download fulfillment 이메일로 전달 (2026-10-16 BMC에서 전환)
-- 웹 호스팅: Cloudflare Pages(무료, 상업 이용 가능). 런북: Docs/Distribution.md
+- 가격 모델: $2.00 1회 결제 평생 라이선스. 결제는 Paddle Billing(Paddle.js v2, MoR) 오버레이. 파일은 Paddle이 전달하지 않으므로 Cloudflare Pages Function `/api/download?txn=`이 Paddle API로 결제 확인 후 zip 스트리밍 (2026-10-16 BMC→Billing 전환). sandbox 가격 pri_01ktn7ychhbc7ye6zc9vgsc639
+- 웹 호스팅: Cloudflare Pages 직접 업로드(`npm run deploy -- <ver>`, zip은 git 밖). 런북: Docs/Distribution.md
+- 함수 로컬 e2e: `wrangler pages dev dist --binding PADDLE_API_BASE=<stub>` 로 Paddle API 대체
 
 ## 2. Audio Engine Overhaul & Switch Assets
 - 스튜디오 실물 녹음 기반 무손실 기계식 스위치 사운드팩 구축 완료:

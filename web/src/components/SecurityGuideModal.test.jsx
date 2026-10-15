@@ -16,10 +16,12 @@ describe('SecurityGuideModal', () => {
 
     it(`[${lang}] shows the purchase banner only after checkout and always lists the permission steps`, () => {
       const before = text(<SecurityGuideModal isOpen onClose={() => {}} t={t} />)
-      const after = text(<SecurityGuideModal isOpen onClose={() => {}} t={t} hasPurchased />)
+      const after = text(<SecurityGuideModal isOpen onClose={() => {}} t={t} transactionId="txn_01k9ppwf885xk7azx0xgnp6kp1" />)
 
       expect(before).not.toContain(t.guide.purchasedTitle)
       expect(after).toContain(t.guide.purchasedTitle)
+      expect(after).toContain(t.guide.downloadBtn)
+      expect(after).toContain('txn_01k9ppwf885xk7azx0xgnp6kp1')
       expect(before).toContain(t.guide.permTitle)
       for (const step of t.guide.perm) expect(before).toContain(step)
     })

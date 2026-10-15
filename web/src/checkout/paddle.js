@@ -1,7 +1,7 @@
-import { PADDLE_PRODUCT_ID, PADDLE_SANDBOX, PADDLE_VENDOR_ID } from '../constants'
+import { PADDLE_CLIENT_TOKEN, PADDLE_PRICE_ID, PADDLE_SANDBOX } from '../constants'
 
-// Paddle Classic Paddle.js (v1). Loaded on first use so visitors who never buy load nothing from Paddle.
-const PADDLE_SCRIPT_URL = 'https://cdn.paddle.com/paddle/paddle.js'
+// Paddle Billing Paddle.js (v2). Loaded on first use so visitors who never buy load nothing from Paddle.
+const PADDLE_SCRIPT_URL = 'https://cdn.paddle.com/paddle/v2/paddle.js'
 
 let loadPromise = null
 let listener = null
@@ -21,9 +21,9 @@ function loadPaddle() {
         return
       }
       if (PADDLE_SANDBOX) Paddle.Environment.set('sandbox')
-      Paddle.Setup({
-        vendor: PADDLE_VENDOR_ID,
-        eventCallback: (data) => listener?.(data),
+      Paddle.Initialize({
+        token: PADDLE_CLIENT_TOKEN,
+        eventCallback: (event) => listener?.(event),
       })
       resolve(Paddle)
     }
@@ -39,18 +39,19 @@ function loadPaddle() {
 
 /**
  * Opens the Paddle overlay checkout.
- * onComplete fires once the overlay closes after a completed purchase
- * (Paddle emails the download link; we then show the install guide).
+ * onComplete(transactionId) fires on checkout.completed; the transaction ID unlocks /api/download.
  */
-export async function openCheckout({ onComplete } = {}) {
+export async function openCheckout({ onComplete, locale } = {}) {
   const Paddle = await loadPaddle()
-  let completed = false
-  listener = (data) => {
-    if (data?.event === 'Checkout.Complete') completed = true
-    if (data?.event === 'Checkout.Close') {
-      listener = null
-      if (completed) onComplete?.()
+  listener = (event) => {
+    if (event?.name === 'checkout.completed') {
+      const transactionId = event.data?.transaction_id
+      if (transactionId) onComplete?.(transactionId)
     }
+    if (event?.name === 'checkout.closed') listener = null
   }
-  Paddle.Checkout.open({ product: PADDLE_PRODUCT_ID })
+  Paddle.Checkout.open({
+    items: [{ priceId: PADDLE_PRICE_ID, quantity: 1 }],
+    settings: { displayMode: 'overlay', theme: 'dark', ...(locale ? { locale } : {}) },
+  })
 }

@@ -1,11 +1,11 @@
 const env = import.meta.env
 
-// Paddle Classic. Vendor and product IDs are public values (they appear in the page either way).
+// Paddle Billing. The client-side token (test_… / live_…) and price ID are public values.
 // Unset in local dev: the buy button renders disabled with a "coming soon" note.
-export const PADDLE_VENDOR_ID = Number(env.VITE_PADDLE_VENDOR_ID) || null
-export const PADDLE_PRODUCT_ID = Number(env.VITE_PADDLE_PRODUCT_ID) || null
-export const PADDLE_SANDBOX = env.VITE_PADDLE_ENV === 'sandbox'
-export const CHECKOUT_READY = Boolean(PADDLE_VENDOR_ID && PADDLE_PRODUCT_ID)
+export const PADDLE_CLIENT_TOKEN = env.VITE_PADDLE_CLIENT_TOKEN || ''
+export const PADDLE_PRICE_ID = env.VITE_PADDLE_PRICE_ID || ''
+export const PADDLE_SANDBOX = PADDLE_CLIENT_TOKEN.startsWith('test_')
+export const CHECKOUT_READY = Boolean(PADDLE_CLIENT_TOKEN && PADDLE_PRICE_ID)
 
 // Seller identity required by Paddle in the terms and privacy notice.
 export const SELLER_NAME = env.VITE_SELLER_NAME || 'DDalGGak'
@@ -16,3 +16,7 @@ export const PRICE_USD = '$2.00'
 
 export const LOGO_SRC = '/DDalGGakIcon.svg'
 export const LANG_STORAGE_KEY = 'ddalggak-lang'
+export const PURCHASE_STORAGE_KEY = 'ddalggak-transaction'
+
+/** Download endpoint (Cloudflare Pages Function) that verifies the Paddle transaction first. */
+export const downloadUrl = (transactionId) => `/api/download?txn=${encodeURIComponent(transactionId)}`

@@ -1,7 +1,7 @@
 import { ArrowRight, Check } from 'lucide-react'
-import { CHECKOUT_READY } from '../constants'
+import { CHECKOUT_READY, downloadUrl } from '../constants'
 
-export default function Pricing({ t, onOpenGuide, onBuy, checkoutStatus }) {
+export default function Pricing({ t, onOpenGuide, onBuy, checkoutStatus, transactionId }) {
   const isLoading = checkoutStatus === 'loading'
   return (
         <section id="pricing" className="py-20 border-t border-[#1b202e] bg-[#090b12]/70 px-4 sm:px-6">
@@ -60,6 +60,15 @@ export default function Pricing({ t, onOpenGuide, onBuy, checkoutStatus }) {
                   <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" aria-hidden="true" />
                 </button>
               </div>
+
+              {transactionId && (
+                <p className="pt-4 text-xs text-emerald-300 break-keep">
+                  {t.pricing.alreadyBought}{' '}
+                  <a href={downloadUrl(transactionId)} className="underline underline-offset-2 hover:text-emerald-200">
+                    {t.pricing.downloadAgain}
+                  </a>
+                </p>
+              )}
 
               {checkoutStatus === 'error' && (
                 <p role="alert" className="pt-4 text-xs text-rose-300 break-keep">{t.pricing.ctaError}</p>

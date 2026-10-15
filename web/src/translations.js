@@ -94,7 +94,7 @@ const BASE = {
       subtitle: "구독 유도 없음. 광고 없음. macOS 14 이상 Apple Silicon 전용.",
       price: "$2.00",
       period: "1회 결제 영구 소장",
-      badge: "이메일로 즉시 발송",
+      badge: "결제 즉시 다운로드",
       features: [
         "macOS 14 (Sonoma) 이상 · Apple Silicon(M1 이상) 전용",
         "4종 정통 스위치 사운드팩 (카일 박스백, 체리 갈축, 체리 적축, 노벨키즈 크림)",
@@ -105,7 +105,9 @@ const BASE = {
       ctaLoading: "결제창 여는 중…",
       ctaUnavailable: "결제 준비 중",
       ctaError: "결제창을 불러오지 못했습니다. 광고 차단기를 끄거나 잠시 후 다시 시도해 주세요.",
-      note: "결제는 Paddle이 처리하며, 결제 직후 이메일로 다운로드 링크(zip)를 보내 드립니다.",
+      note: "결제는 Paddle이 처리하며, 결제가 끝나면 이 페이지에서 바로 zip을 내려받습니다.",
+      alreadyBought: "이미 구매하셨나요?",
+      downloadAgain: "다시 다운로드",
       guarantee: "14일 환불 보장"
     },
     faq: {
@@ -114,7 +116,7 @@ const BASE = {
       items: [
         {
           q: "결제하면 파일은 어떻게 받나요?",
-          a: "결제가 끝나면 Paddle이 결제에 사용한 이메일로 영수증과 다운로드 링크를 보냅니다. zip을 풀어 DDalGGak.app을 응용 프로그램 폴더로 옮긴 뒤 '설치/보안 가이드'를 따라 실행하세요. 메일이 보이지 않으면 스팸함을 확인해 주세요."
+          a: "결제가 끝나면 이 페이지에 다운로드 버튼이 바로 나타납니다(영수증은 Paddle이 이메일로 보냅니다). zip을 풀어 DDalGGak.app을 응용 프로그램 폴더로 옮긴 뒤 '설치/보안 가이드'를 따라 실행하세요. 같은 브라우저에서는 가격 섹션의 '다시 다운로드'로 언제든 다시 받을 수 있고, 다른 기기라면 주문 번호를 지원 메일로 보내 주세요."
         },
         {
           q: "키보드로 친 비밀번호나 글자가 유출되진 않나요?",
@@ -232,7 +234,7 @@ const BASE = {
       subtitle: "No subscriptions. No advertisements. macOS 14+ on Apple Silicon only.",
       price: "$2.00",
       period: "One-Time Purchase",
-      badge: "INSTANT EMAIL DELIVERY",
+      badge: "INSTANT DOWNLOAD",
       features: [
         "macOS 14 (Sonoma) or later, Apple Silicon (M1 or later) only",
         "4 Built-in Studio Switch Soundpacks (Box White, MX Brown, MX Red, NK Cream)",
@@ -243,7 +245,9 @@ const BASE = {
       ctaLoading: "Opening checkout…",
       ctaUnavailable: "Checkout coming soon",
       ctaError: "Couldn't load checkout. Disable your ad blocker or try again in a moment.",
-      note: "Payment is handled by Paddle. The download link (zip) is emailed to you right after checkout.",
+      note: "Payment is handled by Paddle. The zip downloads right here as soon as checkout completes.",
+      alreadyBought: "Already bought?",
+      downloadAgain: "Download again",
       guarantee: "14-day money-back guarantee"
     },
     faq: {
@@ -252,7 +256,7 @@ const BASE = {
       items: [
         {
           q: "How do I download after payment?",
-          a: "Right after checkout, Paddle emails a receipt and download link to the address you paid with. Unzip it, move DDalGGak.app to the Applications folder, then follow the 'OS Security Guide'. If you don't see the email, check your spam folder."
+          a: "A download button appears on this page as soon as checkout completes (Paddle emails your receipt). Unzip it, move DDalGGak.app to the Applications folder, then follow the 'OS Security Guide'. In the same browser you can download again from the pricing section; on another device, email support with your order ID."
         },
         {
           q: "Does this log my passwords or what I type?",

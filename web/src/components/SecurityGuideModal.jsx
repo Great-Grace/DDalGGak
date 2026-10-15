@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { X, ShieldAlert, Apple, Terminal, MailCheck } from 'lucide-react'
+import { X, ShieldAlert, Apple, Terminal, Download } from 'lucide-react'
+import { downloadUrl } from '../constants'
 
-export default function SecurityGuideModal({ isOpen, onClose, t, hasPurchased = false }) {
+export default function SecurityGuideModal({ isOpen, onClose, t, transactionId = '' }) {
   const closeRef = useRef(null)
 
   useEffect(() => {
@@ -51,13 +52,20 @@ export default function SecurityGuideModal({ isOpen, onClose, t, hasPurchased = 
           </div>
         </div>
 
-        {hasPurchased && (
-          <div role="status" className="flex items-start gap-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 mb-3">
-            <MailCheck className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="text-xs leading-relaxed break-keep">
-              <p className="font-semibold text-emerald-200">{t.guide.purchasedTitle}</p>
-              <p className="mt-1 text-emerald-100/80">{t.guide.purchasedBody}</p>
-            </div>
+        {transactionId && (
+          <div role="status" className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 mb-3 text-xs leading-relaxed break-keep">
+            <p className="font-semibold text-emerald-200">{t.guide.purchasedTitle}</p>
+            <p className="mt-1 text-emerald-100/80">{t.guide.purchasedBody}</p>
+            <a
+              href={downloadUrl(transactionId)}
+              className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#04140c] text-sm font-bold transition"
+            >
+              <Download className="w-4 h-4" aria-hidden="true" />
+              {t.guide.downloadBtn}
+            </a>
+            <p className="mt-2 text-emerald-100/60">
+              {t.guide.orderLabel} <code className="font-mono select-all">{transactionId}</code>
+            </p>
           </div>
         )}
 

@@ -9,19 +9,35 @@ import Pricing from './sections/Pricing'
 import Faq from './sections/Faq'
 import Footer from './sections/Footer'
 import { openCheckout } from './checkout/paddle'
+import { PURCHASE_STORAGE_KEY } from './constants'
+
+function readSavedTransaction() {
+  try {
+    return window.localStorage.getItem(PURCHASE_STORAGE_KEY) || ''
+  } catch {
+    return ''
+  }
+}
 
 export default function App() {
-  const { t, toggleLang } = useLanguage()
+  const { lang, t, toggleLang } = useLanguage()
   const [isGuideOpen, setIsGuideOpen] = useState(false)
-  const [hasPurchased, setHasPurchased] = useState(false)
+  // Paddle transaction ID of this browser's purchase; it unlocks /api/download.
+  const [transactionId, setTransactionId] = useState(readSavedTransaction)
   const [checkoutStatus, setCheckoutStatus] = useState('idle') // idle | loading | error
 
   const handleBuy = useCallback(async () => {
     setCheckoutStatus('loading')
     try {
       await openCheckout({
-        onComplete: () => {
-          setHasPurchased(true)
+        locale: lang,
+        onComplete: (id) => {
+          setTransactionId(id)
+          try {
+            window.localStorage.setItem(PURCHASE_STORAGE_KEY, id)
+          } catch {
+            // storage unavailable: the download button still works for this visit
+          }
           setIsGuideOpen(true)
         },
       })
@@ -29,7 +45,7 @@ export default function App() {
     } catch {
       setCheckoutStatus('error')
     }
-  }, [])
+  }, [lang])
 
   return (
     <div className="min-h-screen bg-[#07080b] text-slate-100 flex flex-col font-sans selection:bg-blue-600 selection:text-white relative">
@@ -43,11 +59,11 @@ export default function App() {
         <Hero t={t} onOpenGuide={() => setIsGuideOpen(true)} />
         <Story t={t} />
         <Specs t={t} />
-        <Pricing t={t} onOpenGuide={() => setIsGuideOpen(true)} onBuy={handleBuy} checkoutStatus={checkoutStatus} />
+        <Pricing t={t} onOpenGuide={() => setIsGuideOpen(true)} onBuy={handleBuy} checkoutStatus={checkoutStatus} transactionId={transactionId} />
         <Faq t={t} />
       </main>
 
-      <SecurityGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} t={t} hasPurchased={hasPurchased} />
+      <SecurityGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} t={t} transactionId={transactionId} />
 
       <Footer t={t} />
     </div>

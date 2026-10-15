@@ -23,7 +23,9 @@ export const GUIDE = {
         "잠시 후 자동으로 소리가 납니다. 나지 않으면 앱을 종료 후 다시 엽니다."
       ],
       purchasedTitle: "구매해 주셔서 감사합니다!",
-      purchasedBody: "결제한 이메일로 다운로드 링크를 보냈습니다. 받은 zip을 풀고 아래 순서대로 설치하세요.",
+      purchasedBody: "아래 버튼으로 zip을 내려받아 풀고, 이어지는 순서대로 설치하세요. 이 브라우저에서는 가격 섹션에서 언제든 다시 받을 수 있고, 다른 기기에서 받으려면 아래 주문 번호를 지원 메일로 보내 주세요.",
+      downloadBtn: "DDalGGak 다운로드 (.zip)",
+      orderLabel: "주문 번호:",
       closeBtn: "닫기"
     },
     pricing: {
@@ -56,7 +58,9 @@ export const GUIDE = {
         "Sounds start automatically in a moment. If not, quit and reopen the app."
       ],
       purchasedTitle: "Thanks for your purchase!",
-      purchasedBody: "Your download link has been emailed to the address you paid with. Unzip it and follow the steps below.",
+      purchasedBody: "Download the zip below, unzip it, and follow the steps that follow. You can download again anytime from the pricing section in this browser; for another device, email support with the order ID below.",
+      downloadBtn: "Download DDalGGak (.zip)",
+      orderLabel: "Order ID:",
       closeBtn: "Close"
     },
     pricing: {

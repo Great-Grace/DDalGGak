@@ -1,41 +1,51 @@
 # DDalGGak Distribution Notes
 
-## 판매자용 출시 런북 (Paddle Classic + Cloudflare Pages, 미서명 출시)
+## 판매자용 출시 런북 (Paddle Billing + Cloudflare Pages, 미서명 출시)
 
 이번 출시는 Apple Developer ID 서명·공증 없이(ad-hoc 서명) Apple Silicon 전용 zip으로 배포합니다. 앱에는 자동 업데이트가 없고 네트워크 요청을 보내지 않습니다. 결제·세금·영수증·환불은 Merchant of Record인 Paddle이 처리합니다.
+
+Paddle Billing은 파일을 대신 전달하지 않으므로, 결제 완료 화면의 다운로드 버튼이 `/api/download?txn=txn_…`(Cloudflare Pages Function)을 호출하고, 함수가 Paddle API로 거래가 `paid`/`completed`이며 DDalGGak 가격인지 확인한 뒤에만 zip을 내려줍니다. zip 파일 경로(`/releases/…`)는 직접 접근하면 404입니다.
 
 ### 1. 앱 패키징
 
 1. 검증: `swift test`, `Scripts/security_check.sh`, `Scripts/test_release_scripts.sh`
-2. 버전 지정 패키징: `DDALGGAK_VERSION=1.0.0 bash Scripts/package_app.sh`
-   - 결과: `dist/DDalGGak-1.0.0-macos-arm64.zip`, `dist/SHA256SUMS`
+2. 버전 지정 패키징: `DDALGGAK_VERSION=1.0.0 bash Scripts/package_app.sh` → `dist/DDalGGak-1.0.0-macos-arm64.zip`
 3. `dist/DDalGGak.app/Contents/MacOS/DDalGGak --smoke` → `missingSounds=0`, exit 0 확인
-4. 다른 Mac 또는 새 사용자 계정에서 zip을 받아 `Docs/Install.md`를 처음부터 따라 해 봅니다(첫 실행 승인 → 권한 2개 → 소리).
+4. 다른 Mac 또는 새 사용자 계정에서 `Docs/Install.md`를 처음부터 따라 해 봅니다.
 
-### 2. Paddle Classic 상품 설정 (Seller Dashboard)
+### 2. Paddle Billing 설정
 
-1. Catalog → Products → 새 One-off Product `DDalGGak`, 가격 USD 2.00.
-2. Fulfillment: **Download** 선택 → zip 업로드(또는 다운로드 URL 지정). Paddle이 결제 직후 구매자에게 다운로드 링크 메일을 보냅니다. Paddle이 호스팅하는 파일 링크는 주문별로 인증되지 않으므로 링크가 공유될 수 있다는 점은 감수합니다($2 상품).
-3. 상품 ID와 Developer Tools → Authentication의 Vendor ID를 확인합니다. 이 두 값은 페이지에 노출되는 공개 값입니다. API 키는 웹에 쓰지 않습니다.
-4. Checkout 설정의 승인 도메인(Domain approval)에 배포 도메인을 등록하고 심사를 요청합니다. 심사는 HTTPS로 공개된 사이트에서 이용약관(`/terms/`)·개인정보처리방침(`/privacy/`)·환불 정책(`/refund/`)·가격을 확인합니다.
-5. 새 버전: 같은 상품의 파일을 교체하고, 기존 구매자에게는 Paddle 주문 목록의 이메일로 안내합니다.
+1. Catalog → Products: `DDalGGak`(pro_…), 가격 USD 2.00 one-time(pri_…).
+2. Developer tools → Authentication:
+   - **client-side token**(sandbox `test_…`, live `live_…`): 공개 값. `web/.env.production.local`의 `VITE_PADDLE_CLIENT_TOKEN`.
+   - **API key**(`pdl_sdbx_apikey_…` / `pdl_live_apikey_…`), 권한 `transaction.read`만: 비밀 값. Cloudflare에만 넣고 채팅·저장소에 두지 않습니다.
+3. Checkout settings → 기본 결제 링크(Default payment link)와 도메인 승인에 배포 도메인을 등록합니다. 승인 심사는 HTTPS 공개 사이트의 `/terms/`, `/privacy/`, `/refund/`, 가격을 확인합니다.
+4. sandbox와 live는 계정·ID·토큰이 모두 다릅니다. live 전환 시 상품/가격을 live 계정에 다시 만들고 값 4개(토큰, 가격 ID, API 키, `PADDLE_PRICE_ID`)를 모두 바꿉니다.
 
-### 3. 웹 배포 (Cloudflare Pages, 무료)
+### 3. 웹 배포 (Cloudflare Pages 직접 업로드, 무료)
 
-무료 플랜에서 상업적 사용이 허용되고 대역폭 제한이 없어 Cloudflare Pages를 기본으로 합니다(Vercel Hobby는 비상업 용도 전용, GitHub Pages는 비공개 저장소에서 유료).
+zip을 git에 넣지 않기 위해 로컬에서 빌드해 업로드합니다. 무료 플랜에서 상업적 사용이 허용되고 Functions도 포함됩니다(Vercel Hobby는 비상업 용도 전용, GitHub Pages는 비공개 저장소에서 유료).
 
-1. Cloudflare 대시보드 → Workers & Pages → Create → Pages → GitHub 저장소 `Great-Grace/DDalGGak` 연결.
-2. Build 설정: Root directory `web`, Build command `npm ci && npm run build:release`, Output directory `dist`, 환경변수 `NODE_VERSION=22`.
-3. 환경변수(Production): `web/.env.example`의 `VITE_PADDLE_VENDOR_ID`, `VITE_PADDLE_PRODUCT_ID`, `VITE_SELLER_NAME`(법적 이름), `VITE_SUPPORT_EMAIL`. 하나라도 비어 있으면 `build:release`가 실패해 잘못된 배포를 막습니다.
-4. Preview 환경에서는 Paddle Sandbox 계정 ID와 `VITE_PADDLE_ENV=sandbox`, `ALLOW_SANDBOX=1`로 결제 흐름을 먼저 시험합니다.
-5. 배포 후 `/`, `/terms/`, `/privacy/`, `/refund/`가 200으로 열리는지, 구매 버튼이 Paddle 결제창을 여는지 확인합니다. 응답 헤더는 `web/public/_headers`에 있습니다.
+1. 최초 1회: `cd web && npx wrangler login`
+2. `web/.env.production.local`에 `VITE_PADDLE_CLIENT_TOKEN`, `VITE_PADDLE_PRICE_ID`, `VITE_SELLER_NAME`, `VITE_SUPPORT_EMAIL` 입력(git 무시됨, 형식은 `web/.env.example`).
+3. Pages 프로젝트 `ddalggak` → Settings → Variables and Secrets(Production/Preview 각각):
+   - `PADDLE_API_KEY`(Secret), `PADDLE_PRICE_ID`, `DOWNLOAD_FILE=DDalGGak-1.0.0-macos-arm64.zip`
+4. 배포: `npm run deploy -- 1.0.0` (sandbox 토큰으로 미리보기: `ALLOW_SANDBOX=1 npm run deploy -- 1.0.0 --branch preview`)
+   - `build:release`가 공개 값 누락이나 sandbox 토큰의 프로덕션 배포를 막습니다.
+5. 배포 후 확인: `/`, `/terms/`, `/privacy/`, `/refund/` 200, `/releases/<zip>` 404, `/api/download?txn=txn_00000000000000000000000000` 404.
 
-### 4. 결제→실행 최종 점검
+### 4. 결제→실행 최종 점검 (sandbox)
 
-1. Sandbox에서 결제 → 결제창을 닫으면 사이트에 "구매 완료 + 설치 가이드"가 뜨는지 확인.
-2. Paddle 다운로드 메일 수신 → zip 다운로드 → 설치 → 첫 실행 승인 → 권한 → 타이핑 시 소리.
-3. Paddle 대시보드에서 sandbox 주문 환불 처리까지 한 번 실행.
-4. Live 값으로 교체 후 실제 $2 결제 1회 → 본인 환불로 마무리.
+1. 미리보기 URL에서 구매 → Paddle 테스트 카드로 결제 → 완료 화면에 다운로드 버튼과 주문 번호가 뜨는지 확인.
+2. 다운로드 → 설치 → 첫 실행 승인 → 입력 모니터링 → 타이핑 시 소리.
+3. 새로고침 후 가격 섹션의 `다시 다운로드`가 동작하는지 확인.
+4. Paddle 대시보드에서 sandbox 거래 환불까지 한 번 처리.
+5. live 값으로 교체 후 실제 $2 결제 1회 → 본인 환불로 마무리.
+
+### 알려진 한계
+
+- 환불된 거래도 다운로드는 계속 가능합니다(Paddle에서 거래 상태는 completed로 유지되고 환불은 별도 adjustment). $2 상품이라 감수합니다.
+- 다른 기기에서 다시 받으려면 주문 번호가 필요합니다. 지원 메일로 받은 주문 번호는 `/api/download?txn=<주문 번호>` 링크로 보내 주면 됩니다.
 
 ---
 
