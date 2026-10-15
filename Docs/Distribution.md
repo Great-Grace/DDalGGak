@@ -20,7 +20,8 @@ Paddle Billing은 파일을 대신 전달하지 않으므로, 결제 완료 화�
    - **client-side token**(sandbox `test_…`, live `live_…`): 공개 값. `web/.env.production.local`의 `VITE_PADDLE_CLIENT_TOKEN`.
    - **API key**(`pdl_sdbx_apikey_…` / `pdl_live_apikey_…`), 권한 `transaction.read`만: 비밀 값. Cloudflare에만 넣고 채팅·저장소에 두지 않습니다.
 3. Checkout settings → 기본 결제 링크(Default payment link)와 도메인 승인에 배포 도메인을 등록합니다. 승인 심사는 HTTPS 공개 사이트의 `/terms/`, `/privacy/`, `/refund/`, 가격을 확인합니다.
-4. sandbox와 live는 계정·ID·토큰이 모두 다릅니다. live 전환 시 상품/가격을 live 계정에 다시 만들고 값 4개(토큰, 가격 ID, API 키, `PADDLE_PRICE_ID`)를 모두 바꿉니다.
+4. 로컬 결제 시험: `web/.env.sandbox.local`(sandbox 토큰·가격) → `cd web && npm run dev:sandbox` → 테스트 카드 `4242 4242 4242 4242`. 출시 값은 `web/.env.production.local`(live 가격 `pri_01ktn7…`).
+5. sandbox와 live는 계정·ID·토큰이 모두 다릅니다. live 전환 시 상품/가격을 live 계정에 다시 만들고 값 4개(토큰, 가격 ID, API 키, `PADDLE_PRICE_ID`)를 모두 바꿉니다.
 
 ### 3. 웹 배포 (Cloudflare Pages 직접 업로드, 무료)
 

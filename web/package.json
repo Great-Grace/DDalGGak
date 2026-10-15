@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "test": "vitest run",
-    "deploy": "bash scripts/deploy.sh"
+    "deploy": "bash scripts/deploy.sh",
+    "dev:sandbox": "vite --mode sandbox",
+    "build:sandbox": "vite build --mode sandbox"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",
