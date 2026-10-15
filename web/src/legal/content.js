@@ -1,0 +1,87 @@
+import { POLICY_UPDATED, PRICE_USD, SELLER_NAME, SUPPORT_EMAIL } from '../constants'
+
+// Policy text for Paddle domain review: names the seller, names Paddle as Merchant of Record,
+// and offers a 14-day refund window with no qualifiers.
+const contactKo = SUPPORT_EMAIL ? `${SUPPORT_EMAIL} 또는 ` : ''
+const contactEn = SUPPORT_EMAIL ? `${SUPPORT_EMAIL} or ` : ''
+
+export const LEGAL = {
+  ko: {
+    back: '← 딸깍 홈으로',
+    updated: `최종 수정일: ${POLICY_UPDATED}`,
+    langToggle: 'EN',
+    terms: {
+      title: '이용약관',
+      sections: [
+        ['판매자', `딸깍(DDalGGak, 이하 "앱")은 ${SELLER_NAME}(이하 "판매자")이 제작·판매합니다.`],
+        ['결제와 판매 대행', '주문 처리와 결제는 온라인 리셀러이자 판매 대행자(Merchant of Record)인 Paddle.com이 담당합니다. 결제, 세금, 영수증, 환불은 Paddle을 통해 처리되며 구매 시 Paddle의 구매자 약관(paddle.com/legal/checkout-buyer-terms)이 함께 적용됩니다.'],
+        ['상품과 가격', `앱은 ${PRICE_USD}(세금 별도일 수 있음) 1회 결제로 구매하는 macOS용 소프트웨어입니다. 구독이 아니며 추가 결제가 없습니다.`],
+        ['라이선스', '구매자는 본인이 사용하는 Mac에 앱을 설치해 개인적·상업적 용도로 기간 제한 없이 사용할 수 있습니다. 앱이나 다운로드 파일을 재판매·재배포하거나 다른 사람과 공유할 수 없습니다.'],
+        ['지원 환경', 'macOS 14 Sonoma 이상, Apple Silicon(M1 이상) Mac에서 동작합니다. 앱은 Apple 개발자 서명·공증을 받지 않았으므로 첫 실행 시 사용자의 승인이 필요하며, 소리를 내기 위해 손쉬운 사용·입력 모니터링 권한이 필요합니다.'],
+        ['업데이트', '새 버전이 나오면 구매 시 사용한 이메일로 안내할 수 있으나, 특정 기능 추가나 업데이트 제공 기간을 보장하지 않습니다. 앱에는 자동 업데이트 기능이 없습니다.'],
+        ['환불', '구매 후 14일 이내에는 이유와 관계없이 전액 환불됩니다. 자세한 내용은 환불 정책을 확인하세요.'],
+        ['보증의 제한', '앱은 "있는 그대로" 제공됩니다. 관련 법률이 허용하는 범위에서 판매자는 앱 사용으로 발생한 간접적·부수적 손해에 책임을 지지 않으며, 판매자의 책임은 구매자가 지불한 금액을 한도로 합니다. 소비자의 법정 권리는 이 조항으로 제한되지 않습니다.'],
+        ['문의', `${contactKo}Paddle 주문 지원(paddle.net)으로 문의해 주세요.`],
+      ],
+    },
+    privacy: {
+      title: '개인정보처리방침',
+      sections: [
+        ['개인정보처리자', `이 방침은 ${SELLER_NAME}이 운영하는 딸깍 웹사이트와 macOS 앱에 적용됩니다.`],
+        ['앱이 처리하는 정보', '앱은 소리를 내기 위해 키가 눌렸다는 신호(키 코드)만 기기 안에서 사용합니다. 입력한 글자, 키 입력 기록, 클립보드, 화면, 창 제목을 저장하거나 전송하지 않습니다. 선택한 스위치·볼륨 같은 설정만 Mac의 ~/Library/Application Support/DDalGGak에 저장됩니다. 앱은 네트워크 통신, 분석, 광고, 오류 보고 기능이 없습니다.'],
+        ['웹사이트', '이 웹사이트는 자체 쿠키나 분석 도구를 사용하지 않습니다. 구매 버튼을 누르면 Paddle 결제창(Paddle.js)이 로드되며, Paddle이 결제 처리와 사기 방지를 위해 쿠키를 사용할 수 있습니다. 선택한 언어만 브라우저의 localStorage에 저장됩니다. 웹 폰트는 Google Fonts에서 불러오며, 이 과정에서 Google이 IP 주소 등 접속 정보를 받을 수 있습니다.'],
+        ['결제 정보', '결제는 Merchant of Record인 Paddle이 처리합니다. 이름, 이메일, 결제 수단, 국가 등 결제 정보는 Paddle이 수집하고 Paddle 개인정보처리방침(paddle.com/legal/privacy)에 따라 처리합니다. 판매자는 주문 확인과 고객 지원을 위해 Paddle로부터 구매자 이메일과 주문 정보를 받으며, 카드 번호는 받지 않습니다.'],
+        ['이용 목적과 보관', '구매자 이메일과 주문 정보는 주문 확인, 다운로드·업데이트 안내, 고객 지원, 환불 처리, 법적 의무 이행에만 사용하며 판매하지 않습니다. 법령상 보관 의무 기간 동안 보관 후 삭제합니다.'],
+        ['이용자의 권리', `개인정보 열람·정정·삭제를 요청하려면 ${contactKo}Paddle 주문 지원(paddle.net)으로 연락해 주세요.`],
+      ],
+    },
+    refund: {
+      title: '환불 정책',
+      sections: [
+        ['14일 환불 보장', '구매 후 14일 이내에는 이유와 관계없이 전액 환불을 요청할 수 있습니다.'],
+        ['요청 방법', `Paddle 주문 지원(paddle.net)에서 주문을 찾아 환불을 요청하거나, 결제 영수증 이메일의 링크를 이용하세요.${SUPPORT_EMAIL ? ` ${SUPPORT_EMAIL}로 연락하셔도 됩니다.` : ''}`],
+        ['처리', '환불은 Merchant of Record인 Paddle이 원래 결제 수단으로 처리합니다. 카드사·은행에 따라 반영까지 며칠이 걸릴 수 있습니다.'],
+        ['14일 이후', '14일이 지난 뒤에도 앱이 지원 환경(macOS 14 이상, Apple Silicon)에서 정상 동작하지 않으면 지원 메일로 알려 주세요. 사안별로 검토합니다.'],
+      ],
+    },
+  },
+  en: {
+    back: '← Back to DDalGGak',
+    updated: `Last updated: ${POLICY_UPDATED}`,
+    langToggle: 'KO',
+    terms: {
+      title: 'Terms of Service',
+      sections: [
+        ['Seller', `DDalGGak (the "App") is made and sold by ${SELLER_NAME} (the "Seller").`],
+        ['Merchant of Record', 'Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns. Paddle\'s Checkout Buyer Terms (paddle.com/legal/checkout-buyer-terms) also apply to your purchase.'],
+        ['Product and price', `The App is macOS software sold for a one-time payment of ${PRICE_USD} (taxes may apply). It is not a subscription and has no further charges.`],
+        ['License', 'You may install and use the App on Macs you use, for personal or commercial purposes, without time limit. You may not resell, redistribute, or share the App or its download.'],
+        ['Requirements', 'The App runs on macOS 14 Sonoma or later on Apple Silicon (M1 or later) Macs. It is not signed or notarized by Apple, so the first launch requires your approval, and it needs the Accessibility and Input Monitoring permissions to play sounds.'],
+        ['Updates', 'New versions may be announced to the email used for purchase, but no specific features or update period are guaranteed. The App has no automatic updater.'],
+        ['Refunds', 'You can get a full refund for any reason within 14 days of purchase. See the Refund Policy.'],
+        ['Disclaimer', 'The App is provided "as is". To the extent permitted by law, the Seller is not liable for indirect or incidental damages, and the Seller\'s total liability is limited to the amount you paid. Nothing here limits your statutory consumer rights.'],
+        ['Contact', `Contact ${contactEn}Paddle order support at paddle.net.`],
+      ],
+    },
+    privacy: {
+      title: 'Privacy Policy',
+      sections: [
+        ['Controller', `This policy covers the DDalGGak website and macOS app operated by ${SELLER_NAME}.`],
+        ['What the app processes', 'To play sounds, the app uses only the signal that a key was pressed (the key code), on your Mac. It does not store or transmit typed characters, keystroke history, clipboard, screen content, or window titles. Only settings such as your selected switch and volume are saved, in ~/Library/Application Support/DDalGGak. The app has no networking, analytics, advertising, or crash reporting.'],
+        ['Website', 'This website sets no cookies of its own and uses no analytics. Pressing the buy button loads Paddle checkout (Paddle.js), which may use cookies for payment processing and fraud prevention. Only your language choice is kept in your browser\'s localStorage. Web fonts load from Google Fonts, which may receive connection data such as your IP address.'],
+        ['Payments', 'Payments are processed by Paddle, the Merchant of Record. Paddle collects billing details such as name, email, payment method, and country and handles them under its privacy policy (paddle.com/legal/privacy). The Seller receives your email and order details from Paddle for order confirmation and support, never your card number.'],
+        ['Use and retention', 'Buyer email and order details are used only to confirm orders, announce downloads and updates, provide support, process refunds, and meet legal obligations. They are never sold, and are deleted after any legally required retention period.'],
+        ['Your rights', `To access, correct, or delete your data, contact ${contactEn}Paddle order support at paddle.net.`],
+      ],
+    },
+    refund: {
+      title: 'Refund Policy',
+      sections: [
+        ['14-day money-back guarantee', 'You can request a full refund for any reason within 14 days of purchase.'],
+        ['How to request', `Find your order at paddle.net and request a refund, or use the link in your receipt email.${SUPPORT_EMAIL ? ` You can also email ${SUPPORT_EMAIL}.` : ''}`],
+        ['Processing', 'Refunds are issued by Paddle, the Merchant of Record, to your original payment method. Your bank or card issuer may take a few days to show it.'],
+        ['After 14 days', 'If the App stops working on a supported setup (macOS 14+, Apple Silicon) after 14 days, email support and we will review it case by case.'],
+      ],
+    },
+  },
+}

@@ -63,13 +63,13 @@ const BASE = {
         },
         {
           num: "02",
-          title: "체감 지연율 제로 (0.8ms)",
-          desc: "손가락이 키에 닿는 순간 소리가 즉시 귀에 꽂힙니다. OS 커널 레벨의 네이티브 오디오 버퍼로 밀림 현상을 완전히 없앴습니다."
+          title: "누르는 즉시 (재생 예약 0.8ms 미만)",
+          desc: "키 입력부터 재생 예약까지 0.8ms 미만. 미리 메모리에 올려 둔 녹음을 macOS CoreAudio로 바로 재생해 빠르게 쳐도 소리가 밀리지 않습니다."
         },
         {
           num: "03",
           title: "100% 로컬 동작",
-          desc: "15MB 이하의 가벼운 메모리. 키 입력과 설정을 어디에도 전송하지 않으며, 입력한 텍스트를 디스크에 기록하지 않습니다."
+          desc: "50MB 미만의 가벼운 네이티브 앱. 키 입력과 설정을 어디에도 전송하지 않으며, 입력한 텍스트를 디스크에 기록하지 않습니다."
         }
       ]
     },
@@ -79,13 +79,13 @@ const BASE = {
       subtitle: "마케팅용 미사여구 대신 날것의 엔지니어링 숫자로 투명하게 공개합니다.",
       items: [
         { label: "오디오 샘플링", val: "44.1kHz 16-Bit Studio Uncompressed PCM" },
-        { label: "합성 지연시간", val: "0.8ms (macOS CoreAudio 링 버퍼)" },
+        { label: "재생 예약 지연", val: "0.8ms 미만 (키 입력 → CoreAudio 재생 예약, 출력 장치 지연 별도)" },
         { label: "스테레오 패닝", val: "키보드 65% 키코드 기반 5단계 바이노럴 공간 분할" },
         { label: "반복 타건 제어", val: "물리 키 누름 홀드 시 머신건 소리 원천 차단 (HeldKey Tracker)" },
-        { label: "메모리 풋프린트", val: "< 15 MB RAM (Idle CPU 0.0%)" },
+        { label: "메모리 풋프린트", val: "< 50 MB (대기 중 CPU 약 0%)" },
         { label: "네트워크 통신", val: "0 Byte (키 입력과 설정을 전송하지 않음, 트래커/분석 도구 없음)" },
         { label: "플랫폼 호환성", val: "macOS 14 (Sonoma) 이상 / Apple Silicon(M1 이상) 전용" },
-        { label: "라이선스 형태", val: "$2.00 1회 결제 (구독 없음, 새 버전은 구매자에게 이메일 또는 BMC로 안내)" }
+        { label: "라이선스 형태", val: "$2.00 1회 결제 (구독 없음, 새 버전은 구매 이메일로 안내)" }
       ]
     },
     pricing: {
@@ -94,16 +94,19 @@ const BASE = {
       subtitle: "구독 유도 없음. 광고 없음. macOS 14 이상 Apple Silicon 전용.",
       price: "$2.00",
       period: "1회 결제 영구 소장",
-      badge: "즉시 다운로드",
+      badge: "이메일로 즉시 발송",
       features: [
         "macOS 14 (Sonoma) 이상 · Apple Silicon(M1 이상) 전용",
         "4종 정통 스위치 사운드팩 (카일 박스백, 체리 갈축, 체리 적축, 노벨키즈 크림)",
-        "스위치 튜너 (볼륨, 피치 지터, 스테레오 패닝 조절)",
-        "새 버전은 구매자에게 이메일 또는 BMC로 안내"
+        "볼륨 · 변화(피치/음량 지터) 조절, 키 위치별 스테레오 패닝",
+        "14일 이내 이유 불문 전액 환불"
       ],
-      cta: "Buy Me a Coffee로 $2 구매하기",
-      note: "결제 후 Buy Me a Coffee 구매 완료 화면과 이메일에서 zip 파일을 받습니다.",
-      guarantee: "결제는 Buy Me a Coffee에서 처리됩니다."
+      cta: "$2 결제하고 바로 받기",
+      ctaLoading: "결제창 여는 중…",
+      ctaUnavailable: "결제 준비 중",
+      ctaError: "결제창을 불러오지 못했습니다. 광고 차단기를 끄거나 잠시 후 다시 시도해 주세요.",
+      note: "결제는 Paddle이 처리하며, 결제 직후 이메일로 다운로드 링크(zip)를 보내 드립니다.",
+      guarantee: "14일 환불 보장"
     },
     faq: {
       tag: "NO-BULLSHIT FAQ",
@@ -111,7 +114,7 @@ const BASE = {
       items: [
         {
           q: "결제하면 파일은 어떻게 받나요?",
-          a: "Buy Me a Coffee 결제 후 구매 완료 화면과 이메일로 안내되는 링크에서 DDalGGak zip 파일을 내려받습니다. zip을 풀어 DDalGGak.app을 응용 프로그램 폴더로 옮기세요."
+          a: "결제가 끝나면 Paddle이 결제에 사용한 이메일로 영수증과 다운로드 링크를 보냅니다. zip을 풀어 DDalGGak.app을 응용 프로그램 폴더로 옮긴 뒤 '설치/보안 가이드'를 따라 실행하세요. 메일이 보이지 않으면 스팸함을 확인해 주세요."
         },
         {
           q: "키보드로 친 비밀번호나 글자가 유출되진 않나요?",
@@ -119,17 +122,22 @@ const BASE = {
         },
         {
           q: "블루투스 이어폰으로도 쓸 만한가요?",
-          a: "물론 작동합니다. 다만 에어팟 등 블루투스 기기 자체의 무선 전송 지연(약 80~120ms)이 존재하므로, 기계식 키보드의 0.8ms 칼박자 반응성을 100% 누리시려면 노트북 내장 스피커나 유선 이어폰을 추천합니다."
+          a: "물론 작동합니다. 다만 에어팟 등 블루투스 기기 자체의 무선 전송 지연(약 80~120ms)이 존재하므로, 가장 즉각적인 반응을 원하시면 노트북 내장 스피커나 유선 이어폰을 추천합니다."
         },
         {
           q: "실행이 안 되면?",
-          a: "Apple 미서명 앱이라 첫 실행 때 승인이 필요합니다. 상단의 '설치/보안 가이드'를 먼저 확인해 주세요. 그래도 실행되지 않으면 구매 이메일 또는 BMC 메시지로 문의해 주세요. 환불: 구매 후 7일 이내, macOS 14+ Apple Silicon에서 실행되지 않으면 전액 환불합니다."
+          a: "Apple 미서명 앱이라 첫 실행 때 승인이 필요하고, 소리가 나려면 '손쉬운 사용'과 '입력 모니터링' 권한도 필요합니다. 상단의 '설치/보안 가이드'를 따라 해 보시고, 그래도 안 되면 지원 메일로 알려 주세요. 구매 후 14일 이내라면 이유와 관계없이 전액 환불됩니다(환불 정책 참고)."
         }
       ]
     },
     footer: {
       copy: "© 2026 딸깍 (DDalGGak). 키보드를 좋아하는 사람들을 위해 정성껏 만들었습니다.",
-      buyLink: "Buy Me a Coffee에서 $2 구매"
+      buyLink: "$2 구매하기",
+      terms: "이용약관",
+      privacy: "개인정보처리방침",
+      refund: "환불 정책",
+      legalLabel: "약관 및 정책",
+      mor: "주문 처리와 결제는 온라인 리셀러이자 판매 대행자(Merchant of Record)인 Paddle.com이 담당하며, 고객 서비스 문의와 환불도 Paddle을 통해 처리됩니다."
     }
   },
   en: {
@@ -184,7 +192,7 @@ const BASE = {
       heading: "You can't bring a 4-pound brass clacker into an open office.",
       p1: "We adore custom mechanical keyboards. But lugging a heavy aluminum board into a quiet cafe or a shared library is ridiculous — and your coworkers will probably hate you.",
       p2: "So we built DDalGGak. It's a featherlight native micro-app that injects the exact mechanical sensation — the tactile leaf snap, lubed POM stem friction, and deep bottom-out thud — directly into your ears as you type on any laptop keyboard.",
-      quote: "“No 500MB Electron wrapper. No monthly subscription. Just a tiny, honest 15MB native instrument you keep forever.”",
+      quote: "“No 500MB Electron wrapper. No monthly subscription. Just a small, honest native instrument you keep forever.”",
       points: [
         {
           num: "01",
@@ -193,13 +201,13 @@ const BASE = {
         },
         {
           num: "02",
-          title: "Sub-millisecond speed (0.8ms)",
-          desc: "Audio fires the precise microsecond your finger touches the key cap. Powered by macOS CoreAudio and low-latency ring buffers."
+          title: "Instant response (under 0.8ms to schedule)",
+          desc: "Under 0.8ms from key press to scheduled playback. Pre-loaded recordings play straight through macOS CoreAudio, so fast typing never lags behind."
         },
         {
           num: "03",
-          title: "100% Offline & Zero Battery Drain",
-          desc: "Under 15MB RAM footprint. Zero network sockets. Your keystrokes never leave your volatile RAM, ever."
+          title: "100% Offline & Light on Battery",
+          desc: "Native app under 50MB of memory. Zero network sockets. Your keystrokes never leave your volatile RAM, ever."
         }
       ]
     },
@@ -209,13 +217,13 @@ const BASE = {
       subtitle: "No marketing fluff. Just raw, verifiable engineering numbers.",
       items: [
         { label: "Audio Sampling", val: "44.1kHz 16-Bit Studio Uncompressed PCM" },
-        { label: "Synth Latency", val: "0.8ms (macOS CoreAudio ring buffer)" },
+        { label: "Scheduling Latency", val: "Under 0.8ms (key press → CoreAudio playback scheduled; output device latency extra)" },
         { label: "Stereo Spatial", val: "5-Zone Binaural Keycode Panning across stereo field" },
         { label: "Key-Repeat Logic", val: "Physical key-hold repeat suppression (HeldKey Tracker)" },
-        { label: "Memory Footprint", val: "< 15 MB RAM (0.0% Idle CPU)" },
+        { label: "Memory Footprint", val: "< 50 MB (≈0% idle CPU)" },
         { label: "Network Access", val: "0 Bytes (Keystrokes and settings are never transmitted; no tracking or analytics)" },
         { label: "Compatibility", val: "macOS 14 (Sonoma) or later / Apple Silicon (M1 or later) only" },
-        { label: "License Model", val: "$2.00 one-time (no subscription; new versions announced to buyers by email or BMC)" }
+        { label: "License Model", val: "$2.00 one-time (no subscription; new versions announced by purchase email)" }
       ]
     },
     pricing: {
@@ -224,16 +232,19 @@ const BASE = {
       subtitle: "No subscriptions. No advertisements. macOS 14+ on Apple Silicon only.",
       price: "$2.00",
       period: "One-Time Purchase",
-      badge: "INSTANT DOWNLOAD",
+      badge: "INSTANT EMAIL DELIVERY",
       features: [
         "macOS 14 (Sonoma) or later, Apple Silicon (M1 or later) only",
         "4 Built-in Studio Switch Soundpacks (Box White, MX Brown, MX Red, NK Cream)",
-        "Real-time Sound Tuner (Volume, Pitch Jitter, Stereo Width)",
-        "New versions announced to buyers by email or BMC"
+        "Volume and variation (pitch/level jitter) controls, per-key stereo panning",
+        "14-day no-questions-asked refund"
       ],
-      cta: "Get Lifetime License on Buy Me a Coffee ($2)",
-      note: "After checkout you get the zip from the Buy Me a Coffee confirmation page and by email.",
-      guarantee: "Payment is processed by Buy Me a Coffee."
+      cta: "Buy for $2 and download",
+      ctaLoading: "Opening checkout…",
+      ctaUnavailable: "Checkout coming soon",
+      ctaError: "Couldn't load checkout. Disable your ad blocker or try again in a moment.",
+      note: "Payment is handled by Paddle. The download link (zip) is emailed to you right after checkout.",
+      guarantee: "14-day money-back guarantee"
     },
     faq: {
       tag: "NO-BULLSHIT FAQ",
@@ -241,7 +252,7 @@ const BASE = {
       items: [
         {
           q: "How do I download after payment?",
-          a: "After paying on Buy Me a Coffee, download the DDalGGak zip from the confirmation page or the link in your email. Unzip it and move DDalGGak.app to the Applications folder."
+          a: "Right after checkout, Paddle emails a receipt and download link to the address you paid with. Unzip it, move DDalGGak.app to the Applications folder, then follow the 'OS Security Guide'. If you don't see the email, check your spam folder."
         },
         {
           q: "Does this log my passwords or what I type?",
@@ -249,17 +260,22 @@ const BASE = {
         },
         {
           q: "Does it work well with Bluetooth headphones?",
-          a: "Yes, but Bluetooth inherently has a ~80-120ms wireless transmission delay. For the true zero-latency (0.8ms) mechanical sensation, laptop built-in speakers or wired headphones are recommended."
+          a: "Yes, but Bluetooth inherently has a ~80-120ms wireless transmission delay. For the most immediate response, laptop built-in speakers or wired headphones are recommended."
         },
         {
           q: "What if it won't launch?",
-          a: "The app is not Apple-signed, so the first launch needs your approval. Check the 'OS Security Guide' at the top first. If it still won't run, contact us via your purchase email or a BMC message. Refund: full refund within 7 days of purchase if it does not run on macOS 14+ Apple Silicon."
+          a: "The app is not Apple-signed, so the first launch needs your approval, and sound requires the Accessibility and Input Monitoring permissions. Follow the 'OS Security Guide' at the top; if it still doesn't work, email support. Within 14 days of purchase you can get a full refund for any reason (see the Refund Policy)."
         }
       ]
     },
     footer: {
       copy: "© 2026 DDalGGak (딸깍). Crafted with pride for people who love the sound of typing.",
-      buyLink: "Buy on Buy Me a Coffee ($2)"
+      buyLink: "Buy for $2",
+      terms: "Terms",
+      privacy: "Privacy",
+      refund: "Refunds",
+      legalLabel: "Legal",
+      mor: "Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns."
     }
   }
 }

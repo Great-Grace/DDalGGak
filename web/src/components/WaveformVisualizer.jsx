@@ -263,7 +263,7 @@ export default function WaveformVisualizer({ currentSwitch }) {
           SW_PROFILE // {currentSwitch.toUpperCase()}
         </div>
         <div className="absolute bottom-2 right-3 pointer-events-none text-[9px] font-mono text-slate-500">
-          LATENCY // 0.8MS (SUB-PERCEPTUAL)
+          SCHEDULE // &lt;0.8MS
         </div>
       </div>
     </div>

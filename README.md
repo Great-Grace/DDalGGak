@@ -88,7 +88,7 @@ DDalGGak is designed as a local-only app:
 
 - No runtime network dependency.
 - No remote analytics, telemetry, crash upload, or sync.
-- Auto-update (Sparkle) is disabled in this release: the updater is never started and Info.plist has no `SUFeedURL`. New versions are announced to buyers by email or Buy Me a Coffee.
+- No auto-updater is bundled (Sparkle was removed; `Scripts/security_check.sh` rejects it). New versions are announced to buyers by email.
 - No typed-character storage.
 - No keypress history logs.
 - No repository secrets required by local packaging.

@@ -1,7 +1,8 @@
 import { ArrowRight, Check } from 'lucide-react'
-import { BUY_URL } from '../constants'
+import { CHECKOUT_READY } from '../constants'
 
-export default function Pricing({ t, onOpenGuide }) {
+export default function Pricing({ t, onOpenGuide, onBuy, checkoutStatus }) {
+  const isLoading = checkoutStatus === 'loading'
   return (
         <section id="pricing" className="py-20 border-t border-[#1b202e] bg-[#090b12]/70 px-4 sm:px-6">
           <div className="max-w-3xl mx-auto">
@@ -46,16 +47,23 @@ export default function Pricing({ t, onOpenGuide }) {
                   </div>
                 </div>
 
-                <a
-                  href={BUY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto px-8 py-4 rounded-xl btn-cta text-sm sm:text-base text-center break-keep flex items-center justify-center gap-2 group"
+                <button
+                  type="button"
+                  onClick={onBuy}
+                  disabled={!CHECKOUT_READY || isLoading}
+                  aria-busy={isLoading}
+                  className="w-full sm:w-auto px-8 py-4 rounded-xl btn-cta text-sm sm:text-base text-center break-keep flex items-center justify-center gap-2 group disabled:opacity-60 disabled:cursor-not-allowed"
                 >
-                  <span className="break-keep">{t.pricing.cta}</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" />
-                </a>
+                  <span className="break-keep">
+                    {!CHECKOUT_READY ? t.pricing.ctaUnavailable : isLoading ? t.pricing.ctaLoading : t.pricing.cta}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition" aria-hidden="true" />
+                </button>
               </div>
+
+              {checkoutStatus === 'error' && (
+                <p role="alert" className="pt-4 text-xs text-rose-300 break-keep">{t.pricing.ctaError}</p>
+              )}
 
               <p className="pt-4 text-xs text-amber-300/90 break-keep">
                 {t.pricing.unsignedNote}{' '}
@@ -77,7 +85,9 @@ export default function Pricing({ t, onOpenGuide }) {
               {/* Note & Security Guarantee */}
               <div className="mt-7 pt-5 border-t border-[#1b202e] flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-2 text-center sm:text-left">
                 <span>{t.pricing.note}</span>
-                <span className="text-emerald-400">{t.pricing.guarantee}</span>
+                <a href="/refund/" className="text-emerald-400 hover:text-emerald-300 underline-offset-2 hover:underline">
+                  {t.pricing.guarantee}
+                </a>
               </div>
             </div>
           </div>

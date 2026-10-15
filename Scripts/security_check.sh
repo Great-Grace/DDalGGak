@@ -117,7 +117,8 @@ check_github_workflow_surface() {
 
   while IFS= read -r line; do
     case "$line" in
-      *'uses: actions/checkout@v6.0.2'*) ;;
+      *'uses: actions/checkout@v7.0.1'*) ;;
+      *'uses: actions/setup-node@v7.0.0'*) ;;
       *) fail "workflow action is not on the reviewed allowlist: $line" ;;
     esac
   done < <(search_pattern 'uses:' .github/workflows/release.yml || true)

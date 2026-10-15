@@ -1,6 +1,5 @@
 import { ArrowRight, ShieldAlert, Volume2 } from 'lucide-react'
 import MechanicalDesk from '../components/MechanicalDesk'
-import { BUY_URL } from '../constants'
 
 export default function Hero({ t, onOpenGuide }) {
   return (
@@ -26,9 +25,7 @@ export default function Hero({ t, onOpenGuide }) {
           {/* Hero CTAs */}
           <div className="mt-7 mb-10 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
-              href={BUY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#pricing"
               className="w-full sm:w-auto px-7 py-3.5 rounded-xl btn-cta text-sm flex items-center justify-center gap-2 group"
             >
               <span>{t.hero.ctaPrimary}</span>

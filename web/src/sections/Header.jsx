@@ -1,5 +1,5 @@
-import { Globe, ExternalLink } from 'lucide-react'
-import { BUY_URL, LOGO_SRC } from '../constants'
+import { Globe } from 'lucide-react'
+import { LOGO_SRC } from '../constants'
 
 export default function Header({ t, onToggleLang }) {
   return (
@@ -44,13 +44,10 @@ export default function Header({ t, onToggleLang }) {
 
             {/* Direct Buy CTA */}
             <a
-              href={BUY_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="#pricing"
               className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md btn-cta text-xs whitespace-nowrap"
             >
               <span>{t.nav.buyNow}</span>
-              <ExternalLink className="w-3 h-3" aria-hidden="true" />
             </a>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
-import { X, ShieldAlert, Apple, Terminal } from 'lucide-react'
+import { X, ShieldAlert, Apple, Terminal, MailCheck } from 'lucide-react'
 
-export default function SecurityGuideModal({ isOpen, onClose, t }) {
+export default function SecurityGuideModal({ isOpen, onClose, t, hasPurchased = false }) {
   const closeRef = useRef(null)
 
   useEffect(() => {
@@ -51,6 +51,16 @@ export default function SecurityGuideModal({ isOpen, onClose, t }) {
           </div>
         </div>
 
+        {hasPurchased && (
+          <div role="status" className="flex items-start gap-3 p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 mb-3">
+            <MailCheck className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-xs leading-relaxed break-keep">
+              <p className="font-semibold text-emerald-200">{t.guide.purchasedTitle}</p>
+              <p className="mt-1 text-emerald-100/80">{t.guide.purchasedBody}</p>
+            </div>
+          </div>
+        )}
+
         {/* macOS 15+ */}
         <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3">
           <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-slate-200">
@@ -66,6 +76,14 @@ export default function SecurityGuideModal({ isOpen, onClose, t }) {
         <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3">
           <div className="mb-1.5 text-sm font-semibold text-slate-200">{t.guide.mac14Title}</div>
           <p className="text-xs text-slate-300 leading-relaxed break-keep">{t.guide.mac14}</p>
+        </div>
+
+        {/* Permissions */}
+        <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3">
+          <div className="mb-2 text-sm font-semibold text-slate-200">{t.guide.permTitle}</div>
+          <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed break-keep">
+            {t.guide.perm.map((step) => <li key={step}>{step}</li>)}
+          </ol>
         </div>
 
         {/* Terminal */}
