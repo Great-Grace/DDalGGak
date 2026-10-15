@@ -16,8 +16,8 @@ DDalGGak is a 100% local macOS utility. Security review should focus on preservi
 
 DDalGGak may request only the permissions needed to observe global key-down events and play local sounds:
 
-- Accessibility
-- Input Monitoring
+- Input Monitoring (required; a listen-only event tap)
+- Accessibility (requested only if macOS still refuses the tap)
 
 Any new permission, entitlement, network API, or persistent key-event storage is a security-sensitive change and must include a written rationale plus tests or scanner coverage.
 

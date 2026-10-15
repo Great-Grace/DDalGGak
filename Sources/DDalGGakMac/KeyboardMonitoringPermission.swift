@@ -1,42 +1,38 @@
-public enum KeyboardMonitoringPermission: Sendable, Equatable {
-    case unknown
-    case trusted
-    case denied
+/// What macOS currently allows this process to do with global key events.
+public struct KeyboardPermissionStatus: Sendable, Equatable {
+    /// Privacy & Security → Input Monitoring. Required: a listen-only event tap needs it.
+    public var inputMonitoring: Bool
+    /// Privacy & Security → Accessibility. Only requested if the tap still cannot be created.
+    public var accessibility: Bool
+
+    public init(inputMonitoring: Bool, accessibility: Bool) {
+        self.inputMonitoring = inputMonitoring
+        self.accessibility = accessibility
+    }
+
+    public static let unknown = KeyboardPermissionStatus(inputMonitoring: false, accessibility: false)
+}
+
+/// The single thing the user has to do next, if anything.
+public enum KeyboardPermissionStep: Sendable, Equatable {
+    case ready
+    case needsInputMonitoring
+    case needsAccessibility
+    /// Permissions look granted but macOS still refuses the tap; it applies them after a relaunch.
+    case needsRelaunch
 }
 
 public struct KeyboardMonitoringPermissionPolicy: Sendable, Equatable {
     public init() {}
 
-    public func requiresUserApproval(for permission: KeyboardMonitoringPermission) -> Bool {
-        switch permission {
-        case .unknown, .denied:
-            return true
-        case .trusted:
-            return false
+    /// - Parameter tapFailed: whether creating the event tap failed with the current permissions.
+    public func nextStep(for status: KeyboardPermissionStatus, tapFailed: Bool) -> KeyboardPermissionStep {
+        guard status.inputMonitoring else {
+            return .needsInputMonitoring
         }
-    }
-
-    public func combinedPermission(
-        accessibilityTrusted: Bool,
-        listenEventTrusted: Bool
-    ) -> KeyboardMonitoringPermission {
-        accessibilityTrusted && listenEventTrusted ? .trusted : .denied
-    }
-}
-
-public struct KeyboardMonitoringPermissionGuidance: Sendable, Equatable {
-    public let permission: KeyboardMonitoringPermission
-
-    public init(permission: KeyboardMonitoringPermission) {
-        self.permission = permission
-    }
-
-    public var message: String {
-        switch permission {
-        case .trusted:
-            return "Keyboard monitoring is enabled for local key sounds."
-        case .unknown, .denied:
-            return "Allow DDalGGak in macOS Privacy settings for Accessibility and Input Monitoring to play local keyboard sounds. DDalGGak does not store typed characters."
+        guard tapFailed else {
+            return .ready
         }
+        return status.accessibility ? .needsRelaunch : .needsAccessibility
     }
 }

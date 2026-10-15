@@ -126,7 +126,7 @@ const BASE = {
         },
         {
           q: "실행이 안 되면?",
-          a: "Apple 미서명 앱이라 첫 실행 때 승인이 필요하고, 소리가 나려면 '손쉬운 사용'과 '입력 모니터링' 권한도 필요합니다. 상단의 '설치/보안 가이드'를 따라 해 보시고, 그래도 안 되면 지원 메일로 알려 주세요. 구매 후 14일 이내라면 이유와 관계없이 전액 환불됩니다(환불 정책 참고)."
+          a: "Apple 미서명 앱이라 첫 실행 때 승인이 필요하고, 소리가 나려면 '입력 모니터링' 권한(일부 Mac은 '손쉬운 사용'도)이 필요합니다. 상단의 '설치/보안 가이드'를 따라 해 보시고, 그래도 안 되면 지원 메일로 알려 주세요. 구매 후 14일 이내라면 이유와 관계없이 전액 환불됩니다(환불 정책 참고)."
         }
       ]
     },
@@ -264,7 +264,7 @@ const BASE = {
         },
         {
           q: "What if it won't launch?",
-          a: "The app is not Apple-signed, so the first launch needs your approval, and sound requires the Accessibility and Input Monitoring permissions. Follow the 'OS Security Guide' at the top; if it still doesn't work, email support. Within 14 days of purchase you can get a full refund for any reason (see the Refund Policy)."
+          a: "The app is not Apple-signed, so the first launch needs your approval, and sound requires the Input Monitoring permission (some Macs also ask for Accessibility). Follow the 'OS Security Guide' at the top; if it still doesn't work, email support. Within 14 days of purchase you can get a full refund for any reason (see the Refund Policy)."
         }
       ]
     },

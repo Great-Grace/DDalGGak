@@ -4,78 +4,31 @@ import DDalGGakCore
 @testable import DDalGGakMac
 
 final class KeyboardMonitoringPermissionTests: XCTestCase {
-    func testGivenUnknownPermissionWhenCheckingApprovalRequirementThenReturnsTrue() {
-        // Given
-        let policy = KeyboardMonitoringPermissionPolicy()
+    private let policy = KeyboardMonitoringPermissionPolicy()
 
-        // When
-        let requiresApproval = policy.requiresUserApproval(for: .unknown)
+    func testGivenNoInputMonitoringWhenDecidingThenAsksForInputMonitoringFirst() {
+        let status = KeyboardPermissionStatus(inputMonitoring: false, accessibility: true)
 
-        // Then
-        XCTAssertTrue(requiresApproval)
+        XCTAssertEqual(policy.nextStep(for: status, tapFailed: false), .needsInputMonitoring)
+        XCTAssertEqual(policy.nextStep(for: status, tapFailed: true), .needsInputMonitoring)
     }
 
-    func testGivenDeniedPermissionWhenCheckingApprovalRequirementThenReturnsTrue() {
-        // Given
-        let policy = KeyboardMonitoringPermissionPolicy()
+    func testGivenInputMonitoringOnlyWhenTapStartsThenReadyWithoutAccessibility() {
+        let status = KeyboardPermissionStatus(inputMonitoring: true, accessibility: false)
 
-        // When
-        let requiresApproval = policy.requiresUserApproval(for: .denied)
-
-        // Then
-        XCTAssertTrue(requiresApproval)
+        XCTAssertEqual(policy.nextStep(for: status, tapFailed: false), .ready)
     }
 
-    func testGivenTrustedPermissionWhenCheckingApprovalRequirementThenReturnsFalse() {
-        // Given
-        let policy = KeyboardMonitoringPermissionPolicy()
+    func testGivenInputMonitoringOnlyWhenTapFailsThenAsksForAccessibility() {
+        let status = KeyboardPermissionStatus(inputMonitoring: true, accessibility: false)
 
-        // When
-        let requiresApproval = policy.requiresUserApproval(for: .trusted)
-
-        // Then
-        XCTAssertFalse(requiresApproval)
+        XCTAssertEqual(policy.nextStep(for: status, tapFailed: true), .needsAccessibility)
     }
 
-    func testGivenDeniedPermissionWhenBuildingInstructionThenMentionsLocalSoundOnly() {
-        // Given
-        let guidance = KeyboardMonitoringPermissionGuidance(permission: .denied)
+    func testGivenBothPermissionsWhenTapStillFailsThenAsksForRelaunch() {
+        let status = KeyboardPermissionStatus(inputMonitoring: true, accessibility: true)
 
-        // When
-        let message = guidance.message
-
-        // Then
-        XCTAssertTrue(message.contains("play local keyboard sounds"))
-        XCTAssertTrue(message.contains("does not store typed characters"))
-        XCTAssertTrue(message.contains("Input Monitoring"))
-    }
-
-    func testGivenAccessibilityTrustedButListenEventsDeniedWhenCombiningThenPermissionIsDenied() {
-        // Given
-        let policy = KeyboardMonitoringPermissionPolicy()
-
-        // When
-        let permission = policy.combinedPermission(
-            accessibilityTrusted: true,
-            listenEventTrusted: false
-        )
-
-        // Then
-        XCTAssertEqual(permission, .denied)
-    }
-
-    func testGivenAccessibilityAndListenEventsTrustedWhenCombiningThenPermissionIsTrusted() {
-        // Given
-        let policy = KeyboardMonitoringPermissionPolicy()
-
-        // When
-        let permission = policy.combinedPermission(
-            accessibilityTrusted: true,
-            listenEventTrusted: true
-        )
-
-        // Then
-        XCTAssertEqual(permission, .trusted)
+        XCTAssertEqual(policy.nextStep(for: status, tapFailed: true), .needsRelaunch)
     }
 
     func testGivenModifierFlagReleaseWhenTranslatingThenReturnsReleasedPhase() {

@@ -10,7 +10,9 @@ final class DDalGGakCoordinator: ObservableObject {
             persistSettings()
         }
     }
-    @Published private(set) var keyboardPermission: KeyboardMonitoringPermission = .unknown
+    @Published private(set) var permissionStatus: KeyboardPermissionStatus = .unknown
+    /// What the user must do next; `.ready` once listening (or before the first attempt).
+    @Published private(set) var permissionStep: KeyboardPermissionStep = .ready
     /// The single on/off switch: turning it on starts listening, turning it off stops.
     @Published var isEnabled: Bool {
         didSet {
@@ -50,11 +52,7 @@ final class DDalGGakCoordinator: ObservableObject {
     }
 
     var needsKeyboardPermission: Bool {
-        permissionPolicy.requiresUserApproval(for: keyboardPermission)
-    }
-
-    var permissionMessage: String {
-        KeyboardMonitoringPermissionGuidance(permission: keyboardPermission).message
+        permissionStep != .ready
     }
 
     var isMonitoring: Bool {
@@ -92,7 +90,7 @@ final class DDalGGakCoordinator: ObservableObject {
 
     /// Called once at app launch: resumes listening if the user left sounds on.
     func launch() {
-        refreshPermission(promptIfNeeded: false)
+        permissionStatus = permissionClient.status()
         if isEnabled {
             startMonitoring()
         } else {
@@ -100,42 +98,54 @@ final class DDalGGakCoordinator: ObservableObject {
         }
     }
 
-    func refreshPermission(promptIfNeeded: Bool) {
-        keyboardPermission = permissionClient.currentPermission(promptIfNeeded: promptIfNeeded)
-    }
-
-    /// Re-checks permissions (prompting if needed) and starts listening when they are granted.
+    /// "Check permission" button: prompts for whatever is missing and opens the right settings pane.
     func retryPermission() {
-        refreshPermission(promptIfNeeded: true)
-        if isEnabled {
-            startMonitoring()
+        startMonitoring(prompt: true)
+        if needsKeyboardPermission {
+            permissionClient.openSettings(for: permissionStep)
         }
     }
 
-    private func startMonitoring() {
-        refreshPermission(promptIfNeeded: true)
-        guard !needsKeyboardPermission else {
-            statusText = "Waiting for permission"
-            watchForPermission()
-            return
-        }
-        stopWatchingForPermission()
+    /// Tries to listen with the permissions macOS grants right now.
+    /// Input Monitoring is enough for a listen-only tap; Accessibility is requested only if the tap fails.
+    private func startMonitoring(prompt: Bool = true) {
+        permissionStatus = permissionClient.status()
         guard monitor == nil else {
+            permissionStep = .ready
             statusText = "Listening"
             return
         }
 
-        let monitor = GlobalKeyboardMonitor { [weak self] event in
-            MainActor.assumeIsolated {
-                self?.handle(event: event)
+        var tapFailed = false
+        if permissionStatus.inputMonitoring {
+            let monitor = GlobalKeyboardMonitor { [weak self] event in
+                MainActor.assumeIsolated {
+                    self?.handle(event: event)
+                }
+            }
+            do {
+                try monitor.start()
+                self.monitor = monitor
+            } catch {
+                tapFailed = true
             }
         }
-        do {
-            try monitor.start()
-            self.monitor = monitor
+
+        permissionStep = permissionPolicy.nextStep(for: permissionStatus, tapFailed: tapFailed)
+        switch permissionStep {
+        case .ready:
+            stopWatchingForPermission()
             statusText = "Listening"
-        } catch {
-            // Input Monitoring changes often only apply after the app is relaunched.
+        case .needsInputMonitoring:
+            if prompt { permissionClient.requestInputMonitoring() }
+            statusText = "Turn on Input Monitoring for DDalGGak"
+            watchForPermission()
+        case .needsAccessibility:
+            if prompt { permissionClient.requestAccessibility() }
+            statusText = "Also turn on Accessibility for DDalGGak"
+            watchForPermission()
+        case .needsRelaunch:
+            stopWatchingForPermission()
             statusText = "Quit and reopen DDalGGak to finish enabling permissions"
         }
     }
@@ -144,6 +154,7 @@ final class DDalGGakCoordinator: ObservableObject {
         stopWatchingForPermission()
         monitor?.stop()
         monitor = nil
+        permissionStep = .ready
         statusText = "Paused"
     }
 
@@ -154,14 +165,15 @@ final class DDalGGakCoordinator: ObservableObject {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(2))
                 guard let self, !Task.isCancelled else { return }
-                self.refreshPermission(promptIfNeeded: false)
-                if !self.needsKeyboardPermission {
-                    self.permissionWatcher = nil
-                    if self.isEnabled {
-                        self.startMonitoring()
-                    }
-                    return
+                let latest = self.permissionClient.status()
+                guard latest != self.permissionStatus else { continue }
+                self.permissionWatcher = nil
+                if self.isEnabled {
+                    self.startMonitoring(prompt: false)
+                } else {
+                    self.permissionStatus = latest
                 }
+                return
             }
         }
     }

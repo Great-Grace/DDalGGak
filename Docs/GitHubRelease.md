@@ -26,8 +26,8 @@ DDalGGak requires macOS keyboard-monitoring permission to hear global key-down e
 
 Expected user-facing permissions:
 
-- Accessibility
-- Input Monitoring
+- Input Monitoring (required; a listen-only event tap)
+- Accessibility (requested only if macOS still refuses the tap)
 
 ## Signing Boundary
 

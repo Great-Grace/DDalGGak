@@ -129,47 +129,112 @@ struct ContentView: View {
         }
     }
 
+    @ViewBuilder
     private var permissionStatus: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Image(systemName: coordinator.needsKeyboardPermission ? "lock.trianglebadge.exclamationmark" : "checkmark.shield.fill")
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(coordinator.needsKeyboardPermission ? DDalGGakPalette.warning : DDalGGakPalette.ok)
-                .frame(width: 17)
-                .accessibilityHidden(true)
-
-            VStack(alignment: .leading, spacing: 7) {
-                Text(coordinator.needsKeyboardPermission
-                    ? "Allow DDalGGak in Accessibility and Input Monitoring to hear key sounds. Typed text is never stored."
-                    : coordinator.permissionMessage)
+        if coordinator.needsKeyboardPermission {
+            permissionCard
+        } else if coordinator.isMonitoring {
+            HStack(spacing: 8) {
+                Image(systemName: "checkmark.shield.fill")
+                    .foregroundStyle(DDalGGakPalette.ok)
+                    .accessibilityHidden(true)
+                Text("Permissions OK. Typed text is never stored.")
                     .font(.custom("Avenir Next", size: 11).weight(.medium))
                     .foregroundStyle(DDalGGakPalette.secondaryText)
-                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
 
-                if coordinator.needsKeyboardPermission {
-                    Button {
-                        coordinator.retryPermission()
-                    } label: {
-                        Text("Check permission")
-                            .font(.custom("Avenir Next", size: 11).weight(.heavy))
-                            .foregroundStyle(selectedAccent)
-                            .padding(.horizontal, 10)
-                            .frame(height: 24)
-                            .overlay {
-                                RoundedRectangle(cornerRadius: 7, style: .continuous)
-                                    .stroke(selectedAccent.opacity(0.55), lineWidth: 1)
-                            }
-                    }
-                    .buttonStyle(.plain)
-                    .help("Re-check Accessibility and Input Monitoring permissions")
-                    .accessibilityHint("Checks Accessibility and Input Monitoring permissions again")
+    private var permissionCard: some View {
+        VStack(alignment: .leading, spacing: 9) {
+            HStack(spacing: 8) {
+                Image(systemName: "lock.trianglebadge.exclamationmark")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(DDalGGakPalette.warning)
+                    .accessibilityHidden(true)
+                Text(permissionHeadline)
+                    .font(.custom("Avenir Next", size: 12).weight(.bold))
+                    .foregroundStyle(DDalGGakPalette.primaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            permissionRow("Input Monitoring", detail: "required", granted: coordinator.permissionStatus.inputMonitoring)
+            if coordinator.permissionStep == .needsAccessibility || coordinator.permissionStatus.accessibility {
+                permissionRow("Accessibility", detail: "needed on this Mac", granted: coordinator.permissionStatus.accessibility)
+            }
+
+            Text(permissionHint)
+                .font(.custom("Avenir Next", size: 10.5).weight(.medium))
+                .foregroundStyle(DDalGGakPalette.tertiaryText)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if coordinator.permissionStep != .needsRelaunch {
+                Button {
+                    coordinator.retryPermission()
+                } label: {
+                    Text("Check permission")
+                        .font(.custom("Avenir Next", size: 11).weight(.heavy))
+                        .foregroundStyle(selectedAccent)
+                        .padding(.horizontal, 10)
+                        .frame(height: 24)
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 7, style: .continuous)
+                                .stroke(selectedAccent.opacity(0.55), lineWidth: 1)
+                        }
                 }
+                .buttonStyle(.plain)
+                .help("Asks macOS again and opens the right Privacy & Security page")
+                .accessibilityHint("Requests the missing permission and opens System Settings")
             }
         }
         .padding(11)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(DDalGGakPalette.recessed, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .stroke(DDalGGakPalette.hairline, lineWidth: 1)
+        }
+    }
+
+    private func permissionRow(_ title: String, detail: String, granted: Bool) -> some View {
+        HStack(spacing: 7) {
+            Image(systemName: granted ? "checkmark.circle.fill" : "xmark.circle")
+                .foregroundStyle(granted ? DDalGGakPalette.ok : DDalGGakPalette.warning)
+                .accessibilityHidden(true)
+            Text(title)
+                .font(.custom("Avenir Next", size: 11).weight(.semibold))
+                .foregroundStyle(DDalGGakPalette.primaryText)
+            Text(detail)
+                .font(.custom("Avenir Next", size: 10))
+                .foregroundStyle(DDalGGakPalette.tertiaryText)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityValue(granted ? "on" : "off")
+    }
+
+    private var permissionHeadline: String {
+        switch coordinator.permissionStep {
+        case .needsInputMonitoring:
+            return "Turn on Input Monitoring to hear key sounds"
+        case .needsAccessibility:
+            return "One more: turn on Accessibility"
+        case .needsRelaunch:
+            return "Quit and reopen DDalGGak"
+        case .ready:
+            return ""
+        }
+    }
+
+    private var permissionHint: String {
+        switch coordinator.permissionStep {
+        case .needsInputMonitoring:
+            return "System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app."
+        case .needsAccessibility:
+            return "This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically."
+        case .needsRelaunch:
+            return "macOS applies the new permission after the app restarts. Typed text is never stored."
+        case .ready:
+            return ""
         }
     }
 

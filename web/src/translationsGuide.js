@@ -16,11 +16,11 @@ export const GUIDE = {
       advTitle: "고급 사용자용 (터미널)",
       advDesc: "아래 명령으로 격리 속성을 제거하면 경고 없이 열립니다.",
       cmd: "xattr -dr com.apple.quarantine /Applications/DDalGGak.app",
-      permTitle: "소리가 나게 하려면: 권한 2개 허용",
+      permTitle: "소리가 나게 하려면: 입력 모니터링 허용",
       perm: [
-        "메뉴 막대의 키보드 아이콘을 누르고 [Check permission]을 누릅니다.",
-        "시스템 설정 → 개인정보 보호 및 보안 → '손쉬운 사용'과 '입력 모니터링'에서 DDalGGak을 켭니다.",
-        "macOS가 다시 열기를 요청하면 앱을 종료 후 다시 엽니다. 이후에는 자동으로 소리가 납니다."
+        "메뉴 막대의 키보드 아이콘을 누르고 [Check permission]을 누르면 설정 화면이 열립니다.",
+        "시스템 설정 → 개인정보 보호 및 보안 → '입력 모니터링'에서 DDalGGak을 켭니다. 앱이 '손쉬운 사용'도 요청하면 같은 방법으로 켭니다.",
+        "잠시 후 자동으로 소리가 납니다. 나지 않으면 앱을 종료 후 다시 엽니다."
       ],
       purchasedTitle: "구매해 주셔서 감사합니다!",
       purchasedBody: "결제한 이메일로 다운로드 링크를 보냈습니다. 받은 zip을 풀고 아래 순서대로 설치하세요.",
@@ -49,11 +49,11 @@ export const GUIDE = {
       advTitle: "Advanced users (Terminal)",
       advDesc: "Remove the quarantine attribute and the app opens without the warning.",
       cmd: "xattr -dr com.apple.quarantine /Applications/DDalGGak.app",
-      permTitle: "To hear sounds: allow 2 permissions",
+      permTitle: "To hear sounds: allow Input Monitoring",
       perm: [
-        "Click the keyboard icon in the menu bar, then [Check permission].",
-        "In System Settings → Privacy & Security, turn on DDalGGak under both Accessibility and Input Monitoring.",
-        "If macOS asks you to reopen the app, quit and reopen it. From then on, sounds play automatically."
+        "Click the keyboard icon in the menu bar, then [Check permission] to open System Settings.",
+        "In Privacy & Security → Input Monitoring, turn on DDalGGak. If the app also asks for Accessibility, turn that on the same way.",
+        "Sounds start automatically in a moment. If not, quit and reopen the app."
       ],
       purchasedTitle: "Thanks for your purchase!",
       purchasedBody: "Your download link has been emailed to the address you paid with. Unzip it and follow the steps below.",

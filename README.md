@@ -33,10 +33,10 @@ open /Applications/DDalGGak.app
 
 DDalGGak needs these permissions to hear global key-down events outside its own menu bar panel:
 
-- Accessibility
-- Input Monitoring
+- Input Monitoring (required; a listen-only event tap)
+- Accessibility (requested only if macOS still refuses the tap)
 
-After first launch, open macOS `System Settings -> Privacy & Security`, enable DDalGGak in both sections, then quit and reopen the app if macOS asks for it.
+After first launch, open macOS `System Settings -> Privacy & Security`, enable DDalGGak under Input Monitoring (and Accessibility if the app asks), then quit and reopen the app if macOS asks for it.
 
 DDalGGak does not store typed characters, keypress history, clipboard content, screenshots, window titles, or analytics.
 
