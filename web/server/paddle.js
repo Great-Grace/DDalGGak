@@ -11,6 +11,12 @@ const PURCHASED_STATUSES = new Set(['paid', 'completed'])
 
 export const TRANSACTION_ID_PATTERN = /^txn_[a-z0-9]{26}$/
 
+/** Sandbox or live API host, chosen by the API key so the two accounts can never be crossed. */
+export function paddleApiBase(env) {
+  // PADDLE_API_BASE is only for local end-to-end tests against a stub server.
+  return env.PADDLE_API_BASE || (env.PADDLE_API_KEY?.startsWith('pdl_sdbx_') ? API_BASE.sandbox : API_BASE.live)
+}
+
 /**
  * @returns {Promise<{ ok: true } | { ok: false, status: number, reason: string }>}
  */
@@ -22,8 +28,7 @@ export async function verifyPurchase(transactionId, env, fetchImpl = fetch) {
     return { ok: false, status: 503, reason: 'not-configured' }
   }
 
-  // PADDLE_API_BASE is only for local end-to-end tests against a stub server.
-  const base = env.PADDLE_API_BASE || (env.PADDLE_API_KEY.startsWith('pdl_sdbx_') ? API_BASE.sandbox : API_BASE.live)
+  const base = paddleApiBase(env)
   let response
   try {
     response = await fetchImpl(`${base}/transactions/${transactionId}`, {

@@ -1,14 +1,17 @@
 import { createHmac } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { onRequestPost } from '../functions/api/paddle-webhook.js'
 import { purchaseGrantsAccess } from './fulfillment.js'
+import { clearPaddleIpCache, ipInCidrs } from './paddle-ips.js'
 
 const SECRET = 'pdl_ntfset_test_secret'
 const PRICE = 'pri_01ktn7ychhbc7ye6zc9vgsc639'
 const TXN = 'txn_01k9ppwf885xk7azx0xgnp6kp1'
 const CTM = 'ctm_01k9ppwf885xk7azx0xgnp6kp1'
+const PADDLE_IP = '3.208.120.145'
+const SANDBOX_IPS = { data: { ipv4_cidrs: [`${PADDLE_IP}/32`, '44.241.183.62/32'] } }
 
 // Minimal D1 surface (prepare → bind → run/first) over SQLite, running the real migration.
 function d1() {
@@ -31,11 +34,11 @@ const env = (db) => ({ DB: db, PADDLE_API_KEY: 'pdl_sdbx_apikey_test', PADDLE_NO
 const sign = (body, secret = SECRET, ts = Math.floor(Date.now() / 1000)) =>
   `ts=${ts};h1=${createHmac('sha256', secret).update(`${ts}:${body}`).digest('hex')}`
 
-function deliver(db, payload, { signature, rawBody } = {}) {
+function deliver(db, payload, { signature, rawBody, ip = PADDLE_IP } = {}) {
   const body = rawBody ?? JSON.stringify(payload)
   const request = new Request('https://ddalggak.test/api/paddle-webhook', {
     method: 'POST',
-    headers: { 'paddle-signature': signature ?? sign(body) },
+    headers: { 'paddle-signature': signature ?? sign(body), 'cf-connecting-ip': ip },
     body,
   })
   return onRequestPost({ request, env: env(db) })
@@ -80,6 +83,27 @@ const customer = (email, updatedAt) =>
   event('customer.updated', { id: CTM, email, marketing_consent: false, status: 'active', locale: 'en', created_at: '2026-10-17T10:00:00.000000Z', updated_at: updatedAt })
 
 describe('paddle webhook', () => {
+  let ipsFetch
+  beforeEach(() => {
+    clearPaddleIpCache()
+    ipsFetch = vi.fn(async () => Response.json(SANDBOX_IPS))
+    vi.stubGlobal('fetch', ipsFetch)
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('rejects deliveries from outside Paddle IPs before verifying, and asks the sandbox host for the list', async () => {
+    const db = d1()
+    const response = await deliver(db, transaction('2026-10-17T10:00:05.000000Z'), { ip: '203.0.113.9' })
+    expect(response.status).toBe(403)
+    expect(ipsFetch).toHaveBeenCalledWith('https://sandbox-api.paddle.com/ips')
+    expect(db.all('SELECT * FROM purchases')).toEqual([])
+  })
+
+  it('returns a retryable 500 when the Paddle IP list is unavailable', async () => {
+    ipsFetch.mockImplementation(async () => new Response('down', { status: 503 }))
+    expect((await deliver(d1(), transaction('2026-10-17T10:00:05.000000Z'))).status).toBe(500)
+  })
+
   it('stores a verified transaction.completed and grants download access', async () => {
     const db = d1()
     const response = await deliver(db, transaction('2026-10-17T10:00:05.000000Z'))
@@ -129,5 +153,14 @@ describe('paddle webhook', () => {
     const db = d1()
     const response = await deliver(db, event('product.updated', { id: 'pro_x', updated_at: '2026-10-17T10:00:00.000000Z' }))
     expect(response.status).toBe(200)
+  })
+})
+
+describe('ipInCidrs', () => {
+  it('matches exact /32 hosts and wider ranges, and rejects malformed input', () => {
+    expect(ipInCidrs('34.237.3.244', ['34.237.3.244/32'])).toBe(true)
+    expect(ipInCidrs('34.237.3.245', ['34.237.3.244/32'])).toBe(false)
+    expect(ipInCidrs('10.1.2.3', ['10.0.0.0/8'])).toBe(true)
+    for (const bad of [null, '', '::1', '1.2.3', '1.2.3.256', '1.2.3.4.5']) expect(ipInCidrs(bad, ['1.2.3.4/32'])).toBe(false)
   })
 })

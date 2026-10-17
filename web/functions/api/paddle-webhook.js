@@ -1,5 +1,6 @@
 import { Environment, LogLevel, Paddle } from '@paddle/paddle-node-sdk'
 import { processEvent } from '../../server/fulfillment.js'
+import { ipInCidrs, paddleWebhookCidrs } from '../../server/paddle-ips.js'
 
 // POST /api/paddle-webhook ← Paddle notification destination.
 // Only a 2xx stops Paddle's retries, so anything short of a verified, stored event returns 500.
@@ -16,6 +17,11 @@ export async function onRequestPost({ request, env }) {
   }
 
   try {
+    // Cloudflare sets CF-Connecting-IP to the real client address; a forged value cannot pass through.
+    const cidrs = await paddleWebhookCidrs(env)
+    if (!ipInCidrs(request.headers.get('cf-connecting-ip'), cidrs)) {
+      return Response.json({ error: 'Forbidden' }, { status: 403 })
+    }
     const paddle = new Paddle(env.PADDLE_API_KEY, {
       environment: env.PADDLE_API_KEY.startsWith('pdl_sdbx_') ? Environment.sandbox : Environment.production,
       logLevel: LogLevel.error,
