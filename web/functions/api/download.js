@@ -1,4 +1,14 @@
-import { verifyPurchase } from '../../server/paddle.js'
+import { purchaseGrantsAccess } from '../../server/fulfillment.js'
+import { TRANSACTION_ID_PATTERN, verifyPurchase } from '../../server/paddle.js'
+
+// The webhook-mirrored row answers first; the Paddle API covers the seconds before
+// transaction.completed arrives (the checkout success screen links here immediately).
+async function checkAccess(transactionId, env) {
+  if (env.DB && env.PADDLE_PRICE_ID && TRANSACTION_ID_PATTERN.test(transactionId ?? '')) {
+    if (await purchaseGrantsAccess(env.DB, transactionId, env.PADDLE_PRICE_ID)) return { ok: true }
+  }
+  return verifyPurchase(transactionId, env)
+}
 
 const MESSAGES = {
   'invalid-transaction': 'This download link is not valid.',
@@ -12,7 +22,7 @@ const MESSAGES = {
 // GET /api/download?txn=txn_… → streams the app zip only for a paid DDalGGak transaction.
 export async function onRequestGet({ request, env }) {
   const transactionId = new URL(request.url).searchParams.get('txn')
-  const result = await verifyPurchase(transactionId, env)
+  const result = await checkAccess(transactionId, env)
   if (!result.ok) {
     return new Response(MESSAGES[result.reason] ?? 'Download failed.', {
       status: result.status,

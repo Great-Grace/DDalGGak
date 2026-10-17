@@ -24,9 +24,14 @@ export async function verifyPurchase(transactionId, env, fetchImpl = fetch) {
 
   // PADDLE_API_BASE is only for local end-to-end tests against a stub server.
   const base = env.PADDLE_API_BASE || (env.PADDLE_API_KEY.startsWith('pdl_sdbx_') ? API_BASE.sandbox : API_BASE.live)
-  const response = await fetchImpl(`${base}/transactions/${transactionId}`, {
-    headers: { Authorization: `Bearer ${env.PADDLE_API_KEY}` },
-  })
+  let response
+  try {
+    response = await fetchImpl(`${base}/transactions/${transactionId}`, {
+      headers: { Authorization: `Bearer ${env.PADDLE_API_KEY}` },
+    })
+  } catch {
+    return { ok: false, status: 502, reason: 'paddle-unavailable' }
+  }
   if (response.status === 404) {
     return { ok: false, status: 404, reason: 'unknown-transaction' }
   }

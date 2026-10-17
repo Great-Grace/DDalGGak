@@ -35,6 +35,16 @@ zip을 git에 넣지 않기 위해 로컬에서 빌드해 업로드합니다. �
    - `build:release`가 공개 값 누락이나 sandbox 토큰의 프로덕션 배포를 막습니다.
 5. 배포 후 확인: `/`, `/terms/`, `/privacy/`, `/refund/` 200, `/releases/<zip>` 404, `/api/download?txn=txn_00000000000000000000000000` 404.
 
+### 3-1. 결제 웹훅 → D1 기록
+
+`/api/paddle-webhook`이 Paddle SDK `webhooks.unmarshal`로 서명을 검증한 뒤 `transaction.completed`, `customer.created/updated`를 D1(`purchases`, `customers`)에 upsert합니다. 다운로드는 D1 기록을 먼저 보고, 웹훅이 아직 도착하지 않았으면 Paddle API로 확인합니다.
+
+1. D1 `ddalggak`(3a6b6aa0-…, 2026-10-17 생성)에 `web/migrations/`를 적용: `cd web && cf d1 migrations apply <DB UUID>`
+2. Pages 프로젝트 → Settings → Bindings: D1 `DB` → `ddalggak` (Production)
+3. Paddle → Developer tools → Notifications에 `https://<pages 도메인>/api/paddle-webhook` 목적지 추가(위 3개 이벤트). 서명 secret을 Pages Secret `PADDLE_NOTIFICATION_WEBHOOK_SECRET`에 넣습니다(API 키와 다른 값).
+4. 서명 검증 실패·설정 누락은 500을 돌려 Paddle이 재시도합니다. 처리하지 않는 이벤트는 200으로 무시합니다.
+5. 알림 목적지, 상품·가격, 고객·거래 기록은 운영 데이터입니다. 정리 목적으로 삭제하지 않습니다.
+
 ### 4. 결제→실행 최종 점검 (sandbox)
 
 1. 미리보기 URL에서 구매 → Paddle 테스트 카드로 결제 → 완료 화면에 다운로드 버튼과 주문 번호가 뜨는지 확인.

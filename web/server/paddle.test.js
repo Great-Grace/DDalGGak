@@ -40,6 +40,7 @@ describe('verifyPurchase', () => {
     expect(await verifyPurchase(TXN, env, paddleReturns(200, transaction('completed', 'pri_other')))).toMatchObject({ ok: false, status: 403 })
     expect(await verifyPurchase(TXN, env, paddleReturns(404, {}))).toMatchObject({ ok: false, status: 404 })
     expect(await verifyPurchase(TXN, env, paddleReturns(500, {}))).toMatchObject({ ok: false, status: 502 })
+    expect(await verifyPurchase(TXN, env, vi.fn(async () => { throw new TypeError('network') }))).toMatchObject({ ok: false, status: 502 })
     expect(await verifyPurchase(TXN, {}, vi.fn())).toMatchObject({ ok: false, status: 503 })
   })
 })
