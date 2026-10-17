@@ -4,9 +4,19 @@
 - 프로젝트명: DDalGGak (딸깍)
 - 핵심 목적: 일반 키보드 및 랩탑 타이핑 시 실제 하이엔드 기계식 키보드의 타건음을 초저지연(0.8ms)으로 실시간 재생하는 오디오 엔진 및 고품질 웹 쇼케이스
 - 사용자/타깃: macOS & Windows 타이핑 애호가, 커스텀 키보드 마니아, 생산성 향상을 원하는 개발자/작가
-- 가격 모델: $2.00 1회 결제 평생 라이선스. 결제는 Paddle Billing(Paddle.js v2, MoR) 오버레이. 파일은 Paddle이 전달하지 않으므로 Cloudflare Pages Function `/api/download?txn=`이 Paddle API로 결제 확인 후 zip 스트리밍 (2026-10-16 BMC→Billing 전환). sandbox 가격 pri_01ktn7ychhbc7ye6zc9vgsc639
+- 가격 모델: $2.00 1회 결제 평생 라이선스. 결제는 Paddle Billing(Paddle.js v2, MoR) 오버레이. 파일은 Paddle이 전달하지 않으므로 Cloudflare Pages Function `/api/download?txn=`이 Paddle API로 결제 확인 후 zip 스트리밍 (2026-10-16 BMC→Billing 전환). live 가격 pri_01ktn7ychhbc7ye6zc9vgsc639, sandbox 가격 pri_01m509p0bm5wxpq7tsjbhvjcq8. live 승인 도메인은 ddalggak-web.vercel.app뿐(2026-10-16 확인), Cloudflare Pages 도메인 승인 필요
 - 웹 호스팅: Cloudflare Pages 직접 업로드(`npm run deploy -- <ver>`, zip은 git 밖). 런북: Docs/Distribution.md
 - 함수 로컬 e2e: `wrangler pages dev dist --binding PADDLE_API_BASE=<stub>` 로 Paddle API 대체
+- 웹훅: `/api/paddle-webhook`(SDK unmarshal) → D1 `ddalggak` 3a6b6aa0-0310-4798-9837-fc01b74234f5 (`purchases`, `customers`, 마이그레이션 적용됨 2026-10-17). Pages 바인딩 `DB`, Secret `PADDLE_NOTIFICATION_WEBHOOK_SECRET` 필요
+- Paddle live 기존 알림 목적지 ntfset_01ktn9sx8ap4t71f2m5xfm2s6t → vercel 주소(transaction.completed). 운영 인프라, 삭제 금지
+- Pages 프로젝트 `ddalggak` → https://ddalggak-azr.pages.dev (ddalggak.pages.dev 아님). 바인딩·공개 vars는 `web/wrangler.toml`(production D1 `ddalggak`, preview D1 `ddalggak-preview` 1b6fc1ba-…). `cf pages create/edit`의 deployment-configs-* 플래그는 limits/placement까지 강제해 사용 불가
+- 2026-10-18 첫 production 배포 1cef96f2(커밋 2e5d66f). live 클라이언트 토큰 ctkn_01ktne0d…가 `.env.production.local`에 없어서 셸 환경변수로 주입해 빌드함
+- Paddle MCP(live)는 읽기만 됨. notificationSettings.create는 권한 거부(2026-10-18). sandbox MCP는 쓰기 가능
+- sandbox 목적지 ntfset_01m559y3bzavajf050v37221wa → https://preview.ddalggak-azr.pages.dev/api/paddle-webhook (traffic all), secret은 preview Pages Secret에 저장. preview 배포: `ALLOW_SANDBOX=1 VITE_PADDLE_CLIENT_TOKEN=test_… VITE_PADDLE_PRICE_ID=pri_01m509… npm run deploy -- 1.0.0 --branch preview`
+- sandbox MCP도 simulations.create·transactions.list 권한 거부 → 조회는 preview용 sandbox API 키로 curl. sandbox 기본 결제 링크 = preview 주소(2026-10-18 사용자 설정)
+- 2026-10-18 sandbox E2E 통과: txn_01m55bqp4s… completed → 웹훅 3건 200 → preview D1 기록 → 다운로드 200 zip(1069470B 일치). 거절 카드 txn_01m55bw0z3… ready/declined → 다운로드 402
+- 2026-10-18 live: 기존 목적지 ntfset_01ktn9…를 사용자가 Cloudflare URL+3개 이벤트로 수정(Vercel은 더 이상 웹훅 못 받음). production Secret 2개 입력, 재배포 bc042e72. sandbox 목적지 ntfset_01m559y3…는 사용자 승인 후 preview URL로 복구. `.env.production.local`에 live 토큰 입력 완료(이제 `npm run deploy -- 1.0.0`만으로 배포)
+- 웹훅은 Paddle `/ips`(키에 맞는 호스트) 허용 IP만 받음(커밋 20b6440). live 계정 검증 completed, live 가격 $2.00 USD(KR/DE/JP/GB 세금 포함 총액 $2.00)
 
 ## 2. Audio Engine Overhaul & Switch Assets
 - 스튜디오 실물 녹음 기반 무손실 기계식 스위치 사운드팩 구축 완료:
