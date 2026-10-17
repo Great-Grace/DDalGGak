@@ -10,5 +10,5 @@ ZIP="../dist/DDalGGak-${VERSION}-macos-arm64.zip"
 npm run build:release
 mkdir -p dist/releases
 cp "$ZIP" dist/releases/
-echo "deploy: set DOWNLOAD_FILE=$(basename "$ZIP") in the Pages project if the version changed"
+grep -q "DOWNLOAD_FILE = \"$(basename "$ZIP")\"" wrangler.toml || echo "deploy: warning: wrangler.toml DOWNLOAD_FILE is not $(basename "$ZIP")" >&2
 npx wrangler pages deploy dist --project-name ddalggak "$@"
