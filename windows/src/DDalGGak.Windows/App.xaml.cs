@@ -48,7 +48,7 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        Strings = AppStrings.Load(EmbeddedFiles.ReadText, CultureInfo.CurrentUICulture, "Localizable", "Windows");
+        Strings = AppStrings.Load(ReadTranslation, CultureInfo.CurrentUICulture, "Localizable", "Windows");
 
         Exception? audioError = null;
         try
@@ -90,6 +90,9 @@ public partial class App : System.Windows.Application
         CreateTray();
         if (!e.Args.Contains("--background", StringComparer.OrdinalIgnoreCase)) ShowWindow();
     }
+
+    /// <summary>Translation tables are embedded under Localizations/ (same layout as the repo folder).</summary>
+    private static string? ReadTranslation(string path) => EmbeddedFiles.ReadText($"Localizations/{path}");
 
     public void UpdateSettings(Func<DDalGGakSettings, DDalGGakSettings> change)
     {
@@ -158,7 +161,7 @@ public partial class App : System.Windows.Application
         var failed = false;
         foreach (var language in AppStrings.Languages.Where(l => l != "en"))
         {
-            var strings = AppStrings.Load(EmbeddedFiles.ReadText, new CultureInfo(language), "Localizable", "Windows");
+            var strings = AppStrings.Load(ReadTranslation, new CultureInfo(language), "Localizable", "Windows");
             var ok = strings.Language == language && strings["Open DDalGGak"] != "Open DDalGGak";
             report.WriteLine($"strings {language}: matched={strings.Language} open={strings["Open DDalGGak"]} volume={strings["Keyboard sounds"]} ok={ok}");
             failed |= !ok;
