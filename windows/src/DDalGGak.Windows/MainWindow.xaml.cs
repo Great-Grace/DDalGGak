@@ -89,6 +89,7 @@ public partial class MainWindow : Window
         ListenButton.Content = strings[settings.IsEnabled ? "Pause" : "Listen"];
         ListenButton.ToolTip = strings[settings.IsEnabled ? "Pause key sounds" : "Start listening and play key sounds"];
         ListenButton.Background = accent;
+        EnabledToggle.Background = accent;
         StatusDot.Fill = settings.IsEnabled ? accent : (Brush)FindResource("Disabled");
         StatusText.Text = _app.Status;
         AutomationProperties.SetName(StatusText, $"{strings["Status"]}: {_app.Status}");
