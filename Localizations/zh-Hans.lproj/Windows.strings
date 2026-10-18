@@ -1,0 +1,3 @@
+/* Windows app only (tray). Shared UI strings are in Localizable.strings. */
+"Open DDalGGak" = "打开 DDalGGak";
+"DDalGGak keeps running in the notification area. Right-click the tray icon to quit." = "DDalGGak 会在通知区域继续运行。要退出，请右键单击托盘图标。";

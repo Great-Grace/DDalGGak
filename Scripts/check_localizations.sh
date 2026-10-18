@@ -16,7 +16,7 @@ def load(lang, table="Localizable"):
     return json.loads(out.stdout)
 placeholders = lambda s: sorted(re.findall(r"%(?:@|lld|d|%)", s))
 errors = []
-for table_name in ("Localizable", "InfoPlist"):
+for table_name in ("Localizable", "InfoPlist", "Windows"):
   english = load("en", table_name)
   for lang in langs:
     table = load(lang, table_name)

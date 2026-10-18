@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- NotifyIcon (tray) comes from Windows Forms. -->
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>DDalGGak</AssemblyName>
+    <RootNamespace>DDalGGak.Windows</RootNamespace>
+    <ApplicationIcon>Assets\DDalGGak.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- WPF draws the UI, so per-monitor DPI stays in app.manifest; this WinForms analyzer doesn't apply. -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <Version>$(DDalGGakVersion)</Version>
+    <Version Condition="'$(Version)' == ''">0.0.0</Version>
+    <Product>DDalGGak</Product>
+    <Copyright>© 2026 DDalGGak</Copyright>
+    <!-- Release zip: one self-contained exe, no .NET install needed. -->
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Windows Forms is only used for the tray icon; keep its types out of the global namespace. -->
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="3.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DDalGGak.Core\DDalGGak.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Same recordings and translations as the macOS app, embedded so the exe stands alone. -->
+    <EmbeddedResource Include="..\..\..\Sources\DDalGGakMac\Resources\Sounds\**\*.wav" LogicalName="Sounds/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\..\Localizations\**\*.strings" LogicalName="Localizations/%(RecursiveDir)%(Filename)%(Extension)" />
+    <Resource Include="Assets\DDalGGak.ico" />
+  </ItemGroup>
+</Project>

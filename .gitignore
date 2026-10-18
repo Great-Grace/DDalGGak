@@ -11,3 +11,10 @@ DerivedData/
 *.xcodeproj/xcuserdata/
 *.xcworkspace/xcuserdata/
 .harness/runs/
+
+# Windows app build output
+windows/**/bin/
+windows/**/obj/
+windows/publish/
+windows/*.zip
+windows/*.zip.sha256
