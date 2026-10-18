@@ -2,8 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
+using System.Windows.Interop;
 using NAudio.Wave;
 
 namespace DDalGGak.Windows;
@@ -136,26 +135,31 @@ internal static partial class SelfTest
 
     private static long QpcNow() => (long)(Stopwatch.GetTimestamp() * (10_000_000.0 / Stopwatch.Frequency));
 
+    /// <summary>Copies the window's real on-screen pixels (title bar, DPI scaling and RTL included).</summary>
     private static void SaveWindow(Window window, string path)
     {
-        var source = PresentationSource.FromVisual(window);
-        var scale = source?.CompositionTarget?.TransformToDevice.M11 ?? 1.0;
-        var content = (FrameworkElement)window.Content;
-        var bitmap = new RenderTargetBitmap(
-            (int)Math.Ceiling(content.ActualWidth * scale), (int)Math.Ceiling(content.ActualHeight * scale),
-            96 * scale, 96 * scale, PixelFormats.Pbgra32);
-        var background = new DrawingVisual();
-        using (var context = background.RenderOpen())
+        window.Activate();
+        if (!GetWindowRect(new WindowInteropHelper(window).Handle, out var rect))
+            throw new InvalidOperationException($"GetWindowRect failed ({Marshal.GetLastPInvokeError()})");
+        var width = rect.Right - rect.Left;
+        var height = rect.Bottom - rect.Top;
+        using var bitmap = new System.Drawing.Bitmap(width, height);
+        using (var graphics = System.Drawing.Graphics.FromImage(bitmap))
         {
-            context.DrawRectangle(window.Background, null, new Rect(0, 0, content.ActualWidth, content.ActualHeight));
+            graphics.CopyFromScreen(rect.Left, rect.Top, 0, 0, new System.Drawing.Size(width, height));
         }
-        bitmap.Render(background);
-        bitmap.Render(content);
-        var encoder = new PngBitmapEncoder();
-        encoder.Frames.Add(BitmapFrame.Create(bitmap));
-        using var file = File.Create(path);
-        encoder.Save(file);
+        bitmap.Save(path, System.Drawing.Imaging.ImageFormat.Png);
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool GetWindowRect(nint hWnd, out RECT rect);
 
     // --- SendInput -------------------------------------------------------------------------------
 

@@ -73,6 +73,25 @@ jobs:
           if (Test-Path $report) { Get-Content $report }
           if ($p.ExitCode -ne 0) { throw "smoke test exited with $($p.ExitCode)" }
 
+      # Hosted runners have no audio endpoint. VB-CABLE gives the throwaway CI VM a virtual output so the
+      # self-test can play and loopback-record real sound. devcon.exe and the publisher certificate come
+      # from LABSN/sound-ci-helpers pinned to a commit; the driver comes from the vendor.
+      - name: Install virtual sound card (CI VM only)
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}
+        env:
+          HELPERS: https://raw.githubusercontent.com/LABSN/sound-ci-helpers/e9d6ba52163a3283714a68412036ddf33f78d49c/windows
+        run: |
+          Invoke-WebRequest "$env:HELPERS/devcon.exe" -OutFile devcon.exe
+          Invoke-WebRequest "$env:HELPERS/vbcable.cer" -OutFile vbcable.cer
+          Invoke-WebRequest https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip -OutFile vbcable.zip
+          Expand-Archive vbcable.zip -DestinationPath vbcable
+          certutil -addstore TrustedPublisher vbcable.cer | Out-Null
+          ./devcon.exe install vbcable/vbMmeCable64_win7.inf VBAudioVACWDM
+          Start-Service audiosrv -ErrorAction SilentlyContinue
+          Start-Sleep 5
+          Get-CimInstance Win32_SoundDevice | Format-Table Name, Status
+
       - name: Self-test (window render, injected keystrokes, loopback latency)
         run: |
           $dir = Join-Path $env:RUNNER_TEMP "selftest"

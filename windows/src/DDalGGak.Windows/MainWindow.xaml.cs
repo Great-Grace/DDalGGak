@@ -52,7 +52,7 @@ public partial class MainWindow : Window
                 {
                     Children =
                     {
-                        new TextBlock { Text = profile.DisplayName, FontSize = 14, FontWeight = FontWeights.Bold, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left },
+                        new TextBlock { Text = profile.DisplayName, FontSize = 14, FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("PrimaryText"), FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left },
                         new TextBlock { Text = strings[profile.Summary], FontSize = 11, Foreground = (Brush)FindResource("SecondaryText"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0) },
                     },
                 },
