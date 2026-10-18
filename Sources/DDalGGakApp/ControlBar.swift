@@ -11,17 +11,17 @@ struct ControlBar: View {
                 coordinator.isEnabled.toggle()
             } label: {
                 Label(
-                    coordinator.isEnabled ? "Pause" : "Listen",
+                    coordinator.isEnabled ? String(localized: "Pause") : String(localized: "Listen"),
                     systemImage: coordinator.isEnabled ? "pause.fill" : "play.fill"
                 )
                 .frame(maxWidth: .infinity)
             }
             .buttonStyle(DDalGGakPrimaryButtonStyle(accent: accent))
             .keyboardShortcut(.defaultAction)
-            .help(coordinator.isEnabled ? "Pause key sounds" : "Start listening and play key sounds")
+            .help(coordinator.isEnabled ? String(localized: "Pause key sounds") : String(localized: "Start listening and play key sounds"))
             .accessibilityHint(coordinator.isEnabled
-                ? "Stops global key monitoring"
-                : "Starts global key monitoring for local keyboard sounds")
+                ? String(localized: "Stops global key monitoring")
+                : String(localized: "Starts global key monitoring for local keyboard sounds"))
 
             Rectangle()
                 .fill(DDalGGakPalette.divider)

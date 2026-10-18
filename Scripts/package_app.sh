@@ -32,7 +32,8 @@ validate_release_metadata() {
 
 cd "$ROOT_DIR"
 validate_release_metadata
-rm -rf "$APP_DIR" "$DIST_DIR"/DDalGGak-*-macos-arm64.zip "$CHECKSUM_PATH"
+# Only replace this version's zip: earlier release zips in dist/ are still needed for redeploys.
+rm -rf "$APP_DIR" "$ZIP_PATH"
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"
 
 swift build -c release --product DDalGGak
@@ -41,6 +42,9 @@ cp ".build/release/DDalGGak" "$EXECUTABLE"
 cp "$ROOT_DIR/Assets/DDalGGakIcon.icns" "$RESOURCES_DIR/DDalGGakIcon.icns"
 # Single source of truth for the switch recordings (also the SwiftPM resource used by `swift run`).
 cp -R "$ROOT_DIR/Sources/DDalGGakMac/Resources/Sounds" "$RESOURCES_DIR/Sounds"
+# UI translations; macOS picks the <lang>.lproj matching the user's language order.
+bash "$ROOT_DIR/Scripts/check_localizations.sh"
+cp -R "$ROOT_DIR"/Localizations/*.lproj "$RESOURCES_DIR/"
 
 cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -48,6 +52,20 @@ cat > "$CONTENTS_DIR/Info.plist" <<'PLIST'
   "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>CFBundleDevelopmentRegion</key>
+  <string>en</string>
+  <key>CFBundleLocalizations</key>
+  <array>
+    <string>en</string>
+    <string>ko</string>
+    <string>ja</string>
+    <string>zh-Hans</string>
+    <string>es</string>
+    <string>de</string>
+    <string>fr</string>
+    <string>hi</string>
+    <string>ar</string>
+  </array>
   <key>CFBundleExecutable</key>
   <string>DDalGGak</string>
   <key>CFBundleIdentifier</key>

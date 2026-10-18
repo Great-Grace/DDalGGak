@@ -22,7 +22,7 @@ struct SwitchRow: View {
                         .font(.custom("Avenir Next", size: 13).weight(.bold))
                         .foregroundStyle(DDalGGakPalette.primaryText)
 
-                    Text(profile.summary)
+                    Text(LocalizedStringKey(profile.summary))
                         .font(.custom("Avenir Next", size: 10).weight(.medium))
                         .foregroundStyle(DDalGGakPalette.secondaryText)
                         .lineLimit(2)
@@ -47,6 +47,6 @@ struct SwitchRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Select \(profile.displayName)")
-        .accessibilityValue(isSelected ? "Selected" : "Not selected")
+        .accessibilityValue(isSelected ? String(localized: "Selected") : String(localized: "Not selected"))
     }
 }

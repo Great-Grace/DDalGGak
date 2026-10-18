@@ -1,0 +1,59 @@
+/* DDalGGak app strings. English is the source: keys equal the English text used in code.
+   Copied into DDalGGak.app/Contents/Resources by Scripts/package_app.sh. */
+
+/* Main panel */
+"Keyboard sounds" = "أصوات لوحة المفاتيح";
+"Sound" = "الصوت";
+"Volume" = "مستوى الصوت";
+"Variation" = "التنويع";
+"Uniform" = "ثابت";
+"Organic" = "طبيعي";
+"Adds a slight random pitch and level change to every keystroke" = "يضيف تغييراً عشوائياً طفيفاً في النبرة ومستوى الصوت مع كل ضغطة مفتاح";
+"%lld percent" = "%lld بالمائة";
+"Status" = "الحالة";
+
+/* Switch list */
+"Select %@" = "تحديد %@";
+"Selected" = "محدد";
+"Not selected" = "غير محدد";
+"Crisp click-bar snap with high-tactility mechanical precision." = "نقرة واضحة ودقيقة مع إحساس ميكانيكي عالي الاستجابة.";
+"Subtle tactile bump with classic PBT housing acoustic resonance." = "بروز لمسي خفيف مع رنين صوتي كلاسيكي لهيكل PBT.";
+"Smooth linear switch with direct bottom-out clack." = "مفتاح خطي سلس مع صوت طقطقة مباشر عند القاع.";
+"Deep marbly creamy thock with lubed mechanical switch acoustics." = "صوت ناعم وعميق (thock) مع صوتيات المفاتيح الميكانيكية المشحمة.";
+
+/* Control bar */
+"Listen" = "استماع";
+"Pause" = "إيقاف مؤقت";
+"Pause key sounds" = "إيقاف أصوات المفاتيح مؤقتاً";
+"Start listening and play key sounds" = "بدء الاستماع وتشغيل أصوات المفاتيح";
+"Stops global key monitoring" = "إيقاف المراقبة الشاملة للمفاتيح";
+"Starts global key monitoring for local keyboard sounds" = "بدء المراقبة الشاملة للمفاتيح لأصوات لوحة المفاتيح المحلية";
+"Quit DDalGGak" = "إنهاء DDalGGak";
+
+/* Permissions (macOS names: use Apple's official translation of System Settings, Privacy & Security, Input Monitoring, Accessibility) */
+"Permissions OK. Typed text is never stored." = "الأذونات صحيحة. لا يتم تخزين النص المكتوب أبداً.";
+"Input Monitoring" = "مراقبة الإدخال";
+"Accessibility" = "تسهيلات الاستخدام";
+"required" = "مطلوب";
+"needed on this Mac" = "مطلوب على هذا الـ Mac";
+"on" = "مفعل";
+"off" = "متوقف";
+"Check permission" = "التحقق من الإذن";
+"Asks macOS again and opens the right Privacy & Security page" = "يسأل macOS مجدداً ويفتح صفحة الخصوصية والأمن المناسبة";
+"Requests the missing permission and opens System Settings" = "يطلب الإذن المفقود ويفتح إعدادات النظام";
+"Turn on Input Monitoring to hear key sounds" = "قم بتشغيل مراقبة الإدخال لسماع أصوات المفاتيح";
+"One more: turn on Accessibility" = "خطوة أخرى: قم بتشغيل تسهيلات الاستخدام";
+"Quit and reopen DDalGGak" = "إنهاء DDalGGak وإعادة فتحه";
+"System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app." = "إعدادات النظام → الخصوصية والأمن → مراقبة الإدخال → تشغيل DDalGGak. مفعّل بالفعل؟ قم بإنهاء التطبيق وإعادة فتحه.";
+"This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically." = "يحتاج هذا الـ Mac أيضاً إلى إعدادات النظام → الخصوصية والأمن → تسهيلات الاستخدام → DDalGGak. تبدأ الأصوات تلقائياً.";
+"macOS applies the new permission after the app restarts. Typed text is never stored." = "يطبق macOS الإذن الجديد بعد إعادة تشغيل التطبيق. لا يتم تخزين النص المكتوب أبداً.";
+
+/* Status line */
+"Ready" = "جاهز";
+"Listening" = "قيد الاستماع";
+"Paused" = "متوقف مؤقتاً";
+"Turn on Input Monitoring for DDalGGak" = "قم بتشغيل مراقبة الإدخال لـ DDalGGak";
+"Also turn on Accessibility for DDalGGak" = "قم بتشغيل تسهيلات الاستخدام لـ DDalGGak أيضاً";
+"Quit and reopen DDalGGak to finish enabling permissions" = "أنهِ DDalGGak وأعد فتحه لإكمال تمكين الأذونات";
+"Audio unavailable: %@" = "الصوت غير متوفر: %@";
+"Unable to save settings: %@" = "تعذر حفظ الإعدادات: %@";

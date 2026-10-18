@@ -69,7 +69,7 @@ struct ContentView: View {
 
     private var volumeSlider: some View {
         labeledSlider(
-            title: "Volume",
+            title: String(localized: "Volume"),
             value: $coordinator.volume,
             step: nil,
             minLabel: Image(systemName: "speaker.fill"),
@@ -79,7 +79,7 @@ struct ContentView: View {
 
     private var variationSlider: some View {
         labeledSlider(
-            title: "Variation",
+            title: String(localized: "Variation"),
             value: $coordinator.variationIntensity,
             step: 0.25,
             minLabel: Text("Uniform"),
@@ -158,9 +158,9 @@ struct ContentView: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            permissionRow("Input Monitoring", detail: "required", granted: coordinator.permissionStatus.inputMonitoring)
+            permissionRow(String(localized: "Input Monitoring"), detail: String(localized: "required"), granted: coordinator.permissionStatus.inputMonitoring)
             if coordinator.permissionStep == .needsAccessibility || coordinator.permissionStatus.accessibility {
-                permissionRow("Accessibility", detail: "needed on this Mac", granted: coordinator.permissionStatus.accessibility)
+                permissionRow(String(localized: "Accessibility"), detail: String(localized: "needed on this Mac"), granted: coordinator.permissionStatus.accessibility)
             }
 
             Text(permissionHint)
@@ -209,17 +209,17 @@ struct ContentView: View {
                 .foregroundStyle(DDalGGakPalette.tertiaryText)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityValue(granted ? "on" : "off")
+        .accessibilityValue(granted ? String(localized: "on") : String(localized: "off"))
     }
 
     private var permissionHeadline: String {
         switch coordinator.permissionStep {
         case .needsInputMonitoring:
-            return "Turn on Input Monitoring to hear key sounds"
+            return String(localized: "Turn on Input Monitoring to hear key sounds")
         case .needsAccessibility:
-            return "One more: turn on Accessibility"
+            return String(localized: "One more: turn on Accessibility")
         case .needsRelaunch:
-            return "Quit and reopen DDalGGak"
+            return String(localized: "Quit and reopen DDalGGak")
         case .ready:
             return ""
         }
@@ -228,11 +228,11 @@ struct ContentView: View {
     private var permissionHint: String {
         switch coordinator.permissionStep {
         case .needsInputMonitoring:
-            return "System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app."
+            return String(localized: "System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app.")
         case .needsAccessibility:
-            return "This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically."
+            return String(localized: "This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically.")
         case .needsRelaunch:
-            return "macOS applies the new permission after the app restarts. Typed text is never stored."
+            return String(localized: "macOS applies the new permission after the app restarts. Typed text is never stored.")
         case .ready:
             return ""
         }

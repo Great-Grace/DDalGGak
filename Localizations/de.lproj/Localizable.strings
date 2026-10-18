@@ -1,0 +1,59 @@
+/* DDalGGak app strings. English is the source: keys equal the English text used in code.
+   Copied into DDalGGak.app/Contents/Resources by Scripts/package_app.sh. */
+
+/* Main panel */
+"Keyboard sounds" = "Tastaturtöne";
+"Sound" = "Ton";
+"Volume" = "Lautstärke";
+"Variation" = "Variation";
+"Uniform" = "Gleichmäßig";
+"Organic" = "Natürlich";
+"Adds a slight random pitch and level change to every keystroke" = "Fügt jedem Tastenanschlag eine leichte zufällige Tonhöhen- und Lautstärkeänderung hinzu";
+"%lld percent" = "%lld Prozent";
+"Status" = "Status";
+
+/* Switch list */
+"Select %@" = "%@ auswählen";
+"Selected" = "Ausgewählt";
+"Not selected" = "Nicht ausgewählt";
+"Crisp click-bar snap with high-tactility mechanical precision." = "Knackiger Click-Bar-Klick mit hochpräziser mechanischer Haptik.";
+"Subtle tactile bump with classic PBT housing acoustic resonance." = "Dezenter taktiler Druckpunkt mit klassischer PBT-Gehäuseresonanz.";
+"Smooth linear switch with direct bottom-out clack." = "Sanfter linearer Schalter mit direktem Anschlaggeräusch (Clack).";
+"Deep marbly creamy thock with lubed mechanical switch acoustics." = "Tiefer, cremiger Klang (Thock) geölter mechanischer Schalter.";
+
+/* Control bar */
+"Listen" = "Aktivieren";
+"Pause" = "Pause";
+"Pause key sounds" = "Tastentöne anhalten";
+"Start listening and play key sounds" = "Eingabe erfassen und Tastentöne abspielen";
+"Stops global key monitoring" = "Stoppt die globale Tastenüberwachung";
+"Starts global key monitoring for local keyboard sounds" = "Startet die globale Tastenüberwachung für lokale Tastentöne";
+"Quit DDalGGak" = "DDalGGak beenden";
+
+/* Permissions (macOS names: use Apple's official translation of System Settings, Privacy & Security, Input Monitoring, Accessibility) */
+"Permissions OK. Typed text is never stored." = "Berechtigungen erteilt. Eingegebener Text wird niemals gespeichert.";
+"Input Monitoring" = "Eingabeüberwachung";
+"Accessibility" = "Bedienungshilfen";
+"required" = "erforderlich";
+"needed on this Mac" = "auf diesem Mac erforderlich";
+"on" = "Ein";
+"off" = "Aus";
+"Check permission" = "Berechtigung prüfen";
+"Asks macOS again and opens the right Privacy & Security page" = "Fragt macOS erneut ab und öffnet den passenden Bereich in Datenschutz & Sicherheit";
+"Requests the missing permission and opens System Settings" = "Fordert die fehlende Berechtigung an und öffnet die Systemeinstellungen";
+"Turn on Input Monitoring to hear key sounds" = "Aktiviere die Eingabeüberwachung, um Tastentöne zu hören";
+"One more: turn on Accessibility" = "Noch eins: Aktiviere die Bedienungshilfen";
+"Quit and reopen DDalGGak" = "DDalGGak beenden und neu öffnen";
+"System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app." = "Systemeinstellungen → Datenschutz & Sicherheit → Eingabeüberwachung → DDalGGak aktivieren. Bereits an? App beenden und neu öffnen.";
+"This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically." = "Dieser Mac benötigt auch Systemeinstellungen → Datenschutz & Sicherheit → Bedienungshilfen → DDalGGak. Die Töne starten automatisch.";
+"macOS applies the new permission after the app restarts. Typed text is never stored." = "macOS übernimmt die neue Berechtigung nach dem Neustart der App. Eingegebener Text wird nie gespeichert.";
+
+/* Status line */
+"Ready" = "Bereit";
+"Listening" = "Aktiv";
+"Paused" = "Pausiert";
+"Turn on Input Monitoring for DDalGGak" = "Eingabeüberwachung für DDalGGak aktivieren";
+"Also turn on Accessibility for DDalGGak" = "Auch Bedienungshilfen für DDalGGak aktivieren";
+"Quit and reopen DDalGGak to finish enabling permissions" = "DDalGGak beenden und neu öffnen, um Berechtigungen abzuschließen";
+"Audio unavailable: %@" = "Audio nicht verfügbar: %@";
+"Unable to save settings: %@" = "Einstellungen konnten nicht gespeichert werden: %@";

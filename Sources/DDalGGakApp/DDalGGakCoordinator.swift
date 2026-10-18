@@ -37,7 +37,7 @@ final class DDalGGakCoordinator: ObservableObject {
             persistSettings()
         }
     }
-    @Published private(set) var statusText: String = "Ready"
+    @Published private(set) var statusText: String = String(localized: "Ready")
 
     private let permissionPolicy = KeyboardMonitoringPermissionPolicy()
     private let permissionClient = AccessibilityPermissionClient()
@@ -81,9 +81,9 @@ final class DDalGGakCoordinator: ObservableObject {
                 player.variationIntensity = settings.variationIntensity
                 self.player = player
                 engine = KeySoundEngine(player: player)
-                statusText = "Ready"
+                statusText = String(localized: "Ready")
             } catch {
-                statusText = "Audio unavailable: \(error.localizedDescription)"
+                statusText = String(localized: "Audio unavailable: \(error.localizedDescription)")
             }
         }
     }
@@ -94,7 +94,7 @@ final class DDalGGakCoordinator: ObservableObject {
         if isEnabled {
             startMonitoring()
         } else {
-            statusText = "Paused"
+            statusText = String(localized: "Paused")
         }
     }
 
@@ -112,7 +112,7 @@ final class DDalGGakCoordinator: ObservableObject {
         permissionStatus = permissionClient.status()
         guard monitor == nil else {
             permissionStep = .ready
-            statusText = "Listening"
+            statusText = String(localized: "Listening")
             return
         }
 
@@ -135,18 +135,18 @@ final class DDalGGakCoordinator: ObservableObject {
         switch permissionStep {
         case .ready:
             stopWatchingForPermission()
-            statusText = "Listening"
+            statusText = String(localized: "Listening")
         case .needsInputMonitoring:
             if prompt { permissionClient.requestInputMonitoring() }
-            statusText = "Turn on Input Monitoring for DDalGGak"
+            statusText = String(localized: "Turn on Input Monitoring for DDalGGak")
             watchForPermission()
         case .needsAccessibility:
             if prompt { permissionClient.requestAccessibility() }
-            statusText = "Also turn on Accessibility for DDalGGak"
+            statusText = String(localized: "Also turn on Accessibility for DDalGGak")
             watchForPermission()
         case .needsRelaunch:
             stopWatchingForPermission()
-            statusText = "Quit and reopen DDalGGak to finish enabling permissions"
+            statusText = String(localized: "Quit and reopen DDalGGak to finish enabling permissions")
         }
     }
 
@@ -155,7 +155,7 @@ final class DDalGGakCoordinator: ObservableObject {
         monitor?.stop()
         monitor = nil
         permissionStep = .ready
-        statusText = "Paused"
+        statusText = String(localized: "Paused")
     }
 
     /// Polls (without prompting) while the user is in System Settings, then starts automatically.
@@ -200,7 +200,7 @@ final class DDalGGakCoordinator: ObservableObject {
                 volume: volume
             ))
         } catch {
-            statusText = "Unable to save settings: \(error.localizedDescription)"
+            statusText = String(localized: "Unable to save settings: \(error.localizedDescription)")
         }
     }
 

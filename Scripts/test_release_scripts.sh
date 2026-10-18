@@ -58,6 +58,8 @@ make_fixture() {
   cp "$ROOT_DIR/Scripts/package_app.sh" "$fixture/Scripts/package_app.sh"
   cp "$ROOT_DIR/Scripts/release_github.sh" "$fixture/Scripts/release_github.sh"
   cp "$ROOT_DIR/Scripts/security_check.sh" "$fixture/Scripts/security_check.sh"
+  cp "$ROOT_DIR/Scripts/check_localizations.sh" "$fixture/Scripts/check_localizations.sh"
+  cp -R "$ROOT_DIR/Localizations" "$fixture/Localizations"
   cp "$ROOT_DIR/Scripts/test_release_scripts.sh" "$fixture/Scripts/test_release_scripts.sh"
   cp "$ROOT_DIR/.github/workflows/release.yml" "$fixture/.github/workflows/release.yml"
   cp "$ROOT_DIR/Package.swift" "$fixture/Package.swift"

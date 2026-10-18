@@ -1,0 +1,2 @@
+/* Shown by macOS when DDalGGak asks for Input Monitoring. */
+"NSInputMonitoringUsageDescription" = "DDalGGak केवल स्थानीय कीबोर्ड आवाज़ें बजाने के लिए की-डाउन इवेंट सुनता है और टाइप किए गए अक्षरों को संग्रहीत नहीं करता है।";

@@ -1,0 +1,2 @@
+/* Shown by macOS when DDalGGak asks for Input Monitoring. */
+"NSInputMonitoringUsageDescription" = "DDalGGak 仅监听按键按下事件以播放本地键盘音效，绝不保存输入的任何字符。";
