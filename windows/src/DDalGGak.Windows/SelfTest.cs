@@ -24,6 +24,7 @@ internal static partial class SelfTest
         Directory.CreateDirectory(directory);
         await using var report = new StreamWriter(Path.Combine(directory, "report.txt"), append: true);
         await report.WriteLineAsync($"language={app.Strings.Language} rtl={app.Strings.IsRightToLeft} status={app.Status}");
+        await report.WriteLineAsync($"output: {app.AudioDescription}");
         var result = 0;
 
         // 1. Window render.

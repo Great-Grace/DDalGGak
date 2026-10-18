@@ -33,6 +33,7 @@ public partial class App : System.Windows.Application
     public int HookEvents { get; private set; }
     public int TriggeredKeys { get; private set; }
     public bool AudioRunning => _audio is not null;
+    public string AudioDescription => _audio?.Describe() ?? "none";
 
     private static string? ArgValue(string[] args, string name)
     {

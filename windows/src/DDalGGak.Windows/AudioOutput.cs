@@ -9,7 +9,8 @@ namespace DDalGGak.Windows;
 /// </summary>
 public sealed class AudioOutput : IDisposable
 {
-    private const int LatencyMilliseconds = 20;
+    // Shared-mode buffer request; the engine period (usually 10 ms, less with IAudioClient3) adds on top.
+    private const int LatencyMilliseconds = 10;
 
     private sealed class MixerProvider(KeySoundMixer mixer, int sampleRate) : ISampleProvider
     {
@@ -28,6 +29,9 @@ public sealed class AudioOutput : IDisposable
     public int SampleRate { get; }
 
     public bool LowLatencyActive => _player.LowLatencyActive;
+
+    public string Describe() =>
+        $"device={_player.DeviceFriendlyName} lowLatency={_player.LowLatencyActive} latencyMs={_player.LatencyMilliseconds} rate={SampleRate}";
 
     private AudioOutput(WasapiPlayer player)
     {
