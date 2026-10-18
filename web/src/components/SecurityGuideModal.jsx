@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { X, ShieldAlert, Apple, Terminal, Download } from 'lucide-react'
+import { X, ShieldAlert, Apple, Terminal, Download, Monitor } from 'lucide-react'
 import { downloadUrl } from '../constants'
 
 export default function SecurityGuideModal({ isOpen, onClose, t, transactionId = '' }) {
@@ -56,13 +56,22 @@ export default function SecurityGuideModal({ isOpen, onClose, t, transactionId =
           <div role="status" className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25 mb-3 text-xs leading-relaxed break-keep">
             <p className="font-semibold text-emerald-200">{t.guide.purchasedTitle}</p>
             <p className="mt-1 text-emerald-100/80">{t.guide.purchasedBody}</p>
-            <a
-              href={downloadUrl(transactionId)}
-              className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#04140c] text-sm font-bold transition"
-            >
-              <Download className="w-4 h-4" aria-hidden="true" />
-              {t.guide.downloadBtn}
-            </a>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <a
+                href={downloadUrl(transactionId)}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#04140c] text-sm font-bold transition"
+              >
+                <Apple className="w-4 h-4" aria-hidden="true" />
+                {t.guide.downloadBtn}
+              </a>
+              <a
+                href={downloadUrl(transactionId, 'windows')}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-[#04140c] text-sm font-bold transition"
+              >
+                <Download className="w-4 h-4" aria-hidden="true" />
+                {t.guide.downloadWinBtn}
+              </a>
+            </div>
             <p className="mt-2 text-emerald-100/60">
               {t.guide.orderLabel} <code className="font-mono select-all">{transactionId}</code>
             </p>
@@ -84,6 +93,17 @@ export default function SecurityGuideModal({ isOpen, onClose, t, transactionId =
         <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3">
           <div className="mb-1.5 text-sm font-semibold text-slate-200">{t.guide.mac14Title}</div>
           <p className="text-xs text-slate-300 leading-relaxed break-keep">{t.guide.mac14}</p>
+        </div>
+
+        {/* Windows */}
+        <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3">
+          <div className="flex items-center gap-2 mb-2 text-sm font-semibold text-slate-200">
+            <Monitor className="w-4 h-4 text-slate-300" aria-hidden="true" />
+            <span>{t.guide.winTitle}</span>
+          </div>
+          <ol className="list-decimal ps-5 space-y-1.5 text-xs text-slate-300 leading-relaxed break-keep">
+            {t.guide.win.map((step) => <li key={step}>{step}</li>)}
+          </ol>
         </div>
 
         {/* Permissions */}

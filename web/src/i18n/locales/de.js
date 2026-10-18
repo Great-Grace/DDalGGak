@@ -61,7 +61,7 @@ export default {
         {
           num: "02",
           title: "Sofortige Reaktion (unter 0.8ms Einplanung)",
-          desc: "Unter 0.8ms vom Tastendruck bis zur eingeplanten Wiedergabe. Vorab in den Speicher geladene Aufnahmen werden direkt über macOS CoreAudio abgespielt, sodass selbst schnelles Tippen nie hinterherhinkt.",
+          desc: "Vorab in den Speicher geladene Aufnahmen werden direkt über die Audio-Engine des Betriebssystems (CoreAudio unter macOS, WASAPI unter Windows) abgespielt, sodass selbst schnelles Tippen nie hinterherhinkt. Unter macOS dauert es vom Tastendruck bis zur eingeplanten Wiedergabe weniger als 0.8ms.",
         },
         {
           num: "03",
@@ -76,24 +76,24 @@ export default {
       subtitle: "Keine Marketingfloskeln. Nur echte, überprüfbare Messwerte.",
       items: [
         { label: "Audio-Abtastung", val: "44.1kHz 16-Bit Studio Uncompressed PCM" },
-        { label: "Einplanungs-Latenz", val: "Unter 0.8ms (Tastendruck → CoreAudio-Wiedergabe eingeplant; Ausgabegerät-Latenz separat)" },
+        { label: "Einplanungs-Latenz (macOS)", val: "Unter 0.8ms (Tastendruck → CoreAudio-Wiedergabe eingeplant; Ausgabegerät-Latenz separat)" },
         { label: "Stereo-Raumklang", val: "5-Zonen-Binaural-Panning über das Stereofeld basierend auf Tastencodes" },
         { label: "Tastenwiederholungs-Logik", val: "Unterdrückung physischer Tasten-Halte-Wiederholungen (HeldKey Tracker)" },
         { label: "Speicherbedarf", val: "< 50 MB (≈0% CPU im Leerlauf)" },
         { label: "Netzwerkzugriff", val: "0 Byte (Tastenanschläge und Einstellungen werden niemals übertragen; kein Tracking oder Analyse)" },
-        { label: "Kompatibilität", val: "macOS 14 (Sonoma) oder neuer / nur Apple Silicon (M1 oder neuer)" },
+        { label: "Kompatibilität", val: "macOS 14 (Sonoma) oder neuer auf Apple Silicon (M1 oder neuer) / Windows 10 oder 11 (64-Bit, x64)" },
         { label: "Lizenzmodell", val: "$2.00 einmalig (kein Abo; neue Versionen werden per Kauf-E-Mail angekündigt)" },
       ],
     },
     pricing: {
       tag: "LIFETIME ALUMINUM PASS",
       title: "Ein Kaffee ($2.00). Lebenslanger Zugriff.",
-      subtitle: "Keine Abos. Keine Werbung. Nur für macOS 14+ auf Apple Silicon.",
+      subtitle: "Keine Abos. Keine Werbung. Ein Kauf deckt Mac und Windows ab.",
       price: "$2.00",
       period: "Einmaliger Kauf",
       badge: "SOFORTIGER DOWNLOAD",
       features: [
-        "macOS 14 (Sonoma) oder neuer, nur Apple Silicon (M1 oder neuer)",
+        "Mac (macOS 14+, Apple Silicon) und Windows 10/11 (64-Bit) beide enthalten",
         "4 integrierte Studio-Schaltersoundpakete (Box White, MX Brown, MX Red, NK Cream)",
         "Lautstärke- und Variationsregler (Tonhöhe/Pegel-Jitter), Stereo-Panning pro Taste",
         "14 Tage Rückerstattung ohne Angabe von Gründen",
@@ -104,7 +104,7 @@ export default {
       ctaError: "Kasse konnte nicht geladen werden. Deaktivieren Sie Ihren Werbeblocker oder versuchen Sie es gleich erneut.",
       note: "Die Zahlung wird von Paddle abgewickelt. Die ZIP-Datei kann direkt hier heruntergeladen werden, sobald der Kauf abgeschlossen ist.",
       alreadyBought: "Bereits gekauft?",
-      downloadAgain: "Erneut herunterladen",
+      downloadAgain: "Erneut herunterladen:",
       guarantee: "14-tägige Geld-zurück-Garantie",
     },
     faq: {
@@ -113,7 +113,7 @@ export default {
       items: [
         {
           q: "Wie lade ich die App nach der Zahlung herunter?",
-          a: "Sobald der Kauf abgeschlossen ist, erscheint direkt auf dieser Seite ein Download-Button (Paddle sendet Ihnen den Beleg per E-Mail). Entpacken Sie die ZIP-Datei, verschieben Sie DDalGGak.app in den Ordner „Programme“ und folgen Sie dem „Sicherheitsleitfaden“. Im selben Browser können Sie die Datei jederzeit über den Preisbereich erneut herunterladen; für ein anderes Gerät schreiben Sie bitte mit Ihrer Bestell-ID an den Support.",
+          a: "Sobald der Kauf abgeschlossen ist, erscheint direkt auf dieser Seite ein Download-Button (Paddle sendet Ihnen den Beleg per E-Mail). Auf dem Mac entpacken Sie die ZIP-Datei und verschieben DDalGGak.app in den Ordner „Programme“; unter Windows entpacken Sie die ZIP-Datei und führen DDalGGak.exe aus. Folgen Sie anschließend dem „Sicherheitsleitfaden“. Im selben Browser können Sie die Datei jederzeit über den Preisbereich erneut herunterladen; für ein anderes Gerät schreiben Sie bitte mit Ihrer Bestell-ID an den Support.",
         },
         {
           q: "Werden Passwörter oder Tastatureingaben protokolliert?",
@@ -125,7 +125,7 @@ export default {
         },
         {
           q: "Was tun, wenn die App nicht startet?",
-          a: "Die App ist nicht von Apple signiert, daher erfordert der erste Start Ihre Zustimmung. Damit der Ton funktioniert, ist die Berechtigung „Eingabeüberwachung“ erforderlich (einige Macs verlangen zusätzlich „Bedienungshilfen“). Folgen Sie dem „Sicherheitsleitfaden“ oben; falls es immer noch nicht funktioniert, schreiben Sie eine E-Mail an den Support. Innerhalb von 14 Tagen nach dem Kauf können Sie ohne Angabe von Gründen eine vollständige Rückerstattung erhalten (siehe Rückerstattungsrichtlinie).",
+          a: "Die App besitzt keine Codesignatur, daher erfordert der erste Start Ihre Zustimmung. Auf dem Mac erfordert der Ton zusätzlich die Berechtigung „Eingabeüberwachung“ (einige Macs verlangen auch „Bedienungshilfen“); Windows benötigt keine zusätzlichen Berechtigungen. Folgen Sie dem „Sicherheitsleitfaden“ oben; falls es immer noch nicht funktioniert, schreiben Sie eine E-Mail an den Support. Innerhalb von 14 Tagen nach dem Kauf können Sie ohne Angabe von Gründen eine vollständige Rückerstattung erhalten (siehe Rückerstattungsrichtlinie).",
         },
       ],
     },
@@ -156,7 +156,7 @@ export default {
   guide: {
     guide: {
       title: "Der erste Start erfordert Ihre Zustimmung",
-      subtitle: "DDalGGak ist von Apple weder signiert noch notarisiert, daher zeigt macOS beim ersten Öffnen eine Warnung an. Bestätigen Sie die App einmalig anhand der folgenden Schritte, und die Abfrage wird nicht mehr angezeigt.",
+      subtitle: "DDalGGak besitzt keine Codesignatur von Apple oder Microsoft, daher zeigt Ihr System beim ersten Öffnen eine Warnung an. Bestätigen Sie die App einmalig anhand der nachstehenden Schritte für Ihren Computer, und die Abfrage wird nicht mehr angezeigt.",
       macTitle: "macOS 15 Sequoia oder neuer",
       mac15: [
         "Verschieben Sie DDalGGak.app in den Ordner „Programme“ und öffnen Sie die App. Wenn die Warnung erscheint, klicken Sie auf [Fertig].",
@@ -176,13 +176,20 @@ export default {
         "Die Töne starten nach einem kurzen Moment automatisch. Falls nicht, beenden Sie die App und öffnen Sie sie erneut.",
       ],
       purchasedTitle: "Vielen Dank für Ihren Kauf!",
-      purchasedBody: "Laden Sie die ZIP-Datei unten herunter, entpacken Sie sie und folgen Sie den nachstehenden Schritten. In diesem Browser können Sie die Datei jederzeit über den Preisbereich erneut herunterladen; für ein anderes Gerät senden Sie bitte eine E-Mail mit der folgenden Bestell-ID an den Support.",
-      downloadBtn: "DDalGGak herunterladen (.zip)",
+      purchasedBody: "Laden Sie unten die ZIP-Datei für Ihren Computer herunter, entpacken Sie sie und folgen Sie den nachstehenden Schritten. Ein Kauf umfasst sowohl die Mac- als auch die Windows-Version. In diesem Browser können Sie die Datei jederzeit über den Preisbereich erneut herunterladen; für ein anderes Gerät senden Sie bitte eine E-Mail mit der folgenden Bestell-ID an den Support.",
+      downloadBtn: "Für Mac herunterladen (.zip)",
+      downloadWinBtn: "Für Windows herunterladen (.zip)",
+      winTitle: "Windows 10 / 11",
+      win: [
+        "Entpacken Sie den Download und legen Sie DDalGGak.exe in einem beliebigen Ordner ab (zum Beispiel Dokumente).",
+        "Führen Sie DDalGGak.exe aus. Wenn „Der Computer wurde durch Windows geschützt“ angezeigt wird, klicken Sie auf [Weitere Informationen] → [Trotzdem ausführen].",
+        "Es sind keine weiteren Berechtigungen erforderlich: Der Ton startet sofort. Wenn Sie das Fenster schließen, läuft DDalGGak im Infobereich weiter; klicken Sie mit der rechten Maustaste auf das Taskleistensymbol, um die App zu beenden.",
+      ],
       orderLabel: "Bestell-ID:",
       closeBtn: "Schließen",
     },
     pricing: {
-      unsignedNote: "Nicht von Apple signiert: Der erste Start erfordert Ihre Zustimmung.",
+      unsignedNote: "Keine Codesignatur: Der erste Start erfordert Ihre Zustimmung.",
       unsignedLink: "Anleitung anzeigen",
     },
     footer: {

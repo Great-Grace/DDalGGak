@@ -18,5 +18,6 @@ export const LOGO_SRC = '/DDalGGakIcon.svg'
 export const LANG_STORAGE_KEY = 'ddalggak-lang'
 export const PURCHASE_STORAGE_KEY = 'ddalggak-transaction'
 
-/** Download endpoint (Cloudflare Pages Function) that verifies the Paddle transaction first. */
-export const downloadUrl = (transactionId) => `/api/download?txn=${encodeURIComponent(transactionId)}`
+/** Download endpoint (Cloudflare Pages Function) that verifies the Paddle transaction first. One purchase covers both OSes. */
+export const downloadUrl = (transactionId, os = 'mac') =>
+  `/api/download?txn=${encodeURIComponent(transactionId)}${os === 'windows' ? '&os=windows' : ''}`
