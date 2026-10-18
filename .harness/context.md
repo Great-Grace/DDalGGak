@@ -35,3 +35,9 @@
 - UI 렌더: `--qa-window --qa-render-path <png>` + `Scripts/verify_dark_render.sh <png>`
 - 웹: `cd web && npm run lint && npm test && npm run build`; 배포는 `npm run build:release`(Paddle ID·판매자명·지원메일 없으면 실패)
 - 실측(2026-10-16): play() 예약 p95 0.009ms, 출력 노드 지연 1.4ms, 메모리 footprint 41MB(창 모드)
+
+## 4. 1.1.0 출시 (2026-10-18)
+- Mac 1.1.0(9개 언어, zip sha256 178a7487…) + Windows 1.1.0 첫 출시(.NET 10 WPF 자체 포함, zip 72,476,823B sha256 e063daa9…, R2 `ddalggak-releases`). production 배포 ab18c9e7, 실거래 주문 번호로 두 OS 다운로드 200·해시 일치 확인
+- 웹 9개 언어(ko en ja zh es de fr hi ar, ar은 RTL·가격 U+2066 격리), Gemini 번역 → Claude 교차 검증. 약관에 Windows·Cloudflare 보관 반영
+- Windows 검증은 CI 전용(실기기 미확인): `--selftest`가 화면 캡처·SendInput 훅·VB-CABLE 루프백 지연(키→엔진 ≈45–50ms, 앱 처리 2–6ms)·메모리(private ≈39MB) 측정. 출시는 `Scripts/release_windows.sh <ver>`
+- Mac smoke의 p95ScheduleMs=10은 FixedClock 고정값(실측 아님)
