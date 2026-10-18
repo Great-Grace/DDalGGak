@@ -4,11 +4,11 @@
 - 프로젝트명: DDalGGak (딸깍)
 - 핵심 목적: 일반 키보드 및 랩탑 타이핑 시 실제 하이엔드 기계식 키보드의 타건음을 초저지연(0.8ms)으로 실시간 재생하는 오디오 엔진 및 고품질 웹 쇼케이스
 - 사용자/타깃: macOS & Windows 타이핑 애호가, 커스텀 키보드 마니아, 생산성 향상을 원하는 개발자/작가
-- 가격 모델: $2.00 1회 결제 평생 라이선스. 결제는 Paddle Billing(Paddle.js v2, MoR) 오버레이. 파일은 Paddle이 전달하지 않으므로 Cloudflare Pages Function `/api/download?txn=`이 Paddle API로 결제 확인 후 zip 스트리밍 (2026-10-16 BMC→Billing 전환). live 가격 pri_01ktn7ychhbc7ye6zc9vgsc639, sandbox 가격 pri_01m509p0bm5wxpq7tsjbhvjcq8. live 승인 도메인은 ddalggak-web.vercel.app뿐(2026-10-16 확인), Cloudflare Pages 도메인 승인 필요
+- 가격 모델: $2.00 1회 결제 평생 라이선스. 결제는 Paddle Billing(Paddle.js v2, MoR) 오버레이. 파일은 Paddle이 전달하지 않으므로 Cloudflare Pages Function `/api/download?txn=`이 Paddle API로 결제 확인 후 zip 스트리밍 (2026-10-16 BMC→Billing 전환). live 가격 pri_01ktn7ychhbc7ye6zc9vgsc639, sandbox 가격 pri_01m509p0bm5wxpq7tsjbhvjcq8. live 승인 도메인 ddalggak-azr.pages.dev(2026-10-18 승인)
 - 웹 호스팅: Cloudflare Pages 직접 업로드(`npm run deploy -- <ver>`, zip은 git 밖). 런북: Docs/Distribution.md
 - 함수 로컬 e2e: `wrangler pages dev dist --binding PADDLE_API_BASE=<stub>` 로 Paddle API 대체
 - 웹훅: `/api/paddle-webhook`(SDK unmarshal) → D1 `ddalggak` 3a6b6aa0-0310-4798-9837-fc01b74234f5 (`purchases`, `customers`, 마이그레이션 적용됨 2026-10-17). Pages 바인딩 `DB`, Secret `PADDLE_NOTIFICATION_WEBHOOK_SECRET` 필요
-- Paddle live 기존 알림 목적지 ntfset_01ktn9sx8ap4t71f2m5xfm2s6t → vercel 주소(transaction.completed). 운영 인프라, 삭제 금지
+- Paddle live 알림 목적지 ntfset_01ktn9sx8ap4t71f2m5xfm2s6t → https://ddalggak-azr.pages.dev/api/paddle-webhook (2026-10-18 수정, 아래 참고). 운영 인프라, 삭제 금지
 - Pages 프로젝트 `ddalggak` → https://ddalggak-azr.pages.dev (ddalggak.pages.dev 아님). 바인딩·공개 vars는 `web/wrangler.toml`(production D1 `ddalggak`, preview D1 `ddalggak-preview` 1b6fc1ba-…). `cf pages create/edit`의 deployment-configs-* 플래그는 limits/placement까지 강제해 사용 불가
 - 2026-10-18 첫 production 배포 1cef96f2(커밋 2e5d66f). live 클라이언트 토큰 ctkn_01ktne0d…가 `.env.production.local`에 없어서 셸 환경변수로 주입해 빌드함
 - Paddle MCP(live)는 읽기만 됨. notificationSettings.create는 권한 거부(2026-10-18). sandbox MCP는 쓰기 가능
@@ -41,3 +41,9 @@
 - 웹 9개 언어(ko en ja zh es de fr hi ar, ar은 RTL·가격 U+2066 격리), Gemini 번역 → Claude 교차 검증. 약관에 Windows·Cloudflare 보관 반영
 - Windows 검증은 CI 전용(실기기 미확인): `--selftest`가 화면 캡처·SendInput 훅·VB-CABLE 루프백 지연(키→엔진 ≈45–50ms, 앱 처리 2–6ms)·메모리(private ≈39MB) 측정. 출시는 `Scripts/release_windows.sh <ver>`
 - Mac smoke의 p95ScheduleMs=10은 FixedClock 고정값(실측 아님)
+
+## 5. 남은 일 (2026-10-18 기준)
+- Windows 실기기 확인(소리·체감 지연·SmartScreen 안내), 번역 원어민 검수 없음
+- sandbox API 키가 채팅에 노출됨 → 교체 권장
+- 마케팅 추적 제안(미착수, 사용자 보류): Cloudflare Web Analytics, UTM→Paddle customData→D1, 웹훅 판매 알림(Discord/Telegram), 처리방침 9개 언어 갱신
+- 로컬 `vite preview --port 4174`가 떠 있음(시작 주체 불명, 공개 아님)
