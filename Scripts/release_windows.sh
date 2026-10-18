@@ -30,7 +30,8 @@ gh run watch "$run_id" --exit-status >/dev/null
 
 rm -rf "$OUT" && mkdir -p "$OUT"
 gh run download "$run_id" -n DDalGGak-windows-x64 -D "$OUT"
-(cd "$OUT" && shasum -a 256 -c "$ZIP.sha256")
+# The checksum file is written on Windows (CRLF); drop the CR before checking.
+(cd "$OUT" && tr -d '\r' <"$ZIP.sha256" | shasum -a 256 -c -)
 
 (cd web && npx wrangler r2 object put "$BUCKET/$ZIP" --file "../$OUT/$ZIP" --content-type application/zip --remote)
 echo "release_windows: uploaded $ZIP ($(wc -c <"$OUT/$ZIP" | tr -d ' ') bytes) from run $run_id"
