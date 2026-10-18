@@ -76,6 +76,13 @@ internal static partial class SelfTest
             }
         }
 
+        // Same measure as the macOS figure on the site: the process's own memory after use.
+        using (var process = Process.GetCurrentProcess())
+        {
+            process.Refresh();
+            await report.WriteLineAsync(
+                $"memory: workingSetMB={process.WorkingSet64 / 1048576.0:F1} privateMB={process.PrivateMemorySize64 / 1048576.0:F1} managedMB={GC.GetTotalMemory(false) / 1048576.0:F1}");
+        }
         await report.WriteLineAsync($"result={result}");
         return result;
     }
