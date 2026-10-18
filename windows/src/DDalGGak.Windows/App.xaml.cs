@@ -34,6 +34,8 @@ public partial class App : System.Windows.Application
     public int TriggeredKeys { get; private set; }
     public bool AudioRunning => _audio is not null;
     public string AudioDescription => _audio?.Describe() ?? "none";
+    public long LastHookTimestamp { get; private set; }
+    public KeySoundMixer Mixer { get; private set; } = null!;
 
     private static string? ArgValue(string[] args, string name)
     {
@@ -76,7 +78,7 @@ public partial class App : System.Windows.Application
         var sampleRate = _audio?.SampleRate ?? FallbackSampleRate;
 
         var bank = SoundBank.Load(name => EmbeddedFiles.Open($"Sounds/{name}"), sampleRate, out var missing);
-        var mixer = new KeySoundMixer();
+        var mixer = Mixer = new KeySoundMixer();
         Engine = new KeySoundEngine(bank, mixer);
         Store = new JsonSettingsStore(selfTestDirectory is not null
             ? Path.Combine(selfTestDirectory, "settings.json") // never touch the user's real settings
@@ -102,6 +104,7 @@ public partial class App : System.Windows.Application
         _hook.KeyDown += vk =>
         {
             HookEvents++;
+            LastHookTimestamp = System.Diagnostics.Stopwatch.GetTimestamp();
             if (Engine.KeyDown(vk)) TriggeredKeys++;
         };
         _hook.KeyUp += vk => Engine.KeyUp(vk);

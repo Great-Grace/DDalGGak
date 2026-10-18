@@ -62,7 +62,7 @@ internal static partial class SelfTest
         }
         else
         {
-            var latencies = await MeasureLatencyAsync(report);
+            var latencies = await MeasureLatencyAsync(app, report);
             if (latencies.Count == 0)
             {
                 await report.WriteLineAsync("audio: no sound captured after keystrokes");
@@ -80,9 +80,12 @@ internal static partial class SelfTest
         return result;
     }
 
-    private static async Task<List<double>> MeasureLatencyAsync(TextWriter report)
+    private static async Task<List<double>> MeasureLatencyAsync(App app, TextWriter report)
     {
         var latencies = new List<double>();
+        var hookMs = new List<double>();
+        var renderMs = new List<double>();
+        var engineMs = new List<double>();
         using var recorder = new WasapiRecorderBuilder().WithLoopbackCapture().Build();
         var format = recorder.WaveFormat;
         await report.WriteLineAsync($"loopback format: {format.Encoding} {format.SampleRate}Hz {format.Channels}ch {format.BitsPerSample}bit");
@@ -108,11 +111,22 @@ internal static partial class SelfTest
             await Task.Delay(250);
             Send(Key(key, down: false));
             var loud = Interlocked.Read(ref firstLoud);
-            if (loud != 0) latencies.Add((loud - Interlocked.Read(ref sentAt)) / 10_000.0);
+            var sent = Interlocked.Read(ref sentAt);
+            var hook = ToQpc100ns(app.LastHookTimestamp);
+            var rendered = ToQpc100ns(app.Mixer.LastVoiceStartTimestamp);
+            if (loud != 0)
+            {
+                latencies.Add((loud - sent) / 10_000.0);
+                hookMs.Add((hook - sent) / 10_000.0);
+                renderMs.Add((rendered - hook) / 10_000.0);
+                engineMs.Add((loud - rendered) / 10_000.0);
+            }
             Interlocked.Exchange(ref sentAt, 0);
             await Task.Delay(250);
         }
         recorder.StopRecording();
+        static string Median(List<double> values) => values.Count == 0 ? "-" : values.Order().ElementAt(values.Count / 2).ToString("F1");
+        await report.WriteLineAsync($"audio stages ms (median): input→hook={Median(hookMs)} hook→mixer={Median(renderMs)} mixer→engine={Median(engineMs)}");
         return latencies;
     }
 
@@ -134,7 +148,9 @@ internal static partial class SelfTest
         return -1;
     }
 
-    private static long QpcNow() => (long)(Stopwatch.GetTimestamp() * (10_000_000.0 / Stopwatch.Frequency));
+    private static long QpcNow() => ToQpc100ns(Stopwatch.GetTimestamp());
+
+    private static long ToQpc100ns(long stopwatchTimestamp) => (long)(stopwatchTimestamp * (10_000_000.0 / Stopwatch.Frequency));
 
     /// <summary>Copies the window's real on-screen pixels (title bar, DPI scaling and RTL included).</summary>
     private static void SaveWindow(Window window, string path)

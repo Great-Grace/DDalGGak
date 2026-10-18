@@ -22,6 +22,7 @@ public sealed class KeySoundMixer
     private readonly Lock _lock = new();
     private int _nextVoice;
     private float _volume = 1f;
+    private long _lastVoiceStart;
 
     public KeySoundMixer(int voiceCount = DefaultVoiceCount)
     {
@@ -34,6 +35,9 @@ public sealed class KeySoundMixer
         get => _volume;
         set => _volume = float.IsFinite(value) ? Math.Clamp(value, 0f, 1f) : 0f;
     }
+
+    /// <summary>Stopwatch timestamp of the last Read that started a new voice (latency diagnostics).</summary>
+    public long LastVoiceStartTimestamp => Interlocked.Read(ref _lastVoiceStart);
 
     public int ActiveVoices
     {
@@ -81,6 +85,7 @@ public sealed class KeySoundMixer
                 var samples = voice.Samples;
                 if (samples is null) continue;
                 var position = voice.Position;
+                if (position == 0) Interlocked.Exchange(ref _lastVoiceStart, System.Diagnostics.Stopwatch.GetTimestamp());
                 for (var frame = 0; frame < frames; frame++)
                 {
                     var index = (int)position;
