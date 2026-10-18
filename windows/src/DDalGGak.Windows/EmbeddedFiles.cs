@@ -10,11 +10,13 @@ namespace DDalGGak.Windows;
 public static class EmbeddedFiles
 {
     private static readonly Assembly Assembly = typeof(EmbeddedFiles).Assembly;
-    private static readonly Dictionary<string, string> Names =
+    private static readonly Dictionary<string, string> Normalized =
         Assembly.GetManifestResourceNames().ToDictionary(n => n.Replace('\\', '/'), n => n, StringComparer.OrdinalIgnoreCase);
 
+    public static IEnumerable<string> Names => Normalized.Keys;
+
     public static Stream? Open(string path) =>
-        Names.TryGetValue(path, out var name) ? Assembly.GetManifestResourceStream(name) : null;
+        Normalized.TryGetValue(path, out var name) ? Assembly.GetManifestResourceStream(name) : null;
 
     public static string? ReadText(string path)
     {

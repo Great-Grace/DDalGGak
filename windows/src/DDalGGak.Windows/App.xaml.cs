@@ -34,7 +34,11 @@ public partial class App : System.Windows.Application
         base.OnStartup(e);
         if (e.Args.Contains("--smoke", StringComparer.OrdinalIgnoreCase))
         {
-            Shutdown(SmokeTest());
+            var reportIndex = Array.FindIndex(e.Args, a => a.Equals("--smoke-report", StringComparison.OrdinalIgnoreCase));
+            using var report = reportIndex >= 0 && reportIndex + 1 < e.Args.Length
+                ? new StreamWriter(e.Args[reportIndex + 1])
+                : StreamWriter.Null;
+            Shutdown(SmokeTest(report));
             return;
         }
         _singleInstance = new Mutex(initiallyOwned: true, @"Local\DDalGGak.SingleInstance", out var isFirst);
@@ -139,22 +143,27 @@ public partial class App : System.Windows.Application
     /// CI check of the packaged exe without audio hardware or a hook: every embedded recording decodes
     /// and mixes (exit 5 otherwise, like the macOS --smoke), every language has its translations (exit 6).
     /// </summary>
-    private static int SmokeTest()
+    private static int SmokeTest(TextWriter report)
     {
+        report.WriteLine($"resources: {string.Join(", ", EmbeddedFiles.Names)}");
         var bank = SoundBank.Load(name => EmbeddedFiles.Open($"Sounds/{name}"), FallbackSampleRate, out var missing);
         var mixer = new KeySoundMixer();
         var engine = new KeySoundEngine(bank, mixer);
         var buffer = new float[2048];
         var audible = engine.KeyDown('A') && engine.KeyDown(WindowsKeys.Space);
         mixer.Read(buffer);
+        report.WriteLine($"sounds: missing={missing.Count} audible={audible} peak={buffer.Max(Math.Abs)}");
         if (missing.Count > 0 || !audible || buffer.All(s => s == 0)) return 5;
 
+        var failed = false;
         foreach (var language in AppStrings.Languages.Where(l => l != "en"))
         {
             var strings = AppStrings.Load(EmbeddedFiles.ReadText, new CultureInfo(language), "Localizable", "Windows");
-            if (strings.Language != language || strings["Open DDalGGak"] == "Open DDalGGak") return 6;
+            var ok = strings.Language == language && strings["Open DDalGGak"] != "Open DDalGGak";
+            report.WriteLine($"strings {language}: matched={strings.Language} open={strings["Open DDalGGak"]} volume={strings["Keyboard sounds"]} ok={ok}");
+            failed |= !ok;
         }
-        return 0;
+        return failed ? 6 : 0;
     }
 
     private void CreateTray()

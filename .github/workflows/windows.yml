@@ -68,7 +68,9 @@ jobs:
         env:
           VERSION: ${{ inputs.version || '0.0.0-ci' }}
         run: |
-          $p = Start-Process publish/DDalGGak.exe -ArgumentList "--smoke" -PassThru -Wait
+          $report = Join-Path $env:RUNNER_TEMP "smoke.txt"
+          $p = Start-Process publish/DDalGGak.exe -ArgumentList "--smoke", "--smoke-report", "`"$report`"" -PassThru -Wait
+          if (Test-Path $report) { Get-Content $report }
           if ($p.ExitCode -ne 0) { throw "smoke test exited with $($p.ExitCode)" }
 
       - name: Upload zip
