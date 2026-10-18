@@ -32,7 +32,7 @@
 
 /* Permissions (macOS names: use Apple's official translation of System Settings, Privacy & Security, Input Monitoring, Accessibility) */
 "Permissions OK. Typed text is never stored." = "अनुमतियाँ ठीक हैं। टाइप किया गया टेक्स्ट कभी संग्रहीत नहीं होता।";
-"Input Monitoring" = "इनपुट निगरानी";
+"Input Monitoring" = "इनपुट मॉनिटरिंग";
 "Accessibility" = "एक्सेसिबिलिटी";
 "required" = "आवश्यक";
 "needed on this Mac" = "इस Mac पर आवश्यक";
@@ -41,10 +41,10 @@
 "Check permission" = "अनुमति जांचें";
 "Asks macOS again and opens the right Privacy & Security page" = "macOS से दोबारा पूछता है और सही गोपनीयता और सुरक्षा पृष्ठ खोलता है";
 "Requests the missing permission and opens System Settings" = "अनुपलब्ध अनुमति का अनुरोध करता है और सिस्टम सेटिंग्स खोलता है";
-"Turn on Input Monitoring to hear key sounds" = "कीज़ की आवाज़ें सुनने के लिए इनपुट निगरानी चालू करें";
+"Turn on Input Monitoring to hear key sounds" = "कीज़ की आवाज़ें सुनने के लिए इनपुट मॉनिटरिंग चालू करें";
 "One more: turn on Accessibility" = "एक और चरण: एक्सेसिबिलिटी चालू करें";
 "Quit and reopen DDalGGak" = "DDalGGak को बंद करके पुनः खोलें";
-"System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app." = "सिस्टम सेटिंग्स → गोपनीयता और सुरक्षा → इनपुट निगरानी → DDalGGak चालू करें। पहले से चालू है? ऐप बंद करके पुनः खोलें।";
+"System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app." = "सिस्टम सेटिंग्स → गोपनीयता और सुरक्षा → इनपुट मॉनिटरिंग → DDalGGak चालू करें। पहले से चालू है? ऐप बंद करके पुनः खोलें।";
 "This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically." = "इस Mac को सिस्टम सेटिंग्स → गोपनीयता और सुरक्षा → एक्सेसिबिलिटी → DDalGGak की भी आवश्यकता है। ध्वनियाँ अपने आप शुरू हो जाएँगी।";
 "macOS applies the new permission after the app restarts. Typed text is never stored." = "ऐप पुनः आरंभ होने के बाद macOS नई अनुमति लागू करता है। टाइप किया गया टेक्स्ट कभी संग्रहीत नहीं होता।";
 
@@ -52,7 +52,7 @@
 "Ready" = "तैयार";
 "Listening" = "सुन रहा है";
 "Paused" = "रोका गया";
-"Turn on Input Monitoring for DDalGGak" = "DDalGGak के लिए इनपुट निगरानी चालू करें";
+"Turn on Input Monitoring for DDalGGak" = "DDalGGak के लिए इनपुट मॉनिटरिंग चालू करें";
 "Also turn on Accessibility for DDalGGak" = "DDalGGak के लिए एक्सेसिबिलिटी भी चालू करें";
 "Quit and reopen DDalGGak to finish enabling permissions" = "अनुमतियाँ सक्षम करने के लिए DDalGGak बंद करके पुनः खोलें";
 "Audio unavailable: %@" = "ऑडियो अनुपलब्ध: %@";

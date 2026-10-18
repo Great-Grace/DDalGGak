@@ -9,17 +9,17 @@
 "Uniform" = "一致";
 "Organic" = "自然";
 "Adds a slight random pitch and level change to every keystroke" = "每次击键时加入轻微随机的音调和音量变化";
-"%lld percent" = "%lld 百分比";
+"%lld percent" = "百分之%lld";
 "Status" = "状态";
 
 /* Switch list */
 "Select %@" = "选择%@";
 "Selected" = "已选择";
 "Not selected" = "未选择";
-"Crisp click-bar snap with high-tactility mechanical precision." = "清脆的Click-bar段落感与精准的机械手感。";
+"Crisp click-bar snap with high-tactility mechanical precision." = "清脆的 Click-bar 段落感，兼具精准的机械手感。";
 "Subtle tactile bump with classic PBT housing acoustic resonance." = "微弱的段落触感，伴随经典PBT外壳的共鸣。";
-"Smooth linear switch with direct bottom-out clack." = "顺滑的线性轴，触底声音干脆明快（Clack）。";
-"Deep marbly creamy thock with lubed mechanical switch acoustics." = "润轴带来的醇厚石子音与麻将音（Thock）。";
+"Smooth linear switch with direct bottom-out clack." = "顺滑的线性轴，触底声干脆明快（Clack）。";
+"Deep marbly creamy thock with lubed mechanical switch acoustics." = "润轴带来的深沉圆润、奶油般顺滑的 Thock 声。";
 
 /* Control bar */
 "Listen" = "监听";
@@ -31,7 +31,7 @@
 "Quit DDalGGak" = "退出 DDalGGak";
 
 /* Permissions (macOS names: use Apple's official translation of System Settings, Privacy & Security, Input Monitoring, Accessibility) */
-"Permissions OK. Typed text is never stored." = "权限正常。绝不记录输入的文本。";
+"Permissions OK. Typed text is never stored." = "权限正常。不会保存输入的文本。";
 "Input Monitoring" = "输入监控";
 "Accessibility" = "辅助功能";
 "required" = "必需";
@@ -46,7 +46,7 @@
 "Quit and reopen DDalGGak" = "退出并重新打开 DDalGGak";
 "System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app." = "系统设置 → 隐私与安全性 → 输入监控 → 开启 DDalGGak。如果已开启，请退出并重新打开 App。";
 "This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically." = "此 Mac 还需要在 系统设置 → 隐私与安全性 → 辅助功能 中开启 DDalGGak。声音将自动开始播放。";
-"macOS applies the new permission after the app restarts. Typed text is never stored." = "macOS 将在 App 重启后应用新权限。绝不记录输入的文本。";
+"macOS applies the new permission after the app restarts. Typed text is never stored." = "macOS 将在 App 重启后应用新权限。不会保存输入的文本。";
 
 /* Status line */
 "Ready" = "就绪";

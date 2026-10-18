@@ -94,7 +94,7 @@ export default {
       badge: "تنزيل فوري",
       features: [
         "يعمل على macOS 14 (Sonoma) أو أحدث، أجهزة Apple Silicon (M1 أو أحدث) فقط",
-        "4 حزم أصوات مفاتيح مسجلة في الاستوديو (Box White, MX Brown, MX Red, NK Cream)",
+        "4 حزم أصوات مفاتيح مدمجة مسجلة في الاستوديو (Box White, MX Brown, MX Red, NK Cream)",
         "التحكم في مستوى الصوت والتنويع (تذبذب النغمة والمستوى)، وموازنة استريو لكل مفتاح",
         "استرداد كامل للمبلغ خلال 14 يومًا دون أي أسئلة",
       ],
@@ -171,7 +171,7 @@ export default {
       cmd: "xattr -dr com.apple.quarantine /Applications/DDalGGak.app",
       permTitle: "لسماع الأصوات: اسمح بمراقبة الإدخال",
       perm: [
-        "انقر على أيقونة لوحة المفاتيح في شريط القوائم، ثم [Check permission] لفتح إعدادات النظام (System Settings).",
+        "انقر على أيقونة لوحة المفاتيح في شريط القوائم، ثم [التحقق من الإذن] ([Check permission]) لفتح إعدادات النظام (System Settings).",
         "في الخصوصية والأمن (Privacy & Security) → مراقبة الإدخال (Input Monitoring)، قم بتفعيل DDalGGak. إذا طلب التطبيق أيضًا تسهيلات الاستخدام (Accessibility)، فقم بتفعيلها بنفس الطريقة.",
         "ستبدأ الأصوات تلقائيًا بعد لحظات. إذا لم تبدأ، أغلق التطبيق وأعد فتحه.",
       ],

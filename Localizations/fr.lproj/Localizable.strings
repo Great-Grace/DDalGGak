@@ -16,10 +16,10 @@
 "Select %@" = "Sélectionner %@";
 "Selected" = "Sélectionné";
 "Not selected" = "Non sélectionné";
-"Crisp click-bar snap with high-tactility mechanical precision." = "Clic net de barre de déclic avec une grande précision tactile mécanique.";
+"Crisp click-bar snap with high-tactility mechanical precision." = "Déclic net de type click-bar, avec une précision mécanique à fort retour tactile.";
 "Subtle tactile bump with classic PBT housing acoustic resonance." = "Léger ressaut tactile avec la résonance acoustique classique d'un boîtier PBT.";
-"Smooth linear switch with direct bottom-out clack." = "Commutateur linéaire fluide avec un claquement direct en fin de course.";
-"Deep marbly creamy thock with lubed mechanical switch acoustics." = "Son profond et feutré (thock) propre aux commutateurs mécaniques lubrifiés.";
+"Smooth linear switch with direct bottom-out clack." = "Switch linéaire fluide avec un claquement direct en fin de course.";
+"Deep marbly creamy thock with lubed mechanical switch acoustics." = "Thock profond, marbré et crémeux, avec l'acoustique de switchs mécaniques lubrifiés.";
 
 /* Control bar */
 "Listen" = "Écouter";

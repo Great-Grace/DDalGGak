@@ -3,7 +3,7 @@ export default {
   base: {
     common: {
       langAria: "Langue",
-      guideBtn: "Guide de sécurité OS",
+      guideBtn: "Guide de sécurité macOS",
       navLabel: "Menu principal",
       keyboardLabel: "Clavier virtuel",
       switchGroupLabel: "Sélectionner le profil acoustique du switch",
@@ -79,7 +79,7 @@ export default {
         { label: "Latence de programmation", val: "Moins de 0,8 ms (frappe → lecture CoreAudio programmée ; latence du périphérique de sortie en sus)" },
         { label: "Spatialisation stéréo", val: "Panoramique binaural à 5 zones selon les codes de touches (champ stéréo)" },
         { label: "Logique de répétition de touche", val: "Suppression de la répétition lors du maintien physique d'une touche (HeldKey Tracker)" },
-        { label: "Empreinte mémoire", val: "< 50 MB (≈0% idle CPU)" },
+        { label: "Empreinte mémoire", val: "< 50 MB (≈0 % de CPU au repos)" },
         { label: "Accès réseau", val: "0 octet (les frappes et les réglages ne sont jamais transmis ; aucun suivi ni analyse)" },
         { label: "Compatibilité", val: "macOS 14 (Sonoma) ou version ultérieure / Apple Silicon (M1 ou ultérieur) uniquement" },
         { label: "Modèle de licence", val: "2,00 $ en paiement unique (aucun abonnement ; nouvelles versions annoncées par e-mail d'achat)" }
@@ -113,7 +113,7 @@ export default {
       items: [
         {
           q: "Comment puis-je télécharger l'application après le paiement ?",
-          a: "Un bouton de téléchargement apparaît sur cette page dès la fin du paiement (Paddle vous envoie votre reçu par e-mail). Décompressez l'archive, déplacez DDalGGak.app dans le dossier Applications, puis suivez le 'Guide de sécurité OS'. Dans le même navigateur, vous pouvez télécharger à nouveau l'application depuis la section des tarifs ; sur un autre appareil, envoyez un e-mail à l'assistance avec votre numéro de commande."
+          a: "Un bouton de téléchargement apparaît sur cette page dès la fin du paiement (Paddle vous envoie votre reçu par e-mail). Décompressez l'archive, déplacez DDalGGak.app dans le dossier Applications, puis suivez le « Guide de sécurité macOS ». Dans le même navigateur, vous pouvez télécharger à nouveau l'application depuis la section des tarifs ; sur un autre appareil, envoyez un e-mail à l'assistance avec votre numéro de commande."
         },
         {
           q: "L'application enregistre-t-elle mes mots de passe ou ce que je tape ?",
@@ -125,14 +125,14 @@ export default {
         },
         {
           q: "Que faire si l'application ne s'ouvre pas ?",
-          a: "L'application n'étant pas signée par Apple, la première ouverture nécessite votre accord, et l'émission sonore nécessite l'autorisation Surveillance de l'entrée (certains Mac demandent également Accessibilité). Suivez le 'Guide de sécurité OS' en haut de page ; si le problème persiste, contactez l'assistance par e-mail. Dans les 14 jours suivant votre achat, vous pouvez obtenir un remboursement intégral, sans aucune justification (voir la politique de remboursement)."
+          a: "L'application n'étant pas signée par Apple, la première ouverture nécessite votre accord, et l'émission sonore nécessite l'autorisation Surveillance de l'entrée (certains Mac demandent également Accessibilité). Suivez le « Guide de sécurité macOS » en haut de page ; si le problème persiste, contactez l'assistance par e-mail. Dans les 14 jours suivant votre achat, vous pouvez obtenir un remboursement intégral, sans aucune justification (voir la politique de remboursement)."
         }
       ]
     },
     footer: {
       copy: "© 2026 DDalGGak (딸깍). Conçu avec passion pour les amateurs du son des touches.",
       buyLink: "Acheter pour 2 $",
-      terms: "Conditions générales",
+      terms: "Conditions d'utilisation",
       privacy: "Politique de confidentialité",
       refund: "Remboursements",
       legalLabel: "Mentions légales",

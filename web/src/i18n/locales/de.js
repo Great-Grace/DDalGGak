@@ -38,7 +38,7 @@ export default {
       modeBoxWhite: "Kailh Box White (Knackiger Klick)",
       modeBrown: "Cherry MX Brown (Klassisch taktil)",
       modeRed: "Cherry MX Red (Sanft linear)",
-      typingPrompt: "Tippen Sie hier beliebigen Text. Hören Sie das satte Klacken beim Durchdrücken...",
+      typingPrompt: "Tippen Sie hier einen beliebigen Text. Hören Sie das satte Klacken beim Durchdrücken...",
       statWpm: "WPM-TEMPO",
       statStrokes: "ANSCHLÄGE GESAMT",
       statLatency: "SYNTH-LATENZ",
@@ -47,7 +47,7 @@ export default {
       repeatBlocked: "Maschinengewehr-Wiederholung blockiert",
     },
     story: {
-      tag: "DAS MANIFEST",
+      tag: "THE MANIFESTO",
       heading: "Man kann keine zwei Kilo schwere Messingtastatur ins Großraumbüro mitnehmen.",
       p1: "Wir lieben mechanische Custom-Tastaturen. Aber eine schwere Aluminium-Tastatur in ein ruhiges Café oder eine Bibliothek mitzuschleppen, ist umständlich – und Ihre Kollegen im Büro würden Sie vermutlich hassen.",
       p2: "Deshalb haben wir DDalGGak entwickelt: eine federleichte, native Mikro-App, die das exakte mechanische Feedback – das taktile Auslösen, die Reibung der geschmierten POM-Stems und den satten Aufschlag beim Durchdrücken – direkt auf Ihre Ohren überträgt, während Sie auf der Laptop-Tastatur tippen.",
@@ -71,7 +71,7 @@ export default {
       ],
     },
     specs: {
-      tag: "TECHNISCHE DATEN",
+      tag: "ENGINEERING SPECIFICATIONS",
       title: "Technische Daten auf Hardware-Niveau",
       subtitle: "Keine Marketingfloskeln. Nur echte, überprüfbare Messwerte.",
       items: [
@@ -86,7 +86,7 @@ export default {
       ],
     },
     pricing: {
-      tag: "LEBENSLANGE LIZENZ",
+      tag: "LIFETIME ALUMINUM PASS",
       title: "Ein Kaffee ($2.00). Lebenslanger Zugriff.",
       subtitle: "Keine Abos. Keine Werbung. Nur für macOS 14+ auf Apple Silicon.",
       price: "$2.00",
@@ -96,7 +96,7 @@ export default {
         "macOS 14 (Sonoma) oder neuer, nur Apple Silicon (M1 oder neuer)",
         "4 integrierte Studio-Schaltersoundpakete (Box White, MX Brown, MX Red, NK Cream)",
         "Lautstärke- und Variationsregler (Tonhöhe/Pegel-Jitter), Stereo-Panning pro Taste",
-        "14 Tage Rückgabe ohne Angabe von Gründen",
+        "14 Tage Rückerstattung ohne Angabe von Gründen",
       ],
       cta: "Für $2 kaufen und herunterladen",
       ctaLoading: "Kasse wird geöffnet…",
@@ -108,7 +108,7 @@ export default {
       guarantee: "14-tägige Geld-zurück-Garantie",
     },
     faq: {
-      tag: "FAQ OHNE UMWEGE",
+      tag: "NO-BULLSHIT FAQ",
       title: "Klare Antworten auf ehrliche Fragen",
       items: [
         {
@@ -117,7 +117,7 @@ export default {
         },
         {
           q: "Werden Passwörter oder Tastatureingaben protokolliert?",
-          a: "Nein. DDalGGak verwendet ausschließlich Tastendruck-Signale (Tastencodes), um den Ton auszulösen, und speichert nicht, was Sie tippen. In dieser Version sind auch automatische Updates deaktiviert, sodass keinerlei Daten, einschließlich Tastenanschläge und Einstellungen, an Dritte übertragen werden.",
+          a: "Nein. DDalGGak verwendet ausschließlich Tastendruck-Signale (Tastencodes), um den Ton auszulösen, und speichert nicht, was Sie tippen. In dieser Version sind auch automatische Updates deaktiviert, sodass keinerlei Daten, einschließlich Tastenanschläge und Einstellungen, nirgendwohin übertragen werden.",
         },
         {
           q: "Funktioniert es gut mit Bluetooth-Kopfhörern?",
