@@ -21,7 +21,7 @@ export default function Footer({ t }) {
               <a href="#pricing" className="text-blue-400 hover:text-blue-300">{t.footer.buyLink}</a>
             </nav>
           </div>
-          <p className="text-center sm:text-left text-slate-500 break-keep">{t.footer.mor}</p>
+          <p className="text-center sm:text-start text-slate-500 break-keep">{t.footer.mor}</p>
         </div>
       </footer>
   )

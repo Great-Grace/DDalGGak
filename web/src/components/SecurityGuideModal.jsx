@@ -36,13 +36,13 @@ export default function SecurityGuideModal({ isOpen, onClose, t, transactionId =
           type="button"
           onClick={onClose}
           aria-label={t.common.closeLabel}
-          className="absolute top-5 right-5 p-1.5 rounded-lg text-slate-400 hover:text-white bg-[#151926] hover:bg-[#1d2336] transition"
+          className="absolute top-5 end-5 p-1.5 rounded-lg text-slate-400 hover:text-white bg-[#151926] hover:bg-[#1d2336] transition"
         >
           <X className="w-4 h-4" aria-hidden="true" />
         </button>
 
         {/* Header */}
-        <div className="flex items-start gap-3 mb-5 pr-8">
+        <div className="flex items-start gap-3 mb-5 pe-8">
           <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
             <ShieldAlert className="w-5 h-5" />
           </div>
@@ -75,7 +75,7 @@ export default function SecurityGuideModal({ isOpen, onClose, t, transactionId =
             <Apple className="w-4 h-4 text-slate-300" />
             <span>{t.guide.macTitle}</span>
           </div>
-          <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed break-keep">
+          <ol className="list-decimal ps-5 space-y-1.5 text-xs text-slate-300 leading-relaxed break-keep">
             {t.guide.mac15.map((step) => <li key={step}>{step}</li>)}
           </ol>
         </div>
@@ -89,7 +89,7 @@ export default function SecurityGuideModal({ isOpen, onClose, t, transactionId =
         {/* Permissions */}
         <div className="p-4 rounded-xl bg-[#090b12] border border-[#1b2133] mb-3">
           <div className="mb-2 text-sm font-semibold text-slate-200">{t.guide.permTitle}</div>
-          <ol className="list-decimal pl-5 space-y-1.5 text-xs text-slate-300 leading-relaxed break-keep">
+          <ol className="list-decimal ps-5 space-y-1.5 text-xs text-slate-300 leading-relaxed break-keep">
             {t.guide.perm.map((step) => <li key={step}>{step}</li>)}
           </ol>
         </div>

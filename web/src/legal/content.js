@@ -1,15 +1,17 @@
 import { POLICY_UPDATED, PRICE_USD, SELLER_NAME, SUPPORT_EMAIL } from '../constants'
+import { LANGUAGE_CODES } from '../i18n/languages'
+import { withFallback } from '../i18n/fallback'
 
 // Policy text for Paddle domain review: names the seller, names Paddle as Merchant of Record,
 // and offers a 14-day refund window with no qualifiers.
 const contactKo = SUPPORT_EMAIL ? `${SUPPORT_EMAIL} 또는 ` : ''
 const contactEn = SUPPORT_EMAIL ? `${SUPPORT_EMAIL} or ` : ''
 
-export const LEGAL = {
+const BASE_LEGAL = {
   ko: {
     back: '← 딸깍 홈으로',
     updated: `최종 수정일: ${POLICY_UPDATED}`,
-    langToggle: 'EN',
+    language: '언어',
     terms: {
       title: '이용약관',
       sections: [
@@ -48,7 +50,7 @@ export const LEGAL = {
   en: {
     back: '← Back to DDalGGak',
     updated: `Last updated: ${POLICY_UPDATED}`,
-    langToggle: 'KO',
+    language: 'Language',
     terms: {
       title: 'Terms of Service',
       sections: [
@@ -85,3 +87,18 @@ export const LEGAL = {
     },
   },
 }
+
+// Added languages: src/legal/locales/<code>.js default-exports (ctx) => ({ back, updated, language, notice, terms, privacy, refund })
+// in the English shape. `notice` says the English text prevails; missing parts fall back to English.
+const LOCALES = import.meta.glob('./locales/*.js', { eager: true, import: 'default' })
+const CONTEXT = { seller: SELLER_NAME, price: PRICE_USD, updated: POLICY_UPDATED, supportEmail: SUPPORT_EMAIL }
+
+const build = (code) => {
+  if (BASE_LEGAL[code]) return BASE_LEGAL[code]
+  const factory = LOCALES[`./locales/${code}.js`]
+  const english = { ...BASE_LEGAL.en, notice: 'This translation is provided for convenience. If it differs from the English version, the English version prevails.' }
+  return withFallback(typeof factory === 'function' ? factory(CONTEXT) : {}, english)
+}
+
+export const BASE_LEGAL_EN = BASE_LEGAL.en
+export const LEGAL = Object.fromEntries(LANGUAGE_CODES.map((code) => [code, build(code)]))

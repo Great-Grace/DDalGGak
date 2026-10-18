@@ -56,11 +56,14 @@
   body {
     background-color: #07080b;
     overflow-x: hidden;
-    word-break: keep-all;
     overflow-wrap: anywhere;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
+
+/* Korean wraps between words (keep-all); Chinese and Japanese must be free to wrap between characters. */
+html:lang(ko) body { word-break: keep-all; }
+html:not(:lang(ko)) .break-keep { word-break: normal; }
 
 /* Engineering Blueprint Grid Pattern */
 .blueprint-grid {

@@ -1,11 +1,12 @@
 import { EXTRA } from './translationsExtra'
 import { GUIDE } from './translationsGuide'
+import { LANGUAGE_CODES } from './i18n/languages'
+import { withFallback } from './i18n/fallback'
 
 const BASE = {
   ko: {
     common: {
-      langToggle: "EN",
-      langAria: "영어로 언어 전환",
+      langAria: "언어 선택",
       guideBtn: "설치/보안 가이드",
       navLabel: "주요 메뉴",
       keyboardLabel: "가상 키보드",
@@ -144,8 +145,7 @@ const BASE = {
   },
   en: {
     common: {
-      langToggle: "KO",
-      langAria: "Switch language to Korean",
+      langAria: "Language",
       guideBtn: "OS Security Guide",
       navLabel: "Main menu",
       keyboardLabel: "Virtual keyboard",
@@ -284,17 +284,32 @@ const BASE = {
   }
 }
 
-const merge = (lang) => {
-  const e = EXTRA[lang]
+// Added languages live in src/i18n/locales/<code>.js as { base, extra, guide } with the same shape
+// as the English objects above. Anything missing or malformed falls back to English.
+const LOCALES = import.meta.glob('./i18n/locales/*.js', { eager: true, import: 'default' })
+
+const sources = (lang) => {
+  if (BASE[lang]) return { base: BASE[lang], extra: EXTRA[lang], guide: GUIDE[lang] }
+  const locale = LOCALES[`./i18n/locales/${lang}.js`] ?? {}
   return {
-    ...BASE[lang],
-    desk: { ...BASE[lang].desk, ...e.desk },
-    specs: { ...BASE[lang].specs, ...e.specs },
-    guide: GUIDE[lang].guide,
-    pricing: { ...BASE[lang].pricing, ...GUIDE[lang].pricing },
-    footer: { ...BASE[lang].footer, ...GUIDE[lang].footer },
-    faq: { ...BASE[lang].faq, support: GUIDE[lang].faqSupport },
+    base: withFallback(locale.base, BASE.en),
+    extra: withFallback(locale.extra, EXTRA.en),
+    guide: withFallback(locale.guide, GUIDE.en),
   }
 }
 
-export const TRANSLATIONS = { ko: merge('ko'), en: merge('en') }
+const merge = (lang) => {
+  const { base, extra: e, guide } = sources(lang)
+  return {
+    ...base,
+    desk: { ...base.desk, ...e.desk },
+    specs: { ...base.specs, ...e.specs },
+    guide: guide.guide,
+    pricing: { ...base.pricing, ...guide.pricing },
+    footer: { ...base.footer, ...guide.footer },
+    faq: { ...base.faq, support: guide.faqSupport },
+  }
+}
+
+export const SOURCE_EN = { base: BASE.en, extra: EXTRA.en, guide: GUIDE.en }
+export const TRANSLATIONS = Object.fromEntries(LANGUAGE_CODES.map((code) => [code, merge(code)]))

@@ -82,6 +82,7 @@ export default function MechanicalDesk({ t }) {
 
   return (
     <div
+      dir="ltr"
       className="desk-chassis w-full max-w-5xl mx-auto rounded-2xl relative p-5 pt-7 sm:p-9 select-none font-sans text-left"
       style={{ '--accent': accent }}
     >

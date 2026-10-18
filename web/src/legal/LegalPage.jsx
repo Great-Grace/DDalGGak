@@ -2,11 +2,12 @@ import { useEffect } from 'react'
 import { useLanguage } from '../hooks/useLanguage'
 import { LOGO_SRC } from '../constants'
 import { LEGAL } from './content'
+import LanguageSelect from '../components/LanguageSelect'
 
 const PAGES = ['terms', 'privacy', 'refund']
 
 export default function LegalPage({ page }) {
-  const { lang, toggleLang } = useLanguage()
+  const { lang, changeLang } = useLanguage()
   const copy = LEGAL[lang]
   const doc = copy[page]
 
@@ -22,19 +23,14 @@ export default function LegalPage({ page }) {
             <img src={LOGO_SRC} alt="" className="w-6 h-6 rounded-md" />
             <span>{copy.back}</span>
           </a>
-          <button
-            type="button"
-            onClick={toggleLang}
-            className="px-2.5 py-1 rounded-md border border-[#202638] bg-[#10131d] hover:bg-[#181d2c] text-xs font-semibold text-slate-300"
-          >
-            {copy.langToggle}
-          </button>
+          <LanguageSelect lang={lang} onChange={changeLang} label={copy.language} />
         </div>
       </header>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
         <h1 className="text-3xl font-extrabold tracking-tight text-white">{doc.title}</h1>
         <p className="mt-2 text-xs text-slate-500">{copy.updated}</p>
+        {copy.notice && <p className="mt-3 text-xs text-amber-300/90">{copy.notice}</p>}
 
         <div className="mt-8 space-y-7">
           {doc.sections.map(([heading, body]) => (

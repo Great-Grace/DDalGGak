@@ -1,7 +1,7 @@
-import { Globe } from 'lucide-react'
 import { LOGO_SRC } from '../constants'
+import LanguageSelect from '../components/LanguageSelect'
 
-export default function Header({ t, onToggleLang }) {
+export default function Header({ t, lang, onChangeLang }) {
   return (
       <header className="sticky top-0 z-40 w-full border-b border-[#1b202e] bg-[#07080b]/90 backdrop-blur-md">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
@@ -31,16 +31,7 @@ export default function Header({ t, onToggleLang }) {
 
           {/* Controls */}
           <div className="flex items-center gap-2.5">
-            {/* Language Switch */}
-            <button
-              onClick={onToggleLang}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[#202638] bg-[#10131d] hover:bg-[#181d2c] text-xs font-semibold text-slate-300 transition"
-              title={t.common.langAria}
-              aria-label={t.common.langAria}
-            >
-              <Globe className="w-3.5 h-3.5 text-blue-400" aria-hidden="true" />
-              <span>{t.common.langToggle}</span>
-            </button>
+            <LanguageSelect lang={lang} onChange={onChangeLang} label={t.common.langAria} />
 
             {/* Direct Buy CTA */}
             <a

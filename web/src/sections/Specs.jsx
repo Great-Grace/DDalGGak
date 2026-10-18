@@ -13,7 +13,7 @@ export default function Specs({ t }) {
             <div key={h.label} className="rounded-2xl p-5 sm:p-6 bg-linear-to-b from-[#12151f] to-[#0b0d14] border border-white/[0.08] text-center">
               <dd className="font-mono font-black text-white leading-none order-1">
                 <span className="text-4xl sm:text-5xl tracking-tight">{h.val}</span>
-                <span className="ml-1 text-base sm:text-lg text-blue-400">{h.unit}</span>
+                <span className="ms-1 text-base sm:text-lg text-blue-400">{h.unit}</span>
               </dd>
               <dt className="mt-3 text-sm text-slate-400">{h.label}</dt>
             </div>
@@ -25,7 +25,7 @@ export default function Specs({ t }) {
           {t.specs.items.map((item, idx) => (
             <div key={idx} className="spec-row text-[13px] hover:bg-white/[0.03] transition-colors">
               <span className="text-slate-400 shrink-0">{item.label}</span>
-              <span className="text-slate-200 font-medium text-right break-keep">{item.val}</span>
+              <span className="text-slate-200 font-medium text-end break-keep">{item.val}</span>
             </div>
           ))}
         </div>

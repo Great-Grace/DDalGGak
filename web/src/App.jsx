@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { paddleLocale } from './i18n/languages'
 import { useLanguage } from './hooks/useLanguage'
 import SecurityGuideModal from './components/SecurityGuideModal'
 import Header from './sections/Header'
@@ -20,7 +21,7 @@ function readSavedTransaction() {
 }
 
 export default function App() {
-  const { lang, t, toggleLang } = useLanguage()
+  const { lang, t, changeLang } = useLanguage()
   const [isGuideOpen, setIsGuideOpen] = useState(false)
   // Paddle transaction ID of this browser's purchase; it unlocks /api/download.
   const [transactionId, setTransactionId] = useState(readSavedTransaction)
@@ -30,7 +31,7 @@ export default function App() {
     setCheckoutStatus('loading')
     try {
       await openCheckout({
-        locale: lang,
+        locale: paddleLocale(lang),
         onComplete: (id) => {
           setTransactionId(id)
           try {
@@ -53,7 +54,7 @@ export default function App() {
       <div className="fixed inset-0 pointer-events-none z-0 blueprint-grid opacity-50" aria-hidden="true" />
       <div className="fixed inset-0 pointer-events-none z-0 dot-grid opacity-25" aria-hidden="true" />
 
-      <Header t={t} onToggleLang={toggleLang} />
+      <Header t={t} lang={lang} onChangeLang={changeLang} />
 
       <main className="relative z-10 grow">
         <Hero t={t} onOpenGuide={() => setIsGuideOpen(true)} />
