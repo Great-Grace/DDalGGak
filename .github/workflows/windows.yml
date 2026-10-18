@@ -73,6 +73,25 @@ jobs:
           if (Test-Path $report) { Get-Content $report }
           if ($p.ExitCode -ne 0) { throw "smoke test exited with $($p.ExitCode)" }
 
+      - name: Self-test (window render, injected keystrokes, loopback latency)
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "selftest"
+          $failed = @()
+          foreach ($lang in "en", "ko", "ar") {
+            $p = Start-Process publish/DDalGGak.exe -ArgumentList "--selftest", "`"$dir`"", "--lang", $lang -PassThru -Wait
+            if ($p.ExitCode -ne 0) { $failed += "$lang=$($p.ExitCode)" }
+          }
+          Get-Content (Join-Path $dir "report.txt")
+          if ($failed) { throw "self-test failed: $failed" }
+
+      - name: Upload self-test screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: DDalGGak-windows-selftest
+          path: ${{ runner.temp }}/selftest/
+          retention-days: 7
+
       - name: Upload zip
         uses: actions/upload-artifact@v7.0.1
         with:

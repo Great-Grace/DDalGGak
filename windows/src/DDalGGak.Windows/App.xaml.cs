@@ -29,15 +29,24 @@ public partial class App : System.Windows.Application
 
     public event Action? StateChanged;
 
+    /// <summary>Hook events received and sounds triggered since start (read by --selftest).</summary>
+    public int HookEvents { get; private set; }
+    public int TriggeredKeys { get; private set; }
+    public bool AudioRunning => _audio is not null;
+
+    private static string? ArgValue(string[] args, string name)
+    {
+        var index = Array.FindIndex(args, a => a.Equals(name, StringComparison.OrdinalIgnoreCase));
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         if (e.Args.Contains("--smoke", StringComparer.OrdinalIgnoreCase))
         {
-            var reportIndex = Array.FindIndex(e.Args, a => a.Equals("--smoke-report", StringComparison.OrdinalIgnoreCase));
-            using var report = reportIndex >= 0 && reportIndex + 1 < e.Args.Length
-                ? new StreamWriter(e.Args[reportIndex + 1])
-                : StreamWriter.Null;
+            var reportPath = ArgValue(e.Args, "--smoke-report");
+            using var report = reportPath is not null ? new StreamWriter(reportPath) : StreamWriter.Null;
             Shutdown(SmokeTest(report));
             return;
         }
@@ -48,7 +57,11 @@ public partial class App : System.Windows.Application
             return;
         }
 
-        Strings = AppStrings.Load(ReadTranslation, CultureInfo.CurrentUICulture, "Localizable", "Windows");
+        // --lang xx forces a UI language (used by --selftest screenshots); otherwise the Windows display language.
+        var language = ArgValue(e.Args, "--lang");
+        Strings = AppStrings.Load(ReadTranslation, language is null ? CultureInfo.CurrentUICulture : new CultureInfo(language),
+            "Localizable", "Windows");
+        var selfTestDirectory = ArgValue(e.Args, "--selftest");
 
         Exception? audioError = null;
         try
@@ -64,8 +77,9 @@ public partial class App : System.Windows.Application
         var bank = SoundBank.Load(name => EmbeddedFiles.Open($"Sounds/{name}"), sampleRate, out var missing);
         var mixer = new KeySoundMixer();
         Engine = new KeySoundEngine(bank, mixer);
-        Store = new JsonSettingsStore(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DDalGGak", "settings.json"));
+        Store = new JsonSettingsStore(selfTestDirectory is not null
+            ? Path.Combine(selfTestDirectory, "settings.json") // never touch the user's real settings
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "DDalGGak", "settings.json"));
         Engine.Settings = Store.Load();
 
         try
@@ -84,11 +98,23 @@ public partial class App : System.Windows.Application
         }
 
         _hook = new KeyboardHook();
-        _hook.KeyDown += vk => Engine.KeyDown(vk);
+        _hook.KeyDown += vk =>
+        {
+            HookEvents++;
+            if (Engine.KeyDown(vk)) TriggeredKeys++;
+        };
         _hook.KeyUp += vk => Engine.KeyUp(vk);
 
         CreateTray();
-        if (!e.Args.Contains("--background", StringComparer.OrdinalIgnoreCase)) ShowWindow();
+        if (selfTestDirectory is not null)
+        {
+            ShowWindow();
+            Dispatcher.InvokeAsync(async () => Quit(await SelfTest.RunAsync(this, _window!, selfTestDirectory)));
+        }
+        else if (!e.Args.Contains("--background", StringComparer.OrdinalIgnoreCase))
+        {
+            ShowWindow();
+        }
     }
 
     /// <summary>Translation tables are embedded under Localizations/ (same layout as the repo folder).</summary>
@@ -129,7 +155,7 @@ public partial class App : System.Windows.Application
             Forms.ToolTipIcon.None);
     }
 
-    public void Quit()
+    public void Quit(int exitCode = 0)
     {
         _hook?.Dispose();
         _audio?.Dispose();
@@ -139,7 +165,7 @@ public partial class App : System.Windows.Application
             _tray.Dispose();
         }
         _singleInstance?.ReleaseMutex();
-        Shutdown();
+        Shutdown(exitCode);
     }
 
     /// <summary>
