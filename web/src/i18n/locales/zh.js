@@ -61,7 +61,7 @@ export default {
         {
           num: "02",
           title: "即时响应（调度延迟低于 0.8ms）",
-          desc: "从按键触发到调度播放不足 0.8ms。预先加载的音频直接通过 macOS CoreAudio 播放，即使高速盲打也绝无滞后脱节。",
+          desc: "预先加载的音频直接通过操作系统的音频引擎（macOS 上的 CoreAudio，Windows 上的 WASAPI）播放，即使高速盲打也绝无滞后脱节。在 macOS 上，从按键触发到调度播放耗时低于 0.8ms。",
         },
         {
           num: "03",
@@ -76,24 +76,24 @@ export default {
       subtitle: "拒绝营销虚词。只有真实、可验证的纯粹工程参数。",
       items: [
         { label: "音频采样", val: "44.1kHz 16-Bit Studio Uncompressed PCM" },
-        { label: "调度延迟", val: "低于 0.8ms（按键触发 → CoreAudio 调度播放；输出设备延迟另计）" },
+        { label: "调度延迟 (macOS)", val: "低于 0.8ms（按键触发 → CoreAudio 调度播放；输出设备延迟另计）" },
         { label: "空间立体声", val: "基于键位分布的5分区双耳立体声声相定位" },
         { label: "按键连打抑制", val: "物理长按重复连击抑制（HeldKey Tracker）" },
         { label: "内存占用", val: "< 50 MB（闲置时 CPU 占用约 0%）" },
         { label: "网络访问", val: "0 字节（按键与设置永不外传；无追踪或数据分析）" },
-        { label: "平台兼容性", val: "macOS 14 (Sonoma) 或更高版本 / 仅支持 Apple Silicon（M1 或更高）" },
+        { label: "平台兼容性", val: "macOS 14 (Sonoma) 或更高版本的 Apple Silicon（M1 或更高）/ Windows 10 或 11 (64位, x64)" },
         { label: "授权模式", val: "$2.00 一次性购买（无订阅；新版本将通过购买邮箱通知）" },
       ],
     },
     pricing: {
       tag: "LIFETIME ALUMINUM PASS",
       title: "一杯咖啡的价格 ($2.00)，终身使用。",
-      subtitle: "无订阅。无广告。仅支持 Apple Silicon 且运行 macOS 14 或更高版本。",
+      subtitle: "无订阅。无广告。一次购买即可同时在 Mac 和 Windows 上使用。",
       price: "$2.00",
       period: "一次性购买",
       badge: "即时下载",
       features: [
-        "macOS 14 (Sonoma) 或更高版本，仅支持 Apple Silicon（M1 或更高）",
+        "包含 Mac（macOS 14+，Apple Silicon）和 Windows 10/11（64位）双版本",
         "4款录音棚实录轴体声音包（Box White、MX Brown、MX Red、NK Cream）",
         "音量与细微颤动（音高/响度抖动）调节，独立键位立体声定位",
         "14 天无理由全额退款",
@@ -104,7 +104,7 @@ export default {
       ctaError: "无法加载结账窗口。请停用广告拦截插件或稍后重试。",
       note: "支付由 Paddle 处理。结账完成后，即可在此页面直接下载 zip 压缩包。",
       alreadyBought: "已经购买？",
-      downloadAgain: "再次下载",
+      downloadAgain: "再次下载：",
       guarantee: "14 天退款保证",
     },
     faq: {
@@ -113,7 +113,7 @@ export default {
       items: [
         {
           q: "付款后如何下载应用？",
-          a: "结账完成后，下载按钮会立即显示在此页面（Paddle 会通过电子邮件发送收据）。解压下载的文件，将 DDalGGak.app 移动到“应用程序”文件夹，然后按照“系统安全指南”操作即可。在同一浏览器中，您可以随时在价格区域再次下载；若在其他设备上，请将订单 ID 发送邮件至客服支持。",
+          a: "结账完成后，下载按钮会立即显示在此页面（Paddle 会通过电子邮件发送收据）。在 Mac 上，解压文件并将 DDalGGak.app 移动到“应用程序”文件夹；在 Windows 上，解压文件并运行 DDalGGak.exe。然后按照“系统安全指南”操作即可。在同一浏览器中，您可以随时在价格区域再次下载；若在其他设备上，请将订单 ID 发送邮件至客服支持。",
         },
         {
           q: "应用会记录我的密码或打字内容吗？",
@@ -125,7 +125,7 @@ export default {
         },
         {
           q: "如果应用无法启动怎么办？",
-          a: "本应用未经 Apple 签名或公证，因此首次启动需要您的授权批准；发声需要“输入监控”权限（部分 Mac 还需要“辅助功能”权限）。请按照顶部的“系统安全指南”操作；如仍无法运行，请邮件联系客服。购买后 14 天内，您可以因任何原因申请全额退款（详见退款政策）。",
+          a: "本应用未经代码签名，因此首次启动需要您的授权批准。在 Mac 上，发声还需要“输入监控”权限（部分 Mac 还需要“辅助功能”权限）；Windows 则无需额外权限。请按照顶部的“系统安全指南”操作；如仍无法运行，请邮件联系客服。购买后 14 天内，您可以因任何原因申请全额退款（详见退款政策）。",
         },
       ],
     },
@@ -154,7 +154,7 @@ export default {
   guide: {
     guide: {
       title: "首次启动需要您的授权",
-      subtitle: "DDalGGak 未经 Apple 开发者签名或公证，因此首次启动时 macOS 会弹出警告。按照以下步骤授权一次后，以后将不再提示。",
+      subtitle: "DDalGGak 未经 Apple 或 Microsoft 代码签名，因此首次启动时您的系统会弹出警告。按照下方适合您电脑的步骤授权一次后，以后将不再提示。",
       macTitle: "macOS 15 Sequoia 或更高版本",
       mac15: [
         "将 DDalGGak.app 移动到“应用程序”文件夹并打开。弹出警告时，点击 [完成]。",
@@ -174,13 +174,20 @@ export default {
         "稍候片刻声音将自动启用。如果没有，请退出并重新打开应用。",
       ],
       purchasedTitle: "感谢您的购买！",
-      purchasedBody: "点击下方按钮下载 zip 文件并解压，按照后续步骤安装。在当前浏览器中，您可以随时在价格区域重新下载；若要在其他设备上下载，请将下方的订单 ID 发送至客服邮箱。",
-      downloadBtn: "下载 DDalGGak (.zip)",
+      purchasedBody: "在下方下载适合您电脑的 zip 压缩包并解压，按照后续步骤安装。一次购买即包含 Mac 和 Windows 双版本。在当前浏览器中，您可以随时在价格区域重新下载；若要在其他设备上下载，请将下方的订单 ID 发送至客服邮箱。",
+      downloadBtn: "下载 Mac 版 (.zip)",
+      downloadWinBtn: "下载 Windows 版 (.zip)",
+      winTitle: "Windows 10 / 11",
+      win: [
+        "解压下载的文件，将 DDalGGak.exe 放置在任意喜欢的文件夹中（例如“文档”）。",
+        "运行 DDalGGak.exe。如果弹出“Windows 已保护你的电脑”，点击 [更多信息] → [仍要运行]。",
+        "无需额外权限：按键声音即刻响起。关闭窗口后，DDalGGak 会继续在通知区域（系统托盘）运行；右键点击托盘图标即可退出。",
+      ],
       orderLabel: "订单 ID：",
       closeBtn: "关闭",
     },
     pricing: {
-      unsignedNote: "未经 Apple 签名：首次启动需要您的授权。",
+      unsignedNote: "无代码签名：首次启动需要您的授权。",
       unsignedLink: "查看说明",
     },
     footer: { support: "客服支持" },

@@ -3,7 +3,7 @@ export const GUIDE = {
   ko: {
     guide: {
       title: "처음 실행할 때 승인이 필요합니다",
-      subtitle: "딸깍은 Apple 개발자 서명·공증을 받지 않은 앱입니다. 그래서 첫 실행 때 macOS가 경고를 띄우며, 아래 순서로 한 번만 승인하면 이후에는 묻지 않습니다.",
+      subtitle: "딸깍은 Apple·Microsoft 코드 서명을 받지 않은 앱입니다. 그래서 첫 실행 때 운영체제가 경고를 띄우며, 아래에서 내 컴퓨터에 맞는 순서대로 한 번만 승인하면 이후에는 묻지 않습니다.",
       macTitle: "macOS 15 Sequoia 이상",
       mac15: [
         "DDalGGak.app을 '응용 프로그램' 폴더로 옮기고 실행합니다. 경고가 뜨면 [완료]를 누릅니다.",
@@ -23,13 +23,20 @@ export const GUIDE = {
         "잠시 후 자동으로 소리가 납니다. 나지 않으면 앱을 종료 후 다시 엽니다."
       ],
       purchasedTitle: "구매해 주셔서 감사합니다!",
-      purchasedBody: "아래 버튼으로 zip을 내려받아 풀고, 이어지는 순서대로 설치하세요. 이 브라우저에서는 가격 섹션에서 언제든 다시 받을 수 있고, 다른 기기에서 받으려면 아래 주문 번호를 지원 메일로 보내 주세요.",
-      downloadBtn: "DDalGGak 다운로드 (.zip)",
+      purchasedBody: "아래에서 내 컴퓨터용 zip을 내려받아 풀고, 이어지는 순서대로 설치하세요. 한 번 구매로 Mac용과 Windows용을 모두 받을 수 있습니다. 이 브라우저에서는 가격 섹션에서 언제든 다시 받을 수 있고, 다른 기기에서 받으려면 아래 주문 번호를 지원 메일로 보내 주세요.",
+      downloadBtn: "Mac용 다운로드 (.zip)",
+      downloadWinBtn: "Windows용 다운로드 (.zip)",
+      winTitle: "Windows 10 / 11",
+      win: [
+        "zip을 풀고 DDalGGak.exe를 원하는 폴더(예: 문서)에 둡니다.",
+        "DDalGGak.exe를 실행합니다. 'Windows의 PC 보호' 창이 뜨면 [추가 정보] → [실행]을 누릅니다.",
+        "추가 권한 없이 바로 소리가 납니다. 창을 닫아도 알림 영역(트레이)에서 계속 실행되며, 종료하려면 트레이 아이콘을 마우스 오른쪽 버튼으로 클릭하세요."
+      ],
       orderLabel: "주문 번호:",
       closeBtn: "닫기"
     },
     pricing: {
-      unsignedNote: "Apple 미서명 앱: 첫 실행 시 승인이 필요합니다.",
+      unsignedNote: "코드 서명 없는 앱: 첫 실행 시 승인이 필요합니다.",
       unsignedLink: "안내 보기"
     },
     footer: { support: "지원 문의" },
@@ -38,7 +45,7 @@ export const GUIDE = {
   en: {
     guide: {
       title: "First launch needs your approval",
-      subtitle: "DDalGGak is not signed or notarized by Apple, so macOS shows a warning the first time. Approve it once with the steps below and it will not ask again.",
+      subtitle: "DDalGGak is not code-signed by Apple or Microsoft, so your system shows a warning the first time. Approve it once with the steps for your computer below and it will not ask again.",
       macTitle: "macOS 15 Sequoia or later",
       mac15: [
         "Move DDalGGak.app to the Applications folder and open it. When the warning appears, click [Done].",
@@ -58,13 +65,20 @@ export const GUIDE = {
         "Sounds start automatically in a moment. If not, quit and reopen the app."
       ],
       purchasedTitle: "Thanks for your purchase!",
-      purchasedBody: "Download the zip below, unzip it, and follow the steps that follow. You can download again anytime from the pricing section in this browser; for another device, email support with the order ID below.",
-      downloadBtn: "Download DDalGGak (.zip)",
+      purchasedBody: "Download the zip for your computer below, unzip it, and follow the steps that follow. One purchase includes both the Mac and Windows versions. You can download again anytime from the pricing section in this browser; for another device, email support with the order ID below.",
+      downloadBtn: "Download for Mac (.zip)",
+      downloadWinBtn: "Download for Windows (.zip)",
+      winTitle: "Windows 10 / 11",
+      win: [
+        "Unzip the download and put DDalGGak.exe in any folder you like (for example, Documents).",
+        "Run DDalGGak.exe. If \"Windows protected your PC\" appears, click [More info] → [Run anyway].",
+        "No extra permission is needed: sounds start right away. Closing the window keeps DDalGGak running in the notification area; right-click its tray icon to quit."
+      ],
       orderLabel: "Order ID:",
       closeBtn: "Close"
     },
     pricing: {
-      unsignedNote: "Not Apple-signed: first launch needs your approval.",
+      unsignedNote: "Not code-signed: the first launch needs your approval.",
       unsignedLink: "See how"
     },
     footer: { support: "Support" },

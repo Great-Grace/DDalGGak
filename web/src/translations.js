@@ -65,7 +65,7 @@ const BASE = {
         {
           num: "02",
           title: "누르는 즉시 (재생 예약 0.8ms 미만)",
-          desc: "키 입력부터 재생 예약까지 0.8ms 미만. 미리 메모리에 올려 둔 녹음을 macOS CoreAudio로 바로 재생해 빠르게 쳐도 소리가 밀리지 않습니다."
+          desc: "미리 메모리에 올려 둔 녹음을 운영체제 오디오 엔진(macOS CoreAudio, Windows WASAPI)으로 바로 재생해 빠르게 쳐도 소리가 밀리지 않습니다. macOS에서는 키 입력부터 재생 예약까지 0.8ms 미만입니다."
         },
         {
           num: "03",
@@ -80,24 +80,24 @@ const BASE = {
       subtitle: "마케팅용 미사여구 대신 날것의 엔지니어링 숫자로 투명하게 공개합니다.",
       items: [
         { label: "오디오 샘플링", val: "44.1kHz 16-Bit Studio Uncompressed PCM" },
-        { label: "재생 예약 지연", val: "0.8ms 미만 (키 입력 → CoreAudio 재생 예약, 출력 장치 지연 별도)" },
+        { label: "재생 예약 지연 (macOS)", val: "0.8ms 미만 (키 입력 → CoreAudio 재생 예약, 출력 장치 지연 별도)" },
         { label: "스테레오 패닝", val: "키보드 65% 키코드 기반 5단계 바이노럴 공간 분할" },
         { label: "반복 타건 제어", val: "물리 키 누름 홀드 시 머신건 소리 원천 차단 (HeldKey Tracker)" },
         { label: "메모리 풋프린트", val: "< 50 MB (대기 중 CPU 약 0%)" },
         { label: "네트워크 통신", val: "0 Byte (키 입력과 설정을 전송하지 않음, 트래커/분석 도구 없음)" },
-        { label: "플랫폼 호환성", val: "macOS 14 (Sonoma) 이상 / Apple Silicon(M1 이상) 전용" },
+        { label: "플랫폼 호환성", val: "macOS 14 (Sonoma) 이상 · Apple Silicon(M1 이상) / Windows 10·11 (64비트, x64)" },
         { label: "라이선스 형태", val: "$2.00 1회 결제 (구독 없음, 새 버전은 구매 이메일로 안내)" }
       ]
     },
     pricing: {
       tag: "LIFETIME ALUMINUM PASS",
       title: "커피 한 잔 값($2.00)으로 영구 소장",
-      subtitle: "구독 유도 없음. 광고 없음. macOS 14 이상 Apple Silicon 전용.",
+      subtitle: "구독 유도 없음. 광고 없음. 한 번 사면 Mac과 Windows 모두 사용.",
       price: "$2.00",
       period: "1회 결제 영구 소장",
       badge: "결제 즉시 다운로드",
       features: [
-        "macOS 14 (Sonoma) 이상 · Apple Silicon(M1 이상) 전용",
+        "Mac(macOS 14 이상, Apple Silicon)과 Windows 10·11(64비트) 모두 포함",
         "4종 정통 스위치 사운드팩 (카일 박스백, 체리 갈축, 체리 적축, 노벨키즈 크림)",
         "볼륨 · 변화(피치/음량 지터) 조절, 키 위치별 스테레오 패닝",
         "14일 이내 이유 불문 전액 환불"
@@ -108,7 +108,7 @@ const BASE = {
       ctaError: "결제창을 불러오지 못했습니다. 광고 차단기를 끄거나 잠시 후 다시 시도해 주세요.",
       note: "결제는 Paddle이 처리하며, 결제가 끝나면 이 페이지에서 바로 zip을 내려받습니다.",
       alreadyBought: "이미 구매하셨나요?",
-      downloadAgain: "다시 다운로드",
+      downloadAgain: "다시 다운로드:",
       guarantee: "14일 환불 보장"
     },
     faq: {
@@ -117,7 +117,7 @@ const BASE = {
       items: [
         {
           q: "결제하면 파일은 어떻게 받나요?",
-          a: "결제가 끝나면 이 페이지에 다운로드 버튼이 바로 나타납니다(영수증은 Paddle이 이메일로 보냅니다). zip을 풀어 DDalGGak.app을 응용 프로그램 폴더로 옮긴 뒤 '설치/보안 가이드'를 따라 실행하세요. 같은 브라우저에서는 가격 섹션의 '다시 다운로드'로 언제든 다시 받을 수 있고, 다른 기기라면 주문 번호를 지원 메일로 보내 주세요."
+          a: "결제가 끝나면 이 페이지에 다운로드 버튼이 바로 나타납니다(영수증은 Paddle이 이메일로 보냅니다). Mac은 zip을 풀어 DDalGGak.app을 응용 프로그램 폴더로 옮기고, Windows는 zip을 풀어 DDalGGak.exe를 실행한 뒤 '설치/보안 가이드'를 따르세요. 같은 브라우저에서는 가격 섹션의 '다시 다운로드'로 언제든 다시 받을 수 있고, 다른 기기라면 주문 번호를 지원 메일로 보내 주세요."
         },
         {
           q: "키보드로 친 비밀번호나 글자가 유출되진 않나요?",
@@ -129,7 +129,7 @@ const BASE = {
         },
         {
           q: "실행이 안 되면?",
-          a: "Apple 미서명 앱이라 첫 실행 때 승인이 필요하고, 소리가 나려면 '입력 모니터링' 권한(일부 Mac은 '손쉬운 사용'도)이 필요합니다. 상단의 '설치/보안 가이드'를 따라 해 보시고, 그래도 안 되면 지원 메일로 알려 주세요. 구매 후 14일 이내라면 이유와 관계없이 전액 환불됩니다(환불 정책 참고)."
+          a: "코드 서명을 받지 않은 앱이라 첫 실행 때 승인이 필요합니다. Mac은 소리가 나려면 '입력 모니터링' 권한(일부 Mac은 '손쉬운 사용'도)이 필요하고, Windows는 추가 권한이 필요 없습니다. 상단의 '설치/보안 가이드'를 따라 해 보시고, 그래도 안 되면 지원 메일로 알려 주세요. 구매 후 14일 이내라면 이유와 관계없이 전액 환불됩니다(환불 정책 참고)."
         }
       ]
     },
@@ -204,7 +204,7 @@ const BASE = {
         {
           num: "02",
           title: "Instant response (under 0.8ms to schedule)",
-          desc: "Under 0.8ms from key press to scheduled playback. Pre-loaded recordings play straight through macOS CoreAudio, so fast typing never lags behind."
+          desc: "Pre-loaded recordings play straight through the system audio engine (CoreAudio on macOS, WASAPI on Windows), so fast typing never lags behind. On macOS, key press to scheduled playback takes under 0.8ms."
         },
         {
           num: "03",
@@ -219,24 +219,24 @@ const BASE = {
       subtitle: "No marketing fluff. Just raw, verifiable engineering numbers.",
       items: [
         { label: "Audio Sampling", val: "44.1kHz 16-Bit Studio Uncompressed PCM" },
-        { label: "Scheduling Latency", val: "Under 0.8ms (key press → CoreAudio playback scheduled; output device latency extra)" },
+        { label: "Scheduling Latency (macOS)", val: "Under 0.8ms (key press → CoreAudio playback scheduled; output device latency extra)" },
         { label: "Stereo Spatial", val: "5-Zone Binaural Keycode Panning across stereo field" },
         { label: "Key-Repeat Logic", val: "Physical key-hold repeat suppression (HeldKey Tracker)" },
         { label: "Memory Footprint", val: "< 50 MB (≈0% idle CPU)" },
         { label: "Network Access", val: "0 Bytes (Keystrokes and settings are never transmitted; no tracking or analytics)" },
-        { label: "Compatibility", val: "macOS 14 (Sonoma) or later / Apple Silicon (M1 or later) only" },
+        { label: "Compatibility", val: "macOS 14 (Sonoma) or later on Apple Silicon (M1 or later) / Windows 10 or 11 (64-bit, x64)" },
         { label: "License Model", val: "$2.00 one-time (no subscription; new versions announced by purchase email)" }
       ]
     },
     pricing: {
       tag: "LIFETIME ALUMINUM PASS",
       title: "One Coffee ($2.00). Lifetime Access.",
-      subtitle: "No subscriptions. No advertisements. macOS 14+ on Apple Silicon only.",
+      subtitle: "No subscriptions. No advertisements. One purchase covers Mac and Windows.",
       price: "$2.00",
       period: "One-Time Purchase",
       badge: "INSTANT DOWNLOAD",
       features: [
-        "macOS 14 (Sonoma) or later, Apple Silicon (M1 or later) only",
+        "Mac (macOS 14+, Apple Silicon) and Windows 10/11 (64-bit) both included",
         "4 Built-in Studio Switch Soundpacks (Box White, MX Brown, MX Red, NK Cream)",
         "Volume and variation (pitch/level jitter) controls, per-key stereo panning",
         "14-day no-questions-asked refund"
@@ -247,7 +247,7 @@ const BASE = {
       ctaError: "Couldn't load checkout. Disable your ad blocker or try again in a moment.",
       note: "Payment is handled by Paddle. The zip downloads right here as soon as checkout completes.",
       alreadyBought: "Already bought?",
-      downloadAgain: "Download again",
+      downloadAgain: "Download again:",
       guarantee: "14-day money-back guarantee"
     },
     faq: {
@@ -256,7 +256,7 @@ const BASE = {
       items: [
         {
           q: "How do I download after payment?",
-          a: "A download button appears on this page as soon as checkout completes (Paddle emails your receipt). Unzip it, move DDalGGak.app to the Applications folder, then follow the 'OS Security Guide'. In the same browser you can download again from the pricing section; on another device, email support with your order ID."
+          a: "A download button appears on this page as soon as checkout completes (Paddle emails your receipt). On Mac, unzip it and move DDalGGak.app to the Applications folder; on Windows, unzip it and run DDalGGak.exe. Then follow the 'OS Security Guide'. In the same browser you can download again from the pricing section; on another device, email support with your order ID."
         },
         {
           q: "Does this log my passwords or what I type?",
@@ -268,7 +268,7 @@ const BASE = {
         },
         {
           q: "What if it won't launch?",
-          a: "The app is not Apple-signed, so the first launch needs your approval, and sound requires the Input Monitoring permission (some Macs also ask for Accessibility). Follow the 'OS Security Guide' at the top; if it still doesn't work, email support. Within 14 days of purchase you can get a full refund for any reason (see the Refund Policy)."
+          a: "The app is not code-signed, so the first launch needs your approval. On Mac, sound also requires the Input Monitoring permission (some Macs also ask for Accessibility); Windows needs no extra permission. Follow the 'OS Security Guide' at the top; if it still doesn't work, email support. Within 14 days of purchase you can get a full refund for any reason (see the Refund Policy)."
         }
       ]
     },

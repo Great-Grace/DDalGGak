@@ -63,10 +63,10 @@ export default function Pricing({ t, onOpenGuide, onBuy, checkoutStatus, transac
 
               {transactionId && (
                 <p className="pt-4 text-xs text-emerald-300 break-keep">
-                  {t.pricing.alreadyBought}{' '}
-                  <a href={downloadUrl(transactionId)} className="underline underline-offset-2 hover:text-emerald-200">
-                    {t.pricing.downloadAgain}
-                  </a>
+                  {t.pricing.alreadyBought} {t.pricing.downloadAgain}{' '}
+                  <a href={downloadUrl(transactionId)} className="underline underline-offset-2 hover:text-emerald-200">Mac</a>
+                  {' · '}
+                  <a href={downloadUrl(transactionId, 'windows')} className="underline underline-offset-2 hover:text-emerald-200">Windows</a>
                 </p>
               )}
 

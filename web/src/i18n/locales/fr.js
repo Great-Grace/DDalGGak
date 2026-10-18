@@ -3,7 +3,7 @@ export default {
   base: {
     common: {
       langAria: "Langue",
-      guideBtn: "Guide de sécurité macOS",
+      guideBtn: "Guide de sécurité du système",
       navLabel: "Menu principal",
       keyboardLabel: "Clavier virtuel",
       switchGroupLabel: "Sélectionner le profil acoustique du switch",
@@ -61,7 +61,7 @@ export default {
         {
           num: "02",
           title: "Réponse instantanée (moins de 0,8 ms pour planifier)",
-          desc: "Moins de 0,8 ms entre la frappe et la lecture programmée. Les enregistrements préchargés sont joués directement via macOS CoreAudio : les frappes rapides ne prennent jamais de retard."
+          desc: "Les enregistrements préchargés sont joués directement via le moteur audio du système (CoreAudio sous macOS, WASAPI sous Windows) : les frappes rapides ne prennent jamais de retard. Sous macOS, le délai entre la frappe et la lecture programmée est inférieur à 0,8 ms."
         },
         {
           num: "03",
@@ -76,24 +76,24 @@ export default {
       subtitle: "Aucun artifice marketing. Uniquement des données d'ingénierie brutes et vérifiables.",
       items: [
         { label: "Échantillonnage audio", val: "44.1kHz 16-Bit Studio Uncompressed PCM" },
-        { label: "Latence de programmation", val: "Moins de 0,8 ms (frappe → lecture CoreAudio programmée ; latence du périphérique de sortie en sus)" },
+        { label: "Latence de programmation (macOS)", val: "Moins de 0,8 ms (frappe → lecture CoreAudio programmée ; latence du périphérique de sortie en sus)" },
         { label: "Spatialisation stéréo", val: "Panoramique binaural à 5 zones selon les codes de touches (champ stéréo)" },
         { label: "Logique de répétition de touche", val: "Suppression de la répétition lors du maintien physique d'une touche (HeldKey Tracker)" },
         { label: "Empreinte mémoire", val: "< 50 MB (≈0 % de CPU au repos)" },
         { label: "Accès réseau", val: "0 octet (les frappes et les réglages ne sont jamais transmis ; aucun suivi ni analyse)" },
-        { label: "Compatibilité", val: "macOS 14 (Sonoma) ou version ultérieure / Apple Silicon (M1 ou ultérieur) uniquement" },
+        { label: "Compatibilité", val: "macOS 14 (Sonoma) ou ultérieur sur Apple Silicon (M1 ou ultérieur) / Windows 10 ou 11 (64 bits, x64)" },
         { label: "Modèle de licence", val: "2,00 $ en paiement unique (aucun abonnement ; nouvelles versions annoncées par e-mail d'achat)" }
       ]
     },
     pricing: {
       tag: "LIFETIME ALUMINUM PASS",
       title: "Le prix d'un café (2,00 $). Accès à vie.",
-      subtitle: "Sans abonnement. Sans publicité. macOS 14+ sur Apple Silicon uniquement.",
+      subtitle: "Sans abonnement. Sans publicité. Un seul achat couvre Mac et Windows.",
       price: "$2.00",
       period: "Achat unique",
       badge: "TÉLÉCHARGEMENT IMMÉDIAT",
       features: [
-        "macOS 14 (Sonoma) ou version ultérieure, Apple Silicon (M1 ou ultérieur) uniquement",
+        "Versions Mac (macOS 14+, Apple Silicon) et Windows 10/11 (64 bits) toutes deux incluses",
         "4 packs de sons de switchs enregistrés en studio (Box White, MX Brown, MX Red, NK Cream)",
         "Réglages du volume et des variations (gigue de hauteur/niveau), panoramique stéréo par touche",
         "Remboursement sans justification sous 14 jours"
@@ -104,7 +104,7 @@ export default {
       ctaError: "Impossible de charger la page de paiement. Désactivez votre bloqueur de publicités ou réessayez dans un instant.",
       note: "Le paiement est géré par Paddle. Le fichier zip se télécharge directement ici dès la fin du paiement.",
       alreadyBought: "Déjà acheté ?",
-      downloadAgain: "Télécharger à nouveau",
+      downloadAgain: "Télécharger à nouveau :",
       guarantee: "Garantie de remboursement de 14 jours"
     },
     faq: {
@@ -113,7 +113,7 @@ export default {
       items: [
         {
           q: "Comment puis-je télécharger l'application après le paiement ?",
-          a: "Un bouton de téléchargement apparaît sur cette page dès la fin du paiement (Paddle vous envoie votre reçu par e-mail). Décompressez l'archive, déplacez DDalGGak.app dans le dossier Applications, puis suivez le « Guide de sécurité macOS ». Dans le même navigateur, vous pouvez télécharger à nouveau l'application depuis la section des tarifs ; sur un autre appareil, envoyez un e-mail à l'assistance avec votre numéro de commande."
+          a: "Un bouton de téléchargement apparaît sur cette page dès la fin du paiement (Paddle vous envoie votre reçu par e-mail). Sur Mac, décompressez l'archive et déplacez DDalGGak.app dans le dossier Applications ; sur Windows, décompressez l'archive et lancez DDalGGak.exe. Suivez ensuite le « Guide de sécurité du système ». Dans le même navigateur, vous pouvez télécharger à nouveau l'application depuis la section des tarifs ; sur un autre appareil, envoyez un e-mail à l'assistance avec votre numéro de commande."
         },
         {
           q: "L'application enregistre-t-elle mes mots de passe ou ce que je tape ?",
@@ -125,7 +125,7 @@ export default {
         },
         {
           q: "Que faire si l'application ne s'ouvre pas ?",
-          a: "L'application n'étant pas signée par Apple, la première ouverture nécessite votre accord, et l'émission sonore nécessite l'autorisation Surveillance de l'entrée (certains Mac demandent également Accessibilité). Suivez le « Guide de sécurité macOS » en haut de page ; si le problème persiste, contactez l'assistance par e-mail. Dans les 14 jours suivant votre achat, vous pouvez obtenir un remboursement intégral, sans aucune justification (voir la politique de remboursement)."
+          a: "L'application n'ayant pas de signature de code, la première ouverture nécessite votre accord. Sur Mac, l'émission sonore nécessite également l'autorisation Surveillance de l'entrée (certains Mac demandent aussi Accessibilité) ; Windows ne nécessite aucune autorisation supplémentaire. Suivez le « Guide de sécurité du système » en haut de page ; si le problème persiste, contactez l'assistance par e-mail. Dans les 14 jours suivant votre achat, vous pouvez obtenir un remboursement intégral, sans aucune justification (voir la politique de remboursement)."
         }
       ]
     },
@@ -154,7 +154,7 @@ export default {
   guide: {
     guide: {
       title: "La première ouverture nécessite votre autorisation",
-      subtitle: "DDalGGak n'est ni signé ni notarié par Apple, c'est pourquoi macOS affiche un avertissement lors de la première ouverture. Autorisez-le une seule fois en suivant les étapes ci-dessous et la question ne vous sera plus posée.",
+      subtitle: "DDalGGak ne dispose d'aucune signature de code d'Apple ou de Microsoft, votre système affiche donc un avertissement la première fois. Autorisez-le une seule fois en suivant les étapes ci-dessous adaptées à votre ordinateur et la question ne vous sera plus posée.",
       macTitle: "macOS 15 Sequoia ou version ultérieure",
       mac15: [
         "Déplacez DDalGGak.app dans le dossier Applications et ouvrez-le. Lorsque l'avertissement apparaît, cliquez sur [Terminé].",
@@ -174,13 +174,20 @@ export default {
         "Les sons démarrent automatiquement après un instant. Si ce n'est pas le cas, quittez puis rouvrez l'application."
       ],
       purchasedTitle: "Merci pour votre achat !",
-      purchasedBody: "Téléchargez le fichier zip ci-dessous, décompressez-le et suivez les étapes suivantes. Vous pouvez le télécharger à nouveau à tout moment depuis la section des tarifs dans ce navigateur ; pour un autre appareil, envoyez un e-mail à l'assistance avec le numéro de commande ci-dessous.",
-      downloadBtn: "Télécharger DDalGGak (.zip)",
+      purchasedBody: "Téléchargez ci-dessous le fichier zip correspondant à votre ordinateur, décompressez-le et suivez les étapes suivantes. Un seul achat comprend à la fois les versions Mac et Windows. Vous pouvez le télécharger à nouveau à tout moment depuis la section des tarifs dans ce navigateur ; pour un autre appareil, envoyez un e-mail à l'assistance avec le numéro de commande ci-dessous.",
+      downloadBtn: "Télécharger pour Mac (.zip)",
+      downloadWinBtn: "Télécharger pour Windows (.zip)",
+      winTitle: "Windows 10 / 11",
+      win: [
+        "Décompressez le fichier téléchargé et placez DDalGGak.exe dans le dossier de votre choix (par exemple, Documents).",
+        "Lancez DDalGGak.exe. Si « Windows a protégé votre ordinateur » s'affiche, cliquez sur [Informations complémentaires] → [Exécuter quand même].",
+        "Aucune autorisation supplémentaire n'est requise : les sons commencent immédiatement. Fermer la fenêtre laisse DDalGGak actif dans la zone de notification ; faites un clic droit sur son icône pour quitter."
+      ],
       orderLabel: "Numéro de commande :",
       closeBtn: "Fermer"
     },
     pricing: {
-      unsignedNote: "Non signé par Apple : la première ouverture nécessite votre accord.",
+      unsignedNote: "Sans signature de code : la première ouverture nécessite votre accord.",
       unsignedLink: "Voir comment faire"
     },
     footer: { support: "Assistance" },

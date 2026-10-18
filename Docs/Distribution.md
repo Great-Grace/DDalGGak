@@ -45,6 +45,16 @@ zip을 git에 넣지 않기 위해 로컬에서 빌드해 업로드합니다. �
 4. 서명 검증 실패·설정 누락은 500을 돌려 Paddle이 재시도합니다. 처리하지 않는 이벤트는 200으로 무시합니다.
 5. 알림 목적지, 상품·가격, 고객·거래 기록은 운영 데이터입니다. 정리 목적으로 삭제하지 않습니다.
 
+### 3-2. Windows 버전 (같은 구매로 다운로드)
+
+Windows 앱은 `windows/`(.NET 10 WPF, 자체 포함 단일 exe ≈175 MB, zip ≈72 MB)이며 녹음·번역은 Mac과 같은 파일(`Sources/DDalGGakMac/Resources/Sounds`, `Localizations/`)을 씁니다. zip이 Pages 파일 한도(25 MiB)를 넘으므로 비공개 R2 버킷 `ddalggak-releases`(r2.dev 공개 꺼짐)에 두고, `/api/download?txn=…&os=windows`가 결제 확인 후 R2 바인딩 `RELEASES`로 내려줍니다.
+
+1. 검증: `windows/`는 push 시 Windows CI(`.github/workflows/windows.yml`)가 테스트 → 패키징 → `--smoke` → `--selftest`(실제 창 캡처, SendInput 키 주입, VB-CABLE 가상 장치 루프백 지연·메모리 측정)를 실행. 리포트와 스크린샷은 artifact `DDalGGak-windows-selftest`.
+2. 출시: `Scripts/release_windows.sh 1.1.0` → CI에서 버전 빌드 → 체크섬 확인 → R2 업로드.
+3. `web/wrangler.toml`의 `WINDOWS_DOWNLOAD_FILE`(production·preview)을 새 zip 이름으로 바꾸고 `npm run deploy -- <mac 버전>`.
+4. 확인: `/api/download?txn=<실거래>&os=windows` 200 `application/zip`, 잘못된 os 400.
+5. 한계: 실제 PC에서 소리·체감 지연 미확인(CI 가상 장치 기준 키→엔진 ≈45–50 ms, 앱 처리분 2–6 ms). SmartScreen 경고(서명 없음).
+
 ### 4. 결제→실행 최종 점검 (sandbox)
 
 1. 미리보기 URL에서 구매 → Paddle 테스트 카드로 결제 → 완료 화면에 다운로드 버튼과 주문 번호가 뜨는지 확인.
