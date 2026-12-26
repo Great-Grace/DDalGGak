@@ -1,0 +1,2 @@
+/* Shown by macOS when DDalGGak asks for Input Monitoring. */
+"NSInputMonitoringUsageDescription" = "DDalGGak erfasst ausschließlich Tastendruckereignisse, um lokale Tastaturtöne abzuspielen, und speichert keine eingegebenen Zeichen.";

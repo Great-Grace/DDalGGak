@@ -1,0 +1,59 @@
+/* DDalGGak app strings. English is the source: keys equal the English text used in code.
+   Copied into DDalGGak.app/Contents/Resources by Scripts/package_app.sh. */
+
+/* Main panel */
+"Keyboard sounds" = "Keyboard sounds";
+"Sound" = "Sound";
+"Volume" = "Volume";
+"Variation" = "Variation";
+"Uniform" = "Uniform";
+"Organic" = "Organic";
+"Adds a slight random pitch and level change to every keystroke" = "Adds a slight random pitch and level change to every keystroke";
+"%lld percent" = "%lld percent";
+"Status" = "Status";
+
+/* Switch list */
+"Select %@" = "Select %@";
+"Selected" = "Selected";
+"Not selected" = "Not selected";
+"Crisp click-bar snap with high-tactility mechanical precision." = "Crisp click-bar snap with high-tactility mechanical precision.";
+"Subtle tactile bump with classic PBT housing acoustic resonance." = "Subtle tactile bump with classic PBT housing acoustic resonance.";
+"Smooth linear switch with direct bottom-out clack." = "Smooth linear switch with direct bottom-out clack.";
+"Deep marbly creamy thock with lubed mechanical switch acoustics." = "Deep marbly creamy thock with lubed mechanical switch acoustics.";
+
+/* Control bar */
+"Listen" = "Listen";
+"Pause" = "Pause";
+"Pause key sounds" = "Pause key sounds";
+"Start listening and play key sounds" = "Start listening and play key sounds";
+"Stops global key monitoring" = "Stops global key monitoring";
+"Starts global key monitoring for local keyboard sounds" = "Starts global key monitoring for local keyboard sounds";
+"Quit DDalGGak" = "Quit DDalGGak";
+
+/* Permissions (macOS names: use Apple's official translation of System Settings, Privacy & Security, Input Monitoring, Accessibility) */
+"Permissions OK. Typed text is never stored." = "Permissions OK. Typed text is never stored.";
+"Input Monitoring" = "Input Monitoring";
+"Accessibility" = "Accessibility";
+"required" = "required";
+"needed on this Mac" = "needed on this Mac";
+"on" = "on";
+"off" = "off";
+"Check permission" = "Check permission";
+"Asks macOS again and opens the right Privacy & Security page" = "Asks macOS again and opens the right Privacy & Security page";
+"Requests the missing permission and opens System Settings" = "Requests the missing permission and opens System Settings";
+"Turn on Input Monitoring to hear key sounds" = "Turn on Input Monitoring to hear key sounds";
+"One more: turn on Accessibility" = "One more: turn on Accessibility";
+"Quit and reopen DDalGGak" = "Quit and reopen DDalGGak";
+"System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app." = "System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app.";
+"This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically." = "This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically.";
+"macOS applies the new permission after the app restarts. Typed text is never stored." = "macOS applies the new permission after the app restarts. Typed text is never stored.";
+
+/* Status line */
+"Ready" = "Ready";
+"Listening" = "Listening";
+"Paused" = "Paused";
+"Turn on Input Monitoring for DDalGGak" = "Turn on Input Monitoring for DDalGGak";
+"Also turn on Accessibility for DDalGGak" = "Also turn on Accessibility for DDalGGak";
+"Quit and reopen DDalGGak to finish enabling permissions" = "Quit and reopen DDalGGak to finish enabling permissions";
+"Audio unavailable: %@" = "Audio unavailable: %@";
+"Unable to save settings: %@" = "Unable to save settings: %@";

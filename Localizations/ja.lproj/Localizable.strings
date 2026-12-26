@@ -1,0 +1,59 @@
+/* DDalGGak app strings. English is the source: keys equal the English text used in code.
+   Copied into DDalGGak.app/Contents/Resources by Scripts/package_app.sh. */
+
+/* Main panel */
+"Keyboard sounds" = "キーボード音";
+"Sound" = "サウンド";
+"Volume" = "音量";
+"Variation" = "バリエーション";
+"Uniform" = "均一";
+"Organic" = "ナチュラル";
+"Adds a slight random pitch and level change to every keystroke" = "打鍵ごとに音程と音量をわずかにランダム変化させます";
+"%lld percent" = "%lldパーセント";
+"Status" = "状態";
+
+/* Switch list */
+"Select %@" = "%@を選択";
+"Selected" = "選択中";
+"Not selected" = "未選択";
+"Crisp click-bar snap with high-tactility mechanical precision." = "クリックバーによる小気味よいクリック感と精密なメカニカル打鍵感。";
+"Subtle tactile bump with classic PBT housing acoustic resonance." = "控えめなタクタイル感と伝統的なPBTハウジングの響き。";
+"Smooth linear switch with direct bottom-out clack." = "底打ち音（クラック）が心地よい滑らかなリニアスイッチ。";
+"Deep marbly creamy thock with lubed mechanical switch acoustics." = "ルブ済みスイッチの深みと丸みのあるクリーミーな打鍵音（ソック）。";
+
+/* Control bar */
+"Listen" = "開始";
+"Pause" = "一時停止";
+"Pause key sounds" = "キー音を一時停止";
+"Start listening and play key sounds" = "キー入力を監視してサウンドを再生";
+"Stops global key monitoring" = "グローバルなキー監視を停止";
+"Starts global key monitoring for local keyboard sounds" = "キー音再生のためのグローバルキー監視を開始";
+"Quit DDalGGak" = "DDalGGakを終了";
+
+/* Permissions (macOS names: use Apple's official translation of System Settings, Privacy & Security, Input Monitoring, Accessibility) */
+"Permissions OK. Typed text is never stored." = "権限の設定が完了しました。入力内容は一切保存されません。";
+"Input Monitoring" = "入力監視";
+"Accessibility" = "アクセシビリティ";
+"required" = "必須";
+"needed on this Mac" = "このMacで必要";
+"on" = "オン";
+"off" = "オフ";
+"Check permission" = "権限を確認";
+"Asks macOS again and opens the right Privacy & Security page" = "macOSに再確認し、該当するプライバシーとセキュリティを開きます";
+"Requests the missing permission and opens System Settings" = "不足している権限を要求し、システム設定を開きます";
+"Turn on Input Monitoring to hear key sounds" = "キー音を再生するには「入力監視」をオンにしてください";
+"One more: turn on Accessibility" = "あともう1つ：「アクセシビリティ」をオンにしてください";
+"Quit and reopen DDalGGak" = "DDalGGakを終了して再起動";
+"System Settings → Privacy & Security → Input Monitoring → turn on DDalGGak. Already on? Quit and reopen the app." = "システム設定 → プライバシーとセキュリティ → 入力監視 → DDalGGakをオンにします。既にオンの場合はアプリを再起動してください。";
+"This Mac also needs System Settings → Privacy & Security → Accessibility → DDalGGak. Sounds start automatically." = "このMacでは、システム設定 → プライバシーとセキュリティ → アクセシビリティ → DDalGGakも必要です。サウンドは自動的に始まります。";
+"macOS applies the new permission after the app restarts. Typed text is never stored." = "アプリを再起動すると新しい権限が適用されます。入力内容は一切保存されません。";
+
+/* Status line */
+"Ready" = "準備完了";
+"Listening" = "監視中";
+"Paused" = "一時停止中";
+"Turn on Input Monitoring for DDalGGak" = "DDalGGakの入力監視をオンにしてください";
+"Also turn on Accessibility for DDalGGak" = "DDalGGakのアクセシビリティもオンにしてください";
+"Quit and reopen DDalGGak to finish enabling permissions" = "権限を有効にするためDDalGGakを終了して再起動してください";
+"Audio unavailable: %@" = "オーディオを利用できません: %@";
+"Unable to save settings: %@" = "設定を保存できません: %@";

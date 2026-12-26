@@ -1,0 +1,2 @@
+/* Shown by macOS when DDalGGak asks for Input Monitoring. */
+"NSInputMonitoringUsageDescription" = "DDalGGak은 로컬 키보드 사운드를 재생하기 위해 키 누름 이벤트만 감지하며, 입력한 문자는 저장하지 않습니다.";

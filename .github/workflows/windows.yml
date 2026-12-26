@@ -1,0 +1,121 @@
+name: DDalGGak Windows
+
+# Windows runners bill more per minute than Linux, so this runs only when the Windows app,
+# its shared sounds/translations, or this workflow change (plus manual runs).
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "windows/**"
+      - "Localizations/**"
+      - "Sources/DDalGGakMac/Resources/Sounds/**"
+      - ".github/workflows/windows.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "windows/**"
+      - "Localizations/**"
+      - "Sources/DDalGGakMac/Resources/Sounds/**"
+      - ".github/workflows/windows.yml"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version for the release zip (e.g. 1.1.0)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ddalggak-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and package (win-x64)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: windows
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6.0.0
+        with:
+          global-json-file: windows/global.json
+
+      - name: Test core
+        run: dotnet test --project tests/DDalGGak.Core.Tests
+
+      - name: Publish self-contained exe
+        env:
+          VERSION: ${{ inputs.version || '0.0.0-ci' }}
+        run: |
+          dotnet publish src/DDalGGak.Windows -c Release -p:DDalGGakVersion=$env:VERSION -o publish
+          $zip = "DDalGGak-$env:VERSION-windows-x64.zip"
+          Compress-Archive -Path publish/DDalGGak.exe -DestinationPath $zip
+          (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower() + "  $zip" | Out-File -Encoding ascii "$zip.sha256"
+          Get-ChildItem $zip, publish/DDalGGak.exe | Format-Table Name, Length
+
+      - name: Smoke test (starts, loads sounds, exits)
+        env:
+          VERSION: ${{ inputs.version || '0.0.0-ci' }}
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP "smoke.txt"
+          $p = Start-Process publish/DDalGGak.exe -ArgumentList "--smoke", "--smoke-report", "`"$report`"" -PassThru -Wait
+          if (Test-Path $report) { Get-Content $report }
+          if ($p.ExitCode -ne 0) { throw "smoke test exited with $($p.ExitCode)" }
+
+      # Hosted runners have no audio endpoint. VB-CABLE gives the throwaway CI VM a virtual output so the
+      # self-test can play and loopback-record real sound. devcon.exe and the publisher certificate come
+      # from LABSN/sound-ci-helpers pinned to a commit; the driver comes from the vendor.
+      - name: Install virtual sound card (CI VM only)
+        continue-on-error: true
+        working-directory: ${{ runner.temp }}
+        env:
+          HELPERS: https://raw.githubusercontent.com/LABSN/sound-ci-helpers/e9d6ba52163a3283714a68412036ddf33f78d49c/windows
+        run: |
+          Invoke-WebRequest "$env:HELPERS/devcon.exe" -OutFile devcon.exe
+          Invoke-WebRequest "$env:HELPERS/vbcable.cer" -OutFile vbcable.cer
+          Invoke-WebRequest https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack43.zip -OutFile vbcable.zip
+          Expand-Archive vbcable.zip -DestinationPath vbcable
+          certutil -addstore TrustedPublisher vbcable.cer | Out-Null
+          ./devcon.exe install vbcable/vbMmeCable64_win7.inf VBAudioVACWDM
+          Start-Service audiosrv -ErrorAction SilentlyContinue
+          Start-Sleep 5
+          Get-CimInstance Win32_SoundDevice | Format-Table Name, Status
+
+      - name: Self-test (window render, injected keystrokes, loopback latency)
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP "selftest"
+          $failed = @()
+          foreach ($lang in "en", "ko", "ar") {
+            $p = Start-Process publish/DDalGGak.exe -ArgumentList "--selftest", "`"$dir`"", "--lang", $lang -PassThru -Wait
+            if ($p.ExitCode -ne 0) { $failed += "$lang=$($p.ExitCode)" }
+          }
+          Get-Content (Join-Path $dir "report.txt")
+          if ($failed) { throw "self-test failed: $failed" }
+
+      - name: Upload self-test screenshots and report
+        if: always()
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: DDalGGak-windows-selftest
+          path: ${{ runner.temp }}/selftest/
+          retention-days: 7
+
+      - name: Upload zip
+        uses: actions/upload-artifact@v7.0.1
+        with:
+          name: DDalGGak-windows-x64
+          path: |
+            windows/DDalGGak-*-windows-x64.zip
+            windows/DDalGGak-*-windows-x64.zip.sha256
+          retention-days: 7

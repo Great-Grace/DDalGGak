@@ -1,0 +1,28 @@
+.build/
+.swiftpm/
+.swift-home/
+.omo/
+dist/
+DerivedData/
+.DS_Store
+*.xcuserstate
+*.xcuserdata/
+*.xcodeproj/project.xcworkspace/xcuserdata/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Internal workspace artifacts (local only)
+.harness/
+.hermes/
+Marketing/
+Assets/ddalggak_profile_avatar.jpg
+Assets/DDalGGakIcon_square.png
+*.local
+
+# Windows app build output
+windows/**/bin/
+windows/**/obj/
+windows/publish/
+windows/TestResults/
+windows/*.zip
+windows/*.zip.sha256

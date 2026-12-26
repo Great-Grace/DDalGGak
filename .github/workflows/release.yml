@@ -1,0 +1,96 @@
+name: DDalGGak CI and GitHub Release
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ddalggak-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify
+    runs-on: macos-15
+    timeout-minutes: 20
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Run tests
+        run: swift test
+
+      - name: Run security checks
+        run: Scripts/security_check.sh
+
+      - name: Test release scripts
+        run: Scripts/test_release_scripts.sh
+
+      - name: Package local app artifact
+        run: Scripts/package_app.sh
+
+      - name: Verify ad-hoc signature
+        run: codesign --verify --deep --strict dist/DDalGGak.app
+
+      - name: Run packaged smoke test
+        run: dist/DDalGGak.app/Contents/MacOS/DDalGGak --smoke --profile blue --simulate-key-count 100 --latency-log dist/smoke-latency.json --startup-log dist/smoke-startup.json
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: macos-15
+    timeout-minutes: 20
+    permissions:
+      contents: write
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Derive release version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          BUILD_NUMBER="${GITHUB_RUN_NUMBER}"
+          {
+            echo "DDALGGAK_VERSION=$VERSION"
+            echo "DDALGGAK_BUILD_NUMBER=$BUILD_NUMBER"
+          } >> "$GITHUB_ENV"
+
+      - name: Verify before release
+        run: |
+          swift test
+          Scripts/security_check.sh
+          Scripts/test_release_scripts.sh
+
+      - name: Package release artifact
+        run: Scripts/package_app.sh
+
+      - name: Verify ad-hoc signature
+        run: codesign --verify --deep --strict dist/DDalGGak.app
+
+      - name: Run packaged smoke test
+        run: dist/DDalGGak.app/Contents/MacOS/DDalGGak --smoke --profile blue --simulate-key-count 100 --latency-log dist/smoke-latency.json --startup-log dist/smoke-startup.json
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            dist/DDalGGak-*-macos-arm64.zip \
+            dist/SHA256SUMS \
+            --draft \
+            --title "DDalGGak $GITHUB_REF_NAME" \
+            --notes-file Docs/GitHubRelease.md
